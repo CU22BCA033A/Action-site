@@ -24,6 +24,8 @@ export default async function RegistrationsPage({ params }: { params: Promise<{ 
           closesAt: a.registrationClosesAt,
           playerTypes: a.playerTypes,
           useNationality: a.useNationality,
+          responses: regs.length,
+          waiting: regs.filter((r) => r.status === "pending").length,
         },
         playerTypes: a.playerTypes,
         useNationality: a.useNationality,

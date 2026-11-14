@@ -153,3 +153,28 @@ export async function updateRegistrationSettingsAction(input: z.input<typeof reg
   revalidatePath("/auctions", "layout");
   return { ok: true, message: "Registration settings saved." };
 }
+
+/**
+ * One-tap open or close, like "Accepting responses" in a form tool. Opening
+ * now also clears an opening time still in the future and a closing time
+ * already passed, so the form is really open the moment this returns.
+ */
+export async function setRegistrationNowAction(input: { auctionId: string; open: boolean }): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const id = z.uuid().safeParse(input.auctionId);
+  if (!id.success) return { ok: false, error: "Auction not found." };
+  const sql = db();
+  const rows = input.open
+    ? await sql`
+        update app.auctions set registration_open = true,
+          registration_opens_at = case when registration_opens_at > now() then null else registration_opens_at end,
+          registration_closes_at = case when registration_closes_at <= now() then null else registration_closes_at end,
+          settings_version = settings_version + 1
+        where id = ${id.data} and deleted_at is null returning id`
+    : await sql`update app.auctions set registration_open = false, settings_version = settings_version + 1
+        where id = ${id.data} and deleted_at is null returning id`;
+  if (!rows[0]) return { ok: false, error: "Auction not found." };
+  await sql`select app._audit(${id.data}, 'admin', ${admin.actorId}, ${input.open ? "registration.open_now" : "registration.close_now"}, 'auction', ${id.data}, null, ${sql.json({ open: input.open })}, null)`;
+  revalidatePath(`/admin/auctions/${id.data}`, "layout");
+  return { ok: true, message: input.open ? "The form is open. Players can register now." : "The form is closed. No new responses are accepted." };
+}

@@ -104,3 +104,37 @@ test("the admin can erase an auction and all its data", async ({ page }) => {
       (select count(*)::int from app.players where id = any(${playerIds}::uuid[])) as players`)[0]!;
   expect(left).toEqual({ auctions: 0, teams: 0, players: 0 });
 });
+
+test("the admin opens and closes the form in one tap and sees the responses count", async ({ page, browser }) => {
+  const username = process.env.E2E_ADMIN_USERNAME;
+  const password = process.env.E2E_ADMIN_PASSWORD;
+  test.skip(!username || !password, "Set E2E_ADMIN_USERNAME and E2E_ADMIN_PASSWORD to run the admin tests.");
+  const room = await createRoom(sql);
+  try {
+    // Closed, with an opening time still in the future: "Open now" must override it.
+    await sql`update app.auctions set registration_open = false, registration_opens_at = now() + interval '3 days' where id = ${room.auctionId}`;
+    await clearLoginAttempts(sql);
+    await page.goto("/admin/login");
+    await page.getByLabel("Username").fill(username!);
+    await page.getByLabel("Password", { exact: true }).fill(password!);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    await page.goto(`/admin/auctions/${room.auctionId}/registrations`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("link", { name: /Responses 0/ })).toBeVisible();
+    await page.getByRole("button", { name: "Open now" }).click();
+    await expect(page.getByRole("button", { name: "Close now" })).toBeVisible();
+
+    const visitor = await browser.newPage();
+    await visitor.goto(`/auctions/${room.slug}/register`);
+    await expect(visitor.getByLabel("Full name")).toBeVisible();
+
+    await page.getByRole("button", { name: "Close now" }).click();
+    await expect(page.getByRole("button", { name: "Open now" })).toBeVisible();
+    await visitor.reload();
+    await expect(visitor.getByRole("heading", { name: "Registration is closed" })).toBeVisible();
+    await visitor.close();
+  } finally {
+    await dropRoom(sql, room.auctionId);
+  }
+});

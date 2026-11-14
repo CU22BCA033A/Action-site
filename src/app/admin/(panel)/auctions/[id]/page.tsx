@@ -3,6 +3,7 @@ import { Check, Circle, ExternalLink, MonitorPlay, Projector } from "lucide-reac
 import Link from "next/link";
 import { AdminSection } from "@/components/admin/admin-shell";
 import { DeleteAuction } from "@/components/admin/delete-auction";
+import { RegistrationQuick } from "@/components/admin/registration-quick";
 import { CopyButton } from "@/components/ui/copy-button";
 import { getAdminAuction, listAdminPlayers, listAdminTeams, listRegistrations } from "@/lib/admin/queries";
 import { validateSlabs } from "@/lib/rules/slabs";
@@ -51,6 +52,9 @@ export default async function AuctionOverview({ params }: { params: Promise<{ id
         </ol>
       </AdminSection>
       <div className="flex flex-col gap-6">
+        <AdminSection title="Player registration form" description="Open or close the form in one tap. Opening times, player types and more are on the Registrations tab.">
+          <RegistrationQuick auctionId={a.id} openNow={a.registrationOpenNow} responses={regs.length} waiting={pending} responsesHref={`${base}/registrations#responses`} />
+        </AdminSection>
         <AdminSection title="Links to share">
           <dl className="flex flex-col gap-4 text-sm">
             <div>

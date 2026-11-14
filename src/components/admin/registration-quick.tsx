@@ -1,0 +1,60 @@
+"use client";
+
+import { Inbox, Lock, LockOpen } from "lucide-react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badges";
+import { Button } from "@/components/ui/button";
+import { setRegistrationNowAction } from "@/lib/admin/actions/registrations";
+import { useAdminAction } from "./use-admin-action";
+
+/**
+ * "Accepting responses" bar for the player registration form: whether it is
+ * open right now, one-tap Open now / Close now, and the responses waiting.
+ */
+export function RegistrationQuick({
+  auctionId,
+  openNow,
+  responses,
+  waiting,
+  responsesHref,
+}: {
+  auctionId: string;
+  openNow: boolean;
+  responses: number;
+  waiting: number;
+  responsesHref: string;
+}) {
+  const toggle = useAdminAction(setRegistrationNowAction);
+  return (
+    <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-2 font-semibold">
+          Accepting responses
+          <Badge tone={openNow ? "sold" : "neutral"}>{openNow ? "Open" : "Closed"}</Badge>
+        </p>
+        <p className="mt-1 text-sm text-muted" aria-live="polite">
+          {toggle.result ? (toggle.result.ok ? toggle.result.message : toggle.result.error) : openNow ? "Players can fill in the form now." : "The form shows a closed message to players."}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {openNow ? (
+          <Button variant="danger" loading={toggle.pending} onClick={() => toggle.run({ auctionId, open: false })} icon={<Lock className="size-4" aria-hidden="true" />}>
+            Close now
+          </Button>
+        ) : (
+          <Button variant="primary" loading={toggle.pending} onClick={() => toggle.run({ auctionId, open: true })} icon={<LockOpen className="size-4" aria-hidden="true" />}>
+            Open now
+          </Button>
+        )}
+        <Link
+          href={responsesHref}
+          className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm font-semibold hover:border-accent-edge"
+        >
+          <Inbox className="size-4" aria-hidden="true" />
+          Responses <span className="num">{responses}</span>
+          {waiting ? <span className="num rounded-full bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] px-2 text-xs text-accent-text">{waiting} to review</span> : null}
+        </Link>
+      </div>
+    </div>
+  );
+}

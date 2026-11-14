@@ -32,8 +32,9 @@ export function RegistrationsManager({ regs, ctx }: { regs: AdminRegistration[];
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <RegistrationSettings value={ctx.registration} />
 
-      <h2 className="mt-6 text-2xl">
-        Waiting for review <span className="num text-muted">({pending.length})</span>
+      <h2 id="responses" className="mt-8 scroll-mt-24 text-2xl">
+        Form responses <span className="num text-muted">({regs.length})</span>
+        {pending.length ? <span className="ml-2 text-base font-normal text-accent-text">{pending.length} waiting for review</span> : null}
       </h2>
       {regs.length === 0 ? (
         <p className="mt-3 text-muted">No registrations yet. Open registration and share the link.</p>

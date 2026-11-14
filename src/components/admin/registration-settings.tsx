@@ -9,6 +9,7 @@ import { Checkbox, Field, FormStatus, Input, describedBy } from "@/components/ui
 import { updateRegistrationSettingsAction } from "@/lib/admin/actions/registrations";
 import { fromLocalInput, toLocalInput } from "@/lib/client/datetime";
 import { formatDateTime } from "@/lib/format";
+import { RegistrationQuick } from "./registration-quick";
 import { useAdminAction } from "./use-admin-action";
 
 export type RegistrationSettingsValue = {
@@ -20,12 +21,14 @@ export type RegistrationSettingsValue = {
   closesAt: string | null;
   playerTypes: string[];
   useNationality: boolean;
+  responses: number;
+  waiting: number;
 };
 
 /** Where registration stands right now, in plain words. */
 function statusOf(v: RegistrationSettingsValue): { label: string; tone: "sold" | "accent" | "neutral"; detail: string } {
   const now = Date.now();
-  if (!v.open) return { label: "Closed", tone: "neutral", detail: "Registration is switched off." };
+  if (!v.open) return { label: "Closed", tone: "neutral", detail: "Closed. Press Open now to start accepting responses." };
   if (v.opensAt && Date.parse(v.opensAt) > now) return { label: "Scheduled", tone: "accent", detail: `Opens ${formatDateTime(v.opensAt)}.` };
   if (v.closesAt && Date.parse(v.closesAt) <= now) return { label: "Ended", tone: "neutral", detail: `Closed ${formatDateTime(v.closesAt)}.` };
   return { label: "Open now", tone: "sold", detail: v.closesAt ? `Closes ${formatDateTime(v.closesAt)}.` : "No closing time set." };
@@ -33,7 +36,6 @@ function statusOf(v: RegistrationSettingsValue): { label: string; tone: "sold" |
 
 export function RegistrationSettings({ value }: { value: RegistrationSettingsValue }) {
   const save = useAdminAction(updateRegistrationSettingsAction);
-  const [open, setOpen] = useState(value.open);
   const [opensAt, setOpensAt] = useState(toLocalInput(value.opensAt));
   const [closesAt, setClosesAt] = useState(toLocalInput(value.closesAt));
   const [types, setTypes] = useState<string[]>(value.playerTypes);
@@ -51,7 +53,7 @@ export function RegistrationSettings({ value }: { value: RegistrationSettingsVal
 
   const submit = () =>
     save.run(
-      { auctionId: value.auctionId, open, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt), playerTypes: types, useNationality }
+      { auctionId: value.auctionId, open: value.open, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt), playerTypes: types, useNationality }
     );
 
   return (
@@ -72,14 +74,16 @@ export function RegistrationSettings({ value }: { value: RegistrationSettingsVal
       </div>
       <p className="mt-3 break-all rounded-[var(--radius-sm)] border border-line bg-surface-2 px-3 py-2 font-mono text-sm text-muted">{value.link}</p>
 
-      <div className="mt-5">
-        <Checkbox id="reg-open" name="reg-open" checked={open} onChange={(e) => setOpen(e.target.checked)} label="Registration switched on" hint="Players can register only while this is on and the time is between the opening and closing times." />
+      <div className="mt-4">
+        <RegistrationQuick auctionId={value.auctionId} openNow={value.openNow} responses={value.responses} waiting={value.waiting} responsesHref="#responses" />
       </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Field name="reg-opensAt" label="Opens at" optional hint="Empty: opens as soon as it is switched on." error={fe.opensAt}>
+      <h3 className="mt-6 text-base">Schedule</h3>
+      <p className="mt-1 text-sm text-muted">Optional. With times set, the form opens and closes by itself (Indian time is shown to players).</p>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        <Field name="reg-opensAt" label="Opens at" optional hint="Empty: opens when you press Open now." error={fe.opensAt}>
           <Input id="f-reg-opensAt" type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} aria-describedby={describedBy("reg-opensAt", true, Boolean(fe.opensAt))} />
         </Field>
-        <Field name="reg-closesAt" label="Closes at" optional hint="Empty: stays open until switched off." error={fe.closesAt}>
+        <Field name="reg-closesAt" label="Closes at" optional hint="Empty: stays open until you press Close now." error={fe.closesAt}>
           <Input id="f-reg-closesAt" type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} aria-describedby={describedBy("reg-closesAt", true, Boolean(fe.closesAt))} />
         </Field>
       </div>
