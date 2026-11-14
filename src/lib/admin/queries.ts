@@ -1,5 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { db } from "@/lib/db";
 import type { Slab } from "@/lib/rules/slabs";
 import { sportConfigSchema, type AuctionDefaults, type SportConfig } from "@/lib/sports/config";
@@ -78,9 +79,11 @@ export type AdminAuction = {
   slabs: Slab[];
 };
 
-export async function getAdminAuction(id: string): Promise<AdminAuction> {
+/** Cached per request: the auction layout and the page share one lookup. */
+export const getAdminAuction = cache(async (id: string): Promise<AdminAuction> => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const rows = await db()<(Omit<AdminAuction, "slabs" | "sportConfig"> & { sportConfig: unknown })[]>`
+  const [rows, slabs] = await Promise.all([
+    db()<(Omit<AdminAuction, "slabs" | "sportConfig"> & { sportConfig: unknown })[]>`
     select a.id, a.slug, a.name, a.status, a.sport_id as "sportId", s.key as "sportKey", s.name as "sportName", s.config as "sportConfig",
       a.starts_at as "startsAt", a.points_unit_label as "pointsUnitLabel", a.purse_per_team as purse,
       a.squad_min as "squadMin", a.squad_max as "squadMax", a.max_overseas as "maxOverseas",
@@ -95,14 +98,15 @@ export async function getAdminAuction(id: string): Promise<AdminAuction> {
       app.registration_is_open(a) as "registrationOpenNow", a.player_types as "playerTypes", a.use_nationality as "useNationality",
       a.settings_version::int as "settingsVersion", a.rules_changed_at as "rulesChangedAt", a.current_round as "currentRound"
     from app.auctions a join app.sports s on s.id = a.sport_id
-    where a.id = ${id} and a.deleted_at is null`;
+    where a.id = ${id} and a.deleted_at is null`,
+    db()<Slab[]>`
+      select from_points as "from", to_points as "to", increment_points as increment
+      from app.bid_slabs where auction_id = ${id} order by from_points`,
+  ]);
   const a = rows[0];
   if (!a) notFound();
-  const slabs = await db()<Slab[]>`
-    select from_points as "from", to_points as "to", increment_points as increment
-    from app.bid_slabs where auction_id = ${id} order by from_points`;
   return { ...a, sportConfig: sportConfigSchema.parse(a.sportConfig), slabs };
-}
+});
 
 /** The current settings as the defaults shape, for "reset" and presets. */
 export function auctionToDefaults(a: AdminAuction): AuctionDefaults {
@@ -149,7 +153,7 @@ export type AdminTeam = {
   sessions: { id: string; userAgent: string; createdAt: string; lastSeenAt: string }[];
 };
 
-export async function listAdminTeams(auctionId: string): Promise<AdminTeam[]> {
+export const listAdminTeams = cache(async (auctionId: string): Promise<AdminTeam[]> => {
   const teams = await db()<Omit<AdminTeam, "sessions">[]>`
     select t.id, t.name, t.short_name as "shortName", t.logo_path as "logoPath", t.primary_color as "primaryColor",
       t.secondary_color as "secondaryColor", t.owner_display_name as "ownerDisplayName", t.purse_total as "purseTotal",
@@ -166,7 +170,7 @@ export async function listAdminTeams(auctionId: string): Promise<AdminTeam[]> {
     where t.auction_id = ${auctionId} and s.revoked_at is null and s.expires_at > now()
     order by s.last_seen_at desc`;
   return teams.map((t) => ({ ...t, sessions: sessions.filter((s) => s.teamId === t.id) }));
-}
+});
 
 export type AdminPlayer = {
   auctionPlayerId: string;
@@ -196,7 +200,7 @@ export type AdminPlayer = {
   version: number;
 };
 
-export async function listAdminPlayers(auctionId: string): Promise<AdminPlayer[]> {
+export const listAdminPlayers = cache(async (auctionId: string): Promise<AdminPlayer[]> => {
   return db()<AdminPlayer[]>`
     select ap.id as "auctionPlayerId", p.id as "playerId", ap.lot_no as "lotNo", p.full_name as "fullName", p.photo_path as "photoPath",
       p.role_key as "roleKey", p.sub_role as "subRole", p.category, p.tags, p.nationality_group as "nationalityGroup", p.player_type as "playerType", p.stats,
@@ -207,7 +211,7 @@ export async function listAdminPlayers(auctionId: string): Promise<AdminPlayer[]
     from app.auction_players ap join app.players p on p.id = ap.player_id
     where ap.auction_id = ${auctionId} and p.deleted_at is null
     order by ap.set_order, ap.queue_position, p.full_name`;
-}
+});
 
 export type AdminRegistration = {
   id: string;
@@ -228,7 +232,7 @@ export type AdminRegistration = {
   version: number;
 };
 
-export async function listRegistrations(auctionId: string): Promise<AdminRegistration[]> {
+export const listRegistrations = cache(async (auctionId: string): Promise<AdminRegistration[]> => {
   return db()<AdminRegistration[]>`
     select id, reference_id as "referenceId", full_name as "fullName", role_key as "roleKey", sub_role as "subRole",
       nationality_group as "nationalityGroup", player_type as "playerType", photo_path as "photoPath", stats, bio_short as "bioShort",
@@ -236,7 +240,7 @@ export async function listRegistrations(auctionId: string): Promise<AdminRegistr
       rejection_reason as "rejectionReason", created_at as "createdAt", version::int as version
     from app.player_registrations where auction_id = ${auctionId}
     order by case status when 'pending' then 0 when 'approved' then 1 else 2 end, created_at`;
-}
+});
 
 export async function listSportsAdmin() {
   const rows = await db()<{ id: string; key: string; name: string; config: unknown; version: number; auctionCount: number }[]>`

@@ -5,7 +5,7 @@ import type { FloorState, LiveEvent, Snapshot } from "@/lib/live/types";
 
 export type ConnectionState = "connected" | "reconnecting" | "offline";
 
-const POLL_MS = 3000;
+const POLL_MS = 2000;
 const SAFETY_POLL_MS = 30000;
 
 /**
@@ -119,7 +119,7 @@ export function useLiveAuction<T extends Snapshot>(initial: T, snapshotUrl: stri
     };
   }, [auctionId, handleEvent, refetch]);
 
-  // Polling: every 3 seconds without a live channel, every 30 as a safety net.
+  // Polling: every 2 seconds without a live channel, every 30 as a safety net.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {

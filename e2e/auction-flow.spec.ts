@@ -63,7 +63,8 @@ test("owner bids from a phone, the room updates, the admin sells, the room shows
     await admin.getByLabel("Password", { exact: true }).fill(password);
     await admin.getByRole("button", { name: "Sign in" }).click();
     await expect(admin).toHaveURL(/\/admin$/);
-    await admin.goto(`/admin/auctions/${room.auctionId}/console`);
+    // networkidle: the console's scripts have loaded, so the keyboard shortcut is active.
+    await admin.goto(`/admin/auctions/${room.auctionId}/console`, { waitUntil: "networkidle" });
     // The S key opens the same confirmation as the Sold button.
     await expect(admin.getByRole("button", { name: /^Sold/ })).toBeEnabled();
     await admin.keyboard.press("s");

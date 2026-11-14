@@ -133,3 +133,10 @@ The owner found every button slow. Three causes, all fixed:
 
 ## Accepting responses: Open now and Close now
 The owner asked for form-style open and close buttons. The Registrations tab and the auction Overview show an "Accepting responses" bar with one-tap Open now or Close now (no Save needed) and a Responses button with the count waiting for review. Open now also clears an opening time still in the future and a closing time already passed, so the form is open the moment the button returns; the schedule fields remain for opening and closing automatically. Both taps are audited.
+
+## Instant feedback on every tap
+After moving the server next to the database, the owner still wanted taps and changes to feel faster:
+- **Loading outlines.** `loading.tsx` for the public pages, the admin panel and each auction tab: a tap on a link shows the page outline at once (the auction header and tabs stay put) while data loads, instead of the old page sitting still.
+- **One lookup per page.** The admin auction layout and its page shared no cache, so each admin page loaded the auction and its slabs twice, one query after the other. `getAdminAuction` and the list queries are now cached per request (React `cache`) and the two queries run in parallel: two fewer database trips on every admin page.
+- **Open now / Close now flip at once** and only flip back if the server refuses.
+- **Live screens without the realtime channel** poll every 2 seconds instead of 3. With the channel (the normal case) changes still arrive immediately.
