@@ -2,7 +2,6 @@
 
 import { Camera, FileUp, Lock, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import { shrinkFileInput, shrinkImage } from "@/lib/client/shrink-image";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { PlayerAvatar, RoleChip } from "@/components/auction/identity";
 import { Badge, statusTone } from "@/components/ui/badges";
@@ -33,7 +32,6 @@ type Ctx = {
 };
 
 export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: Ctx }) {
-  const router = useRouter();
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
@@ -196,18 +194,17 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
       ) : null}
 
       {editing ? <PlayerDialog player={editing === "new" ? null : editing} ctx={ctx} sets={sets} onClose={() => setEditing(null)} /> : null}
-      {dialog === "import" ? <ImportDialog ctx={ctx} onClose={() => { setDialog(null); router.refresh(); }} /> : null}
-      {dialog === "photos" ? <PhotosDialog ctx={ctx} players={players} onClose={() => { setDialog(null); router.refresh(); }} /> : null}
+      {dialog === "import" ? <ImportDialog ctx={ctx} onClose={() => { setDialog(null); }} /> : null}
+      {dialog === "photos" ? <PhotosDialog ctx={ctx} players={players} onClose={() => { setDialog(null); }} /> : null}
       {dialog === "bulkSet" || dialog === "bulkPrice" || dialog === "bulkDelete" ? (
-        <BulkDialog kind={dialog} ids={[...selected]} ctx={ctx} sets={sets} onClose={(done) => { setDialog(null); if (done) { setSelected(new Set()); router.refresh(); } }} />
+        <BulkDialog kind={dialog} ids={[...selected]} ctx={ctx} sets={sets} onClose={(done) => { setDialog(null); if (done) { setSelected(new Set()); } }} />
       ) : null}
-      {retaining ? <RetainDialog player={retaining} ctx={ctx} onClose={() => { setRetaining(null); router.refresh(); }} /> : null}
+      {retaining ? <RetainDialog player={retaining} ctx={ctx} onClose={() => { setRetaining(null); }} /> : null}
     </div>
   );
 }
 
 function PlayerDialog({ player, ctx, sets, onClose }: { player: AdminPlayer | null; ctx: Ctx; sets: string[]; onClose: () => void }) {
-  const router = useRouter();
   const save = useAdminAction(savePlayerAction);
   const cfg = ctx.config;
   const firstRole = cfg.roles.find((r) => !r.hidden) ?? cfg.roles[0]!;
@@ -265,7 +262,6 @@ function PlayerDialog({ player, ctx, sets, onClose }: { player: AdminPlayer | nu
           save.run(fd as never, (r) => {
             if (r.ok) {
               onClose();
-              router.refresh();
             }
           });
         }}

@@ -124,3 +124,9 @@ To look less like a generated template, the home page dropped the duplicated 1-2
 
 ## The site's own address comes from Vercel
 A registration link opened with Vercel's "404 DEPLOYMENT_NOT_FOUND": the link's host was not one of the project's deployments. Shared links had been built from `SITE_URL`, a value typed by hand (and the setup guide's example address could be copied as is). On Vercel the site now uses `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets itself to the project's production address (its custom domain when there is one), for share links, canonical URLs and the sitemap. `SITE_URL` is only a fallback off Vercel. The admin dashboard warns when `SITE_URL` is set to a different address.
+
+## Speed: server next to the database, one round trip per click
+The owner found every button slow. Three causes, all fixed:
+- **Region.** The Supabase project is in Mumbai (ap-south-1) but Vercel ran the server code in its default US region, so every database query crossed the world (about 230 ms each) and one click makes several. `vercel.json` now pins the functions to Mumbai (`bom1`). If the database is ever moved, change this region to match it.
+- **Double reload.** Admin screens called `router.refresh()` after each save although the save already revalidates the page and returns the fresh content in the same response. Those extra reloads are gone; status changes now revalidate the whole auction layout so every tab updates.
+- **Waiting for the live-update message.** The Supabase Realtime broadcast after each change now runs after the response is sent (`after()`), so the button never waits for it. Screens still poll, so a missed message costs only a few seconds.

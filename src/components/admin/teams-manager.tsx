@@ -2,7 +2,6 @@
 
 import { KeyRound, Pencil, Plus, Share2, ShieldOff, Trash2, X } from "lucide-react";
 import { shrinkFileInput } from "@/lib/client/shrink-image";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TeamMark } from "@/components/auction/identity";
 import { Badge } from "@/components/ui/badges";
@@ -50,7 +49,6 @@ export function TeamsManager({ teams, ctx }: { teams: AdminTeam[]; ctx: Ctx }) {
 }
 
 function TeamCard({ team, ctx, now, onEdit }: { team: AdminTeam; ctx: Ctx; now: number; onEdit: () => void }) {
-  const router = useRouter();
   const [code, setCode] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<"regen" | "revoke" | "delete" | null>(null);
   const gen = useAdminAction(generateCodeAction);
@@ -67,7 +65,6 @@ function TeamCard({ team, ctx, now, onEdit }: { team: AdminTeam; ctx: Ctx; now: 
     gen.run({ auctionId: ctx.auctionId, teamId: team.id }, (r) => {
       setConfirm(null);
       if (r.ok && r.data) setCode(r.data.code);
-      router.refresh();
     });
 
   const busyResult: ActionResult<unknown> | null = gen.result ?? revoke.result ?? del.result ?? end.result;
@@ -156,7 +153,7 @@ function TeamCard({ team, ctx, now, onEdit }: { team: AdminTeam; ctx: Ctx; now: 
                     <span className="min-w-0 flex-1 truncate">
                       {s.userAgent || "Device"} <span className="text-muted">, since {formatDateTime(s.createdAt)}</span>
                     </span>
-                    <Button size="sm" variant="ghost" loading={end.pending} onClick={() => end.run({ auctionId: ctx.auctionId, sessionId: s.id }, () => router.refresh())}>
+                    <Button size="sm" variant="ghost" loading={end.pending} onClick={() => end.run({ auctionId: ctx.auctionId, sessionId: s.id })}>
                       End
                     </Button>
                   </li>
@@ -190,7 +187,7 @@ function TeamCard({ team, ctx, now, onEdit }: { team: AdminTeam; ctx: Ctx; now: 
         confirmLabel="Revoke code"
         danger
         busy={revoke.pending}
-        onConfirm={() => revoke.run({ auctionId: ctx.auctionId, teamId: team.id }, () => { setConfirm(null); router.refresh(); })}
+        onConfirm={() => revoke.run({ auctionId: ctx.auctionId, teamId: team.id }, () => { setConfirm(null); })}
       />
       <ConfirmDialog
         open={confirm === "delete"}
@@ -201,14 +198,13 @@ function TeamCard({ team, ctx, now, onEdit }: { team: AdminTeam; ctx: Ctx; now: 
         danger
         busy={del.pending}
         error={del.result && !del.result.ok ? del.result.error : null}
-        onConfirm={() => del.run({ auctionId: ctx.auctionId, teamId: team.id }, (r) => { if (r.ok) { setConfirm(null); router.refresh(); } })}
+        onConfirm={() => del.run({ auctionId: ctx.auctionId, teamId: team.id }, (r) => { if (r.ok) { setConfirm(null); } })}
       />
     </article>
   );
 }
 
 function TeamDialog({ team, ctx, onClose }: { team: AdminTeam | null; ctx: Ctx; onClose: () => void }) {
-  const router = useRouter();
   const save = useAdminAction(saveTeamAction);
   const [primary, setPrimary] = useState(team?.primaryColor ?? "#1F6FEB");
   const [secondary, setSecondary] = useState(team?.secondaryColor ?? "#F2F4F8");
@@ -237,7 +233,6 @@ function TeamDialog({ team, ctx, onClose }: { team: AdminTeam | null; ctx: Ctx; 
           save.run(fd as never, (r) => {
             if (r.ok) {
               onClose();
-              router.refresh();
             }
           });
         }}

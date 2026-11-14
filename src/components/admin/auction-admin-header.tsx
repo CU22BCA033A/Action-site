@@ -2,7 +2,7 @@
 
 import { Archive, CheckCheck, Pause, Play, Radio, RotateCcw, Send, Undo2 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Badge, statusTone } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,6 @@ export function AuctionAdminHeader({
   auction: { id: string; name: string; slug: string; status: Status; sportName: string; rehearsal: boolean; isPublic: boolean };
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [confirm, setConfirm] = useState<(typeof moves)[Status][number] | null>(null);
   const { run, pending, result, reset } = useAdminAction(setAuctionStatusAction);
   const base = `/admin/auctions/${auction.id}`;
@@ -115,7 +114,6 @@ export function AuctionAdminHeader({
           run({ auctionId: auction.id, to: confirm.to, reason: reason || undefined }, (r) => {
             if (r.ok) {
               setConfirm(null);
-              router.refresh();
             }
           })
         }

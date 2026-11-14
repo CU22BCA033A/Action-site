@@ -1,7 +1,6 @@
 "use client";
 
 import { ExternalLink, Plus, Save, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,6 @@ function statusOf(v: RegistrationSettingsValue): { label: string; tone: "sold" |
 }
 
 export function RegistrationSettings({ value }: { value: RegistrationSettingsValue }) {
-  const router = useRouter();
   const save = useAdminAction(updateRegistrationSettingsAction);
   const [open, setOpen] = useState(value.open);
   const [opensAt, setOpensAt] = useState(toLocalInput(value.opensAt));
@@ -53,8 +51,7 @@ export function RegistrationSettings({ value }: { value: RegistrationSettingsVal
 
   const submit = () =>
     save.run(
-      { auctionId: value.auctionId, open, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt), playerTypes: types, useNationality },
-      (r) => r.ok && router.refresh(),
+      { auctionId: value.auctionId, open, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt), playerTypes: types, useNationality }
     );
 
   return (

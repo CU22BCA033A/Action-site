@@ -3,7 +3,7 @@
 The site runs on Vercel (web app) with Supabase (database, photo storage and live updates). Both have free plans that are enough for a club or college auction.
 
 ## 1. Supabase
-1. Create a project at supabase.com (Free plan). Pick the region closest to your viewers (Mumbai for Karnataka).
+1. Create a project at supabase.com (Free plan). Pick the region closest to your viewers (Mumbai for Karnataka). The site's server runs in Vercel's Mumbai region (`vercel.json`, `bom1`) to sit next to the database; if you choose another Supabase region, change `bom1` to the matching Vercel region or every click will be slow.
 2. Project Settings > Data API: copy the **Project URL**, the **anon** key and the **service_role** key.
 3. Connect > Connection string > **Transaction pooler**: copy the URL (port 6543) and put your database password in it.
 

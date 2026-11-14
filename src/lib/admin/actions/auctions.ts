@@ -118,7 +118,7 @@ export async function setAuctionStatusAction(input: z.input<typeof statusSchema>
       ${tx.json({ status: a.status })}, ${tx.json({ status: to })}, ${reason ?? null})`;
   });
   await bumpAndRefresh(auctionId);
-  revalidatePath(`/admin/auctions/${auctionId}`);
+  revalidatePath(`/admin/auctions/${auctionId}`, "layout");
   return { ok: true, message: `Auction is now ${to}.` };
 }
 

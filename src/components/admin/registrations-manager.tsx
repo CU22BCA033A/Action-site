@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, ClipboardCheck, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PlayerAvatar } from "@/components/auction/identity";
 import { Badge, statusTone } from "@/components/ui/badges";
@@ -21,7 +20,6 @@ import { useAdminAction } from "./use-admin-action";
 type Ctx = { auctionId: string; open: boolean; link: string; registration: RegistrationSettingsValue; playerTypes: string[]; useNationality: boolean; config: SportConfig; sets: string[]; categoryPrices: Record<string, number>; defaultBasePrice: number; unit: string };
 
 export function RegistrationsManager({ regs, ctx }: { regs: AdminRegistration[]; ctx: Ctx }) {
-  const router = useRouter();
   const [reviewing, setReviewing] = useState<AdminRegistration | null>(null);
   const [rejecting, setRejecting] = useState<AdminRegistration | null>(null);
   const [deleting, setDeleting] = useState<AdminRegistration | null>(null);
@@ -79,7 +77,7 @@ export function RegistrationsManager({ regs, ctx }: { regs: AdminRegistration[];
         </ul>
       )}
 
-      {reviewing ? <ReviewDialog reg={reviewing} ctx={ctx} onClose={() => { setReviewing(null); router.refresh(); }} /> : null}
+      {reviewing ? <ReviewDialog reg={reviewing} ctx={ctx} onClose={() => setReviewing(null)} /> : null}
       <ConfirmDialog
         open={rejecting !== null}
         onClose={() => setRejecting(null)}
@@ -91,7 +89,7 @@ export function RegistrationsManager({ regs, ctx }: { regs: AdminRegistration[];
         reasonLabel="Reason (kept with the registration)"
         busy={reject.pending}
         error={reject.result && !reject.result.ok ? reject.result.error : null}
-        onConfirm={(reason) => rejecting && reject.run({ auctionId: ctx.auctionId, registrationId: rejecting.id, reason }, (r) => { if (r.ok) { setRejecting(null); router.refresh(); } })}
+        onConfirm={(reason) => rejecting && reject.run({ auctionId: ctx.auctionId, registrationId: rejecting.id, reason }, (r) => { if (r.ok) { setRejecting(null); } })}
       />
       <ConfirmDialog
         open={deleting !== null}
@@ -106,7 +104,7 @@ export function RegistrationsManager({ regs, ctx }: { regs: AdminRegistration[];
         danger
         busy={del.pending}
         error={del.result && !del.result.ok ? del.result.error : null}
-        onConfirm={() => deleting && del.run({ auctionId: ctx.auctionId, registrationId: deleting.id }, (r) => { if (r.ok) { setDeleting(null); router.refresh(); } })}
+        onConfirm={() => deleting && del.run({ auctionId: ctx.auctionId, registrationId: deleting.id }, (r) => { if (r.ok) { setDeleting(null); } })}
       />
     </div>
   );

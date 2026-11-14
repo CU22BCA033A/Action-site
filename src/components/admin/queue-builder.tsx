@@ -4,7 +4,6 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Save, Shuffle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PlayerAvatar } from "@/components/auction/identity";
 import { Badge } from "@/components/ui/badges";
@@ -30,7 +29,6 @@ function initialSets(players: AdminPlayer[]): SetDraft[] {
 }
 
 export function QueueBuilder({ players, ctx }: { players: AdminPlayer[]; ctx: { auctionId: string; config: SportConfig; unit: string } }) {
-  const router = useRouter();
   const [sets, setSets] = useState<SetDraft[]>(() => initialSets(players));
   const [dirty, setDirty] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -160,7 +158,6 @@ export function QueueBuilder({ players, ctx }: { players: AdminPlayer[]; ctx: { 
               save.run({ auctionId: ctx.auctionId, sets: sets.filter((s) => s.items.length).map((s) => ({ name: s.name, ids: s.items.map((x) => x.auctionPlayerId) })) }, (r) => {
                 if (r.ok) {
                   setDirty(false);
-                  router.refresh();
                 }
               })
             }

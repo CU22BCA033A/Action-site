@@ -1,7 +1,6 @@
 "use client";
 
 import { Download, Printer, Wrench } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PlayerAvatar, TeamMark } from "@/components/auction/identity";
 import { Badge } from "@/components/ui/badges";
@@ -16,7 +15,6 @@ import { useAdminAction } from "./use-admin-action";
 type Kind = "price" | "move" | "return";
 
 export function ResultsManager({ players, teams, ctx }: { players: AdminPlayer[]; teams: AdminTeam[]; ctx: { auctionId: string; slug: string; unit: string; status: string } }) {
-  const router = useRouter();
   const [target, setTarget] = useState<{ p: AdminPlayer; kind: Kind } | null>(null);
   const [price, setPrice] = useState("");
   const [teamId, setTeamId] = useState("");
@@ -101,7 +99,6 @@ export function ResultsManager({ players, teams, ctx }: { players: AdminPlayer[]
             (r) => {
               if (r.ok) {
                 setTarget(null);
-                router.refresh();
               }
             },
           )

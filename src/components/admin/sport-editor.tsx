@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Plus, Save, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PlayerAvatar, RoleChip } from "@/components/auction/identity";
 import { Badge } from "@/components/ui/badges";
@@ -31,7 +30,6 @@ function move<T>(arr: T[], i: number, d: -1 | 1): T[] {
 }
 
 export function SportEditor({ sport, presets, usage }: { sport: { id: string; key: string; name: string; version: number; config: SportConfig }; presets: Preset[]; usage: Usage }) {
-  const router = useRouter();
   const [name, setName] = useState(sport.name);
   const [roles, setRoles] = useState<(SportRole & { isNew?: boolean })[]>(sport.config.roles);
   const [categories, setCategories] = useState(sport.config.categories.join(", "));
@@ -234,12 +232,12 @@ export function SportEditor({ sport, presets, usage }: { sport: { id: string; ke
                   <p className="font-semibold">{p.name} {p.isExample ? <Badge tone="accent">Example, review every value</Badge> : null}</p>
                   {p.description ? <p className="text-sm text-muted">{p.description}</p> : null}
                 </div>
-                <Button size="sm" onClick={() => dup.run({ presetId: p.id }, () => router.refresh())} icon={<Copy className="size-4" aria-hidden="true" />}>Duplicate</Button>
+                <Button size="sm" onClick={() => dup.run({ presetId: p.id })} icon={<Copy className="size-4" aria-hidden="true" />}>Duplicate</Button>
                 <Button size="sm" variant="ghost" onClick={() => setDelPreset(p)} icon={<Trash2 className="size-4" aria-hidden="true" />}>Delete</Button>
               </li>
             ))}
           </ul>
-          <form className="mt-4 grid gap-3 rounded-[var(--radius-sm)] border border-dashed border-line-strong p-3" onSubmit={(e) => { e.preventDefault(); savePreset.run({ sportId: sport.id, name: presetName, description: presetDesc, config: config().defaults }, (r) => { if (r.ok) { setPresetName(""); setPresetDesc(""); router.refresh(); } }); }}>
+          <form className="mt-4 grid gap-3 rounded-[var(--radius-sm)] border border-dashed border-line-strong p-3" onSubmit={(e) => { e.preventDefault(); savePreset.run({ sportId: sport.id, name: presetName, description: presetDesc, config: config().defaults }, (r) => { if (r.ok) { setPresetName(""); setPresetDesc(""); } }); }}>
             <p className="font-semibold">Save the defaults above as a new preset</p>
             {savePreset.result ? <FormStatus kind={savePreset.result.ok ? "success" : "error"}>{savePreset.result.ok ? savePreset.result.message : savePreset.result.error}</FormStatus> : null}
             <Field name="p-name" label="Preset name" error={savePreset.fieldErrors.name}><Input id="f-p-name" value={presetName} onChange={(e) => setPresetName(e.target.value)} maxLength={80} /></Field>
@@ -279,14 +277,14 @@ export function SportEditor({ sport, presets, usage }: { sport: { id: string; ke
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-bg lg:left-64">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Button variant="primary" loading={save.pending} icon={<Save className="size-4" aria-hidden="true" />} onClick={() => save.run({ sportId: sport.id, version: sport.version, name, config: config() }, (r) => r.ok && router.refresh())}>
+          <Button variant="primary" loading={save.pending} icon={<Save className="size-4" aria-hidden="true" />} onClick={() => save.run({ sportId: sport.id, version: sport.version, name, config: config() })}>
             Save sport
           </Button>
           <span className="text-sm text-muted">Existing auctions keep their own rules.</span>
         </div>
       </div>
 
-      <ConfirmDialog open={delPreset !== null} onClose={() => setDelPreset(null)} title={`Delete the preset "${delPreset?.name ?? ""}"?`} consequences={["Auctions already created from it are not affected."]} confirmLabel="Delete preset" danger busy={del.pending} onConfirm={() => delPreset && del.run({ presetId: delPreset.id }, () => { setDelPreset(null); router.refresh(); })} />
+      <ConfirmDialog open={delPreset !== null} onClose={() => setDelPreset(null)} title={`Delete the preset "${delPreset?.name ?? ""}"?`} consequences={["Auctions already created from it are not affected."]} confirmLabel="Delete preset" danger busy={del.pending} onConfirm={() => delPreset && del.run({ presetId: delPreset.id }, () => { setDelPreset(null); })} />
     </div>
   );
 }

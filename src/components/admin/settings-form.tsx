@@ -2,7 +2,6 @@
 
 import { toLocalInput } from "@/lib/client/datetime";
 import { RotateCcw, Save, Undo2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -78,7 +77,6 @@ const counts = (m: Record<string, Num>) =>
   Object.fromEntries(Object.entries(m).filter(([, v]) => v.trim() !== "").map(([k, v]) => [k, Number(v)]));
 
 export function SettingsForm({ auction, current, sportDefaults }: { auction: AdminAuction; current: AuctionDefaults; sportDefaults: AuctionDefaults }) {
-  const router = useRouter();
   const live = auction.status === "live" || auction.status === "paused";
   const locked = auction.status === "completed" || auction.status === "archived";
   const roles = auction.sportConfig.roles.filter((r) => !r.hidden);
@@ -152,7 +150,6 @@ export function SettingsForm({ auction, current, sportDefaults }: { auction: Adm
       if (r.ok) {
         setConflicts(null);
         setReason("");
-        router.refresh();
       } else if (r.code === "CONFLICTS") setConflicts(r.conflicts ?? []);
     });
   }
@@ -395,7 +392,6 @@ export function SettingsForm({ auction, current, sportDefaults }: { auction: Adm
             if (res.ok) {
               setUndoOpen(false);
               setResetFrom(auction.settingsVersion);
-              router.refresh();
             }
           })
         }
