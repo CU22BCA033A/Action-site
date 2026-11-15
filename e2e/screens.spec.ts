@@ -59,7 +59,7 @@ test("a published auction with no teams or players yet opens on every screen", a
   }
 });
 
-test("the admin can preview a draft auction's live room, projector and overlay", async ({ page }) => {
+test("the admin can preview a draft auction's screens and publish it in one tap for viewers", async ({ page }) => {
   const username = process.env.E2E_ADMIN_USERNAME;
   const password = process.env.E2E_ADMIN_PASSWORD;
   test.skip(!username || !password, "Set E2E_ADMIN_USERNAME and E2E_ADMIN_PASSWORD to run the admin tests.");
@@ -75,10 +75,21 @@ test("the admin can preview a draft auction's live room, projector and overlay",
     for (const path of screens(room.slug)) {
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(200);
-      await expect(page.getByText(/Preview: only you \(the admin\) can see this/), path).toBeVisible();
+      await expect(page.getByText(/Draft: only you \(the admin\) can see this page/), path).toBeVisible();
     }
     const api = await page.request.get(`/api/auctions/${room.slug}/snapshot`);
     expect(api.status()).toBe(200);
+
+    // One tap on Publish now opens the screens for viewers.
+    await page.getByRole("button", { name: "Publish now" }).click();
+    await expect(page.getByText("Published. Everyone with the link can open this page now.")).toBeVisible();
+    const viewer = await page.context().browser()!.newPage();
+    for (const path of screens(room.slug)) {
+      const res = await viewer.goto(path);
+      expect(res?.status(), path).toBe(200);
+      await expect(viewer.getByRole("heading", { name: "This auction is not published yet" }), path).toHaveCount(0);
+    }
+    await viewer.close();
   } finally {
     await dropRoom(sql, room.auctionId);
   }

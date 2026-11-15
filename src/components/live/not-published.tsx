@@ -2,6 +2,7 @@ import { Clock } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
+import { DraftPublishBar } from "./draft-publish";
 
 /** Shown on the live room, projector and overlay links of an auction that is still a draft. */
 export async function NotPublished({ name, startsAt }: { name: string; startsAt: string | null }) {
@@ -24,12 +25,8 @@ export async function NotPublished({ name, startsAt }: { name: string; startsAt:
   );
 }
 
-/** A small notice the admin sees while previewing a draft auction. */
-export async function DraftPreviewNotice() {
+/** The notice the admin sees while previewing a draft auction, with Publish now. */
+export async function DraftPreviewNotice({ auctionId }: { auctionId: string }) {
   const { t } = await getT();
-  return (
-    <p role="status" className="fixed inset-x-0 top-0 z-[60] mx-auto w-fit max-w-[calc(100%-1rem)] rounded-b-[var(--radius-sm)] bg-[#b45309] px-4 py-1.5 text-center text-xs font-bold text-white shadow-lg">
-      {t("live.draftPreview")}
-    </p>
-  );
+  return <DraftPublishBar auctionId={auctionId} text={t("live.draftPreview")} button={t("live.publishNow")} done={t("live.publishedNow")} />;
 }

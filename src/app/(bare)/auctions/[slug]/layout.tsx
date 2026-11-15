@@ -17,7 +17,7 @@ export default async function BareAuctionLayout({ children, params }: { children
   return (
     <LiveProvider initial={snapshot} snapshotUrl={`/api/auctions/${slug}/snapshot`}>
       <ForceDark />
-      {preview ? <DraftPreviewNotice /> : null}
+      {preview ? <DraftPreviewNotice auctionId={snapshot.auction.id} /> : null}
       {children}
     </LiveProvider>
   );

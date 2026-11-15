@@ -17,7 +17,7 @@ export default async function AuctionLayout({ children, params }: { children: Re
     <LiveProvider initial={snapshot} snapshotUrl={`/api/auctions/${slug}/snapshot`}>
       <AuctionTopBar />
       <AuctionTabs slug={slug} />
-      {preview ? <DraftPreviewNotice /> : null}
+      {preview ? <DraftPreviewNotice auctionId={snapshot.auction.id} /> : null}
       {children}
     </LiveProvider>
   );
