@@ -140,3 +140,6 @@ After moving the server next to the database, the owner still wanted taps and ch
 - **One lookup per page.** The admin auction layout and its page shared no cache, so each admin page loaded the auction and its slabs twice, one query after the other. `getAdminAuction` and the list queries are now cached per request (React `cache`) and the two queries run in parallel: two fewer database trips on every admin page.
 - **Open now / Close now flip at once** and only flip back if the server refuses.
 - **Live screens without the realtime channel** poll every 2 seconds instead of 3. With the channel (the normal case) changes still arrive immediately.
+
+## Draft auctions: preview for the admin, a clear message for everyone else
+The owner's live room, projector and overlay links returned 404 because the auction was still a draft (drafts are not public). A 404 looks like a broken site, so: a signed-in admin can now open all three screens (and the public tabs, snapshot, downloads) for a draft as a preview, with a small "Preview: only you can see this" notice, so the hall screen and OBS can be set up before publishing. Everyone else gets a normal page saying the auction is not published yet (with its planned start time when set) instead of a 404. A published auction with no teams or players yet is covered by a test too.

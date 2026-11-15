@@ -1,7 +1,6 @@
 import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PlayerAvatar, TeamMark } from "@/components/auction/identity";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { buttonClass } from "@/components/ui/button";
@@ -23,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ResultsPage({ params }: Props) {
   const { slug } = await params;
   const s = await getPublicSnapshot(slug);
-  if (!s) notFound();
+  if (!s) return null; // The layout shows "not found" or "not published yet".
   const { t, locale } = await getT();
   const config = s.auction.sportConfig;
   const all = await listAuctionPlayers(s.auction.id);

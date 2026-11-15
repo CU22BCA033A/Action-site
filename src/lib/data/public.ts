@@ -1,4 +1,5 @@
 import "server-only";
+import { getAdminSession } from "@/lib/auth/admin";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { getSnapshot } from "@/lib/live/engine";
@@ -42,9 +43,19 @@ export const getAuctionIdBySlug = cache(async (slug: string) => {
   const rows = await db()<{ id: string; public: boolean; rehearsal: boolean; status: string }[]>`
     select id, public, rehearsal, status from app.auctions where slug = ${slug} and deleted_at is null`;
   const r = rows[0];
-  // Drafts are not public. Private auctions open only by direct link once scheduled.
-  if (!r || r.status === "draft") return null;
+  if (!r) return null;
+  // Drafts are not public: only a signed-in admin sees them, as a preview, so the
+  // projector and overlay can be set up before publishing. Private auctions open
+  // by direct link once published.
+  if (r.status === "draft" && !(await getAdminSession())) return null;
   return r;
+});
+
+/** An unpublished (draft) auction, for the "not published yet" message. */
+export const getUnpublishedAuction = cache(async (slug: string) => {
+  const rows = await db()<{ name: string; startsAt: string | null }[]>`
+    select name, starts_at as "startsAt" from app.auctions where slug = ${slug} and deleted_at is null and status = 'draft'`;
+  return rows[0] ?? null;
 });
 
 export const getPublicSnapshot = cache(async (slug: string): Promise<Snapshot | null> => {

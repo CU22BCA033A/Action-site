@@ -181,6 +181,10 @@ const en = {
     },
   },
   live: {
+    notPublishedTitle: "This auction is not published yet",
+    notPublishedBody: "The organiser has not published it. This page will work once they do.",
+    notPublishedStarts: "It is planned for {date}. This page will work once the organiser publishes it.",
+    draftPreview: "Preview: only you (the admin) can see this. Publish the auction to open it for everyone.",
     tabsLabel: "Auction sections",
     tab: { live: "Live", teams: "Squads", players: "Players", queue: "Queue", results: "Results", stats: "Statistics" },
     projector: "Projector screen",

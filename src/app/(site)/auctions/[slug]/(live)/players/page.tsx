@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { PlayersBrowser } from "@/components/auction/players-browser";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { getPublicSnapshot, listAuctionPlayers } from "@/lib/data/public";
@@ -19,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlayersPage({ params }: Props) {
   const { slug } = await params;
   const s = await getPublicSnapshot(slug);
-  if (!s) notFound();
+  if (!s) return null; // The layout shows "not found" or "not published yet".
   const { t } = await getT();
   const players = await listAuctionPlayers(s.auction.id);
   return (

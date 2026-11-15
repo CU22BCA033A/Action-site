@@ -99,7 +99,7 @@ export default async function AuctionOverview({ params }: { params: Promise<{ id
               </Link>
             </li>
           </ul>
-          {a.status === "draft" ? <p className="mt-3 text-sm text-muted">Public screens open once the auction is published.</p> : null}
+          {a.status === "draft" ? <p className="mt-3 text-sm text-muted">This auction is a draft: these screens open only for you (signed in as admin) as a preview, and visitors see a &ldquo;not published yet&rdquo; message. Press Publish at the top to open them for everyone.</p> : null}
         </AdminSection>
         <AdminSection title="Delete or erase this auction" description="Delete hides the auction everywhere and stops it at once, even while live. Erase permanently also wipes all of its data and photos from the database and storage.">
           <div className="flex flex-wrap gap-3">

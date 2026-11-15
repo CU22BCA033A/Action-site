@@ -1,7 +1,6 @@
 import { ArrowLeft, Download, Trophy, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { buttonClass } from "@/components/ui/button";
@@ -25,7 +24,7 @@ export default async function SquadsPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { team: teamId } = await searchParams;
   const s = await getPublicSnapshot(slug);
-  if (!s) notFound();
+  if (!s) return null; // The layout shows "not found" or "not published yet".
   const { t } = await getT();
   const a = s.auction;
   const unit = a.pointsUnitLabel;
