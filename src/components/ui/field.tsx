@@ -6,7 +6,7 @@ import type { ComponentProps, ReactNode } from "react";
  */
 
 const control =
-  "w-full min-w-0 rounded-[var(--radius-sm)] border bg-bg-sunken px-3 text-text placeholder:text-faint transition-colors duration-100 hover:border-line-strong focus-visible:border-focus aria-invalid:border-danger disabled:opacity-60";
+  "w-full min-w-0 rounded-[var(--radius-sm)] border bg-[color-mix(in_srgb,var(--surface-2)_75%,var(--bg))] px-3.5 text-text shadow-[inset_0_1px_2px_rgb(0_0_0/0.25)] placeholder:text-faint transition-[border-color,box-shadow] duration-150 hover:border-line-strong focus-visible:border-accent-edge focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)] aria-invalid:border-danger disabled:opacity-60";
 
 export function fieldIds(name: string) {
   return { input: `f-${name}`, hint: `f-${name}-hint`, error: `f-${name}-error` };

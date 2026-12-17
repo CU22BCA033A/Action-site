@@ -158,3 +158,13 @@ Registrations failed and players saw "not a photo we can read": the live Supabas
 - If an upload finds no bucket, the bucket is created and the upload retried once. The deploy step still creates it too.
 - A storage failure is a `StorageError`: the player sees "could not be saved just now, try again" and keeps what they typed, and the server log records the status for the admin. A bad file is still an `UploadError` with its own message.
 - `/api/health` has a "photoStorage" line: it says whether the bucket exists and whether Supabase accepts the key, and creates the bucket when it is missing.
+
+## Calmer, more premium detailing
+The owner felt the site looked beginner-level. The palette and fonts stayed; the amateur tells were in the details, so this pass removed them:
+- **Fewer floating extras.** The floating Contact button, back-to-top button and reading-progress bar are gone (Contact stays in the header and footer).
+- **Quieter type.** Letter-spaced capitals are kept for small status pills (LIVE, SPECTATING) and the page eyebrow only. Section headings, labels and stat captions are sentence case at normal spacing.
+- **One colour for numbers.** Stats and totals are white with muted captions; gold marks the one figure that matters (points spent). Status colours appear only as small dots on neutral chips.
+- **Footer.** Plain muted links that brighten on hover (no underlines in the link lists), no duplicated link row, a single quiet copyright line.
+- **Home page.** The single-team carousel became a grid of every team with its purse left and a thin spend bar.
+- **Fields.** Inputs sit on a soft surface with an inner shadow and a gold focus ring instead of a black box.
+- **Background.** The royal and orange glows are softer and sit at the top of the page only (no longer fixed to the viewport).

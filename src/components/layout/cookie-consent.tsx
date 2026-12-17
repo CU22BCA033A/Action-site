@@ -156,7 +156,7 @@ export function CookieConsent() {
 export function CookieSettingsLink() {
   const { t } = useI18n();
   return (
-    <button type="button" className="link text-left text-muted hover:text-text" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
+    <button type="button" className="text-left text-muted transition-colors hover:text-text" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
       {t("footer.cookieSettings")}
     </button>
   );

@@ -2,7 +2,7 @@ import { ArrowRight, BarChart3, Gavel, KeyRound, MonitorPlay, SlidersHorizontal,
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HeroScene } from "@/components/home/hero-scene";
-import { TeamStatsCard } from "@/components/home/team-stats-card";
+import { TeamsGrid } from "@/components/home/teams-grid";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badges";
 import { TeamMark } from "@/components/auction/identity";
@@ -64,8 +64,8 @@ export default async function HomePage() {
             <div className="rise card-gold frame-gold overflow-hidden" style={{ ["--d" as string]: "300ms" }}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-wider text-muted">{snapshot.auction.sportName}</p>
-                    <p className="display truncate text-lg font-bold uppercase text-gold">{snapshot.auction.name}</p>
+                    <p className="text-xs font-medium text-muted">{snapshot.auction.sportName}</p>
+                    <p className="display truncate text-lg font-semibold text-text">{snapshot.auction.name}</p>
                   </div>
                   <Badge tone={isLive ? "live" : isDone ? "sold" : "accent"}>
                     {isLive ? t("home.featuredLive") : isDone ? t("home.featuredDone") : t("home.featuredNext")}
@@ -73,20 +73,20 @@ export default async function HomePage() {
                 </div>
                 <dl className="grid grid-cols-3 divide-x divide-line border-b border-line text-center">
                   <div className="px-2 py-4">
-                    <dd className="num text-xl font-bold text-accent-text sm:text-2xl">{formatPoints(snapshot.totals.spent)}</dd>
+                    <dd className="num text-xl font-semibold text-accent-text sm:text-2xl">{formatPoints(snapshot.totals.spent)}</dd>
                     <dt className="mt-1 text-xs text-muted">{t("home.spent")}</dt>
                   </div>
                   <div className="px-2 py-4">
-                    <dd className="num text-xl font-bold text-royal-light sm:text-2xl">{formatPoints(snapshot.totals.remaining)}</dd>
+                    <dd className="num text-xl font-semibold text-text sm:text-2xl">{formatPoints(snapshot.totals.remaining)}</dd>
                     <dt className="mt-1 text-xs text-muted">{t("home.remaining")}</dt>
                   </div>
                   <div className="px-2 py-4">
-                    <dd className="num text-xl font-bold text-remaining sm:text-2xl">{formatPoints(snapshot.counts.sold)}</dd>
+                    <dd className="num text-xl font-semibold text-text sm:text-2xl">{formatPoints(snapshot.counts.sold)}</dd>
                     <dt className="mt-1 text-xs text-muted">{t("home.playersSold")}</dt>
                   </div>
                 </dl>
                 <div className="px-5 py-4">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-muted">{t("home.signingsTitle")}</h2>
+                  <h2 className="text-sm font-semibold text-text">{t("home.signingsTitle")}</h2>
                   {signings.length ? (
                     <ul className="mt-2 divide-y divide-line">
                       {signings.map((s) => {
@@ -128,11 +128,7 @@ export default async function HomePage() {
       </section>
 
       {snapshot && snapshot.teams.length ? (
-        <section className="border-b border-line">
-          <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-            <TeamStatsCard teams={snapshot.teams} />
-          </div>
-        </section>
+        <TeamsGrid teams={snapshot.teams} slug={snapshot.auction.slug} unit={snapshot.auction.pointsUnitLabel} />
       ) : null}
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20" aria-labelledby="who-title">

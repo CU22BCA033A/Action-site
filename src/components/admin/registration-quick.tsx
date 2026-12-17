@@ -34,7 +34,8 @@ export function RegistrationQuick({
     toggle.run({ auctionId, open }, () => setWanted(null));
   };
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-line bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="@container rounded-[var(--radius-md)] border border-line bg-surface-2 p-4">
+      <div className="flex flex-col gap-3 @[34rem]:flex-row @[34rem]:items-center @[34rem]:justify-between">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 font-semibold">
           Accepting responses
@@ -59,9 +60,10 @@ export function RegistrationQuick({
           className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm font-semibold hover:border-accent-edge"
         >
           <Inbox className="size-4" aria-hidden="true" />
-          Responses <span className="num">{responses}</span>
-          {waiting ? <span className="num rounded-full bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] px-2 text-xs text-accent-text">{waiting} to review</span> : null}
+          <span className="whitespace-nowrap">Responses</span> <span className="num">{responses}</span>
+          {waiting ? <span className="num whitespace-nowrap rounded-full bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] px-2 text-xs text-accent-text">{waiting} to review</span> : null}
         </Link>
+      </div>
       </div>
     </div>
   );

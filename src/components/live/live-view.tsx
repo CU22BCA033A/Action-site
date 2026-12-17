@@ -85,7 +85,7 @@ function RoomTopBar() {
       <Link href="/" aria-label={t("nav.home")} className="shrink-0">
         <LogoMark className="size-8" />
       </Link>
-      <h1 className="min-w-0 truncate text-sm font-extrabold uppercase tracking-[0.14em] sm:text-base">{a.name}</h1>
+      <h1 className="min-w-0 truncate text-sm font-semibold sm:text-base">{a.name}</h1>
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--royal)_55%,transparent)] bg-[color-mix(in_srgb,var(--royal)_14%,transparent)] px-2.5 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-royal-light">
         <Eye className="size-3.5" aria-hidden="true" />
         <span className="max-sm:sr-only">{t("live.spectating")}</span>
@@ -159,7 +159,7 @@ function ColumnHeader({ children, className = "" }: { children: React.ReactNode;
   return <div className={`flex h-[4.25rem] shrink-0 items-center border-b border-line px-6 ${className}`}>{children}</div>;
 }
 
-const label = "text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-faint";
+const label = "text-xs font-medium text-muted";
 
 export function FloorPanel() {
   const { snapshot, serverNow } = useLive();
@@ -247,7 +247,7 @@ function ActivityFeed({ snapshot }: { snapshot: Snapshot }) {
   return (
     <section aria-labelledby="activity-title" className="flex max-h-[48rem] min-h-0 flex-col lg:max-h-none xl:h-full">
       <ColumnHeader className="px-0">
-        <h2 id="activity-title" className="flex h-full items-center gap-2.5 border-b-2 border-text px-8 font-sans text-sm font-extrabold uppercase tracking-[0.14em]">
+        <h2 id="activity-title" className="flex h-full items-center gap-2.5 border-b-2 border-text px-8 font-sans text-sm font-semibold">
           <History className="size-4" aria-hidden="true" />
           {t("live.activity")}
         </h2>
@@ -287,16 +287,16 @@ function ActivityFeed({ snapshot }: { snapshot: Snapshot }) {
                     <div className="flex items-start justify-between gap-3 p-5">
                       {team ? <TeamMark team={team} size={44} className="rounded-[0.9rem]" /> : <span />}
                       <p className="min-w-0 text-right leading-snug">
-                        <span className="block truncate text-[0.6rem] font-extrabold uppercase tracking-[0.32em] text-royal-light">{snapshot.auction.name}</span>
-                        <span className="block text-[0.62rem] font-bold uppercase tracking-[0.3em] text-muted">{t("live.boughtBy")}</span>
-                        <span className="block truncate text-xs font-extrabold uppercase tracking-[0.2em]">{team?.name}</span>
+                        <span className="block truncate text-xs text-muted">{snapshot.auction.name}</span>
+                        <span className="block text-xs text-muted">{t("live.boughtBy")}</span>
+                        <span className="block truncate text-sm font-semibold">{team?.name}</span>
                       </p>
                     </div>
                     <div className="mx-auto w-36">
                       <PlayerPhoto name={s.fullName} photoPath={s.photoPath} sizes="144px" className="!aspect-[4/5] !rounded-[1rem]" />
                     </div>
-                    <h4 className="mt-4 px-5 text-center text-[1.375rem] font-extrabold uppercase leading-none tracking-[-0.02em]">{s.fullName}</h4>
-                    <p className="mt-2 flex items-center justify-center gap-1.5 px-5 text-center text-[0.68rem] font-bold uppercase tracking-[0.3em] text-muted">{role.icon ? <RoleIcon icon={role.icon} className="size-4" /> : null}{role.label}</p>
+                    <h4 className="mt-4 px-5 text-center text-[1.375rem] font-bold leading-tight">{s.fullName}</h4>
+                    <p className="mt-2 flex items-center justify-center gap-1.5 px-5 text-center text-xs font-medium text-muted">{role.icon ? <RoleIcon icon={role.icon} className="size-4" /> : null}{role.label}</p>
                     <p className="mx-6 mt-5 flex items-baseline justify-center gap-2 rounded-t-[1.25rem] border border-b-0 border-line-strong bg-surface py-3">
                       <Price value={s.price} tick={false} className="text-[1.375rem] font-extrabold" />
                       <span className="text-sm font-bold text-muted">{unit}</span>
@@ -305,7 +305,7 @@ function ActivityFeed({ snapshot }: { snapshot: Snapshot }) {
                   <a
                     href={`/api/auctions/${snapshot.auction.slug}/card/${s.auctionPlayerId}`}
                     download
-                    className="mt-3 flex h-12 items-center justify-center gap-2 rounded-[1rem] border border-line bg-surface text-xs font-extrabold uppercase tracking-[0.16em] text-muted hover:border-line-strong hover:text-text"
+                    className="mt-3 flex h-12 items-center justify-center gap-2 rounded-[1rem] border border-line bg-surface text-sm font-semibold text-muted hover:border-line-strong hover:text-text"
                   >
                     <Download className="size-4" aria-hidden="true" />
                     {t("live.saveCard")}
@@ -330,7 +330,7 @@ export function TeamsRail({ snapshot }: { snapshot: Snapshot }) {
   return (
     <section aria-labelledby="teams-title" className="flex max-h-[48rem] min-h-0 flex-col lg:h-full lg:max-h-none">
       <ColumnHeader>
-        <h2 id="teams-title" className="font-sans text-sm font-extrabold uppercase tracking-[0.14em] text-muted">{t("live.auctionTeams")}</h2>
+        <h2 id="teams-title" className="font-sans text-sm font-semibold text-text">{t("live.auctionTeams")}</h2>
       </ColumnHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 scrollbar-thin">
         {snapshot.teams.length === 0 ? <p className="px-3 py-6 text-sm text-muted">{t("live.noTeams")}</p> : null}
@@ -402,7 +402,7 @@ export function TeamsRail({ snapshot }: { snapshot: Snapshot }) {
           })}
         </ol>
       </div>
-      <dl className="flex shrink-0 flex-wrap gap-x-5 gap-y-1 border-t border-line px-6 py-3 text-xs font-extrabold uppercase tracking-[0.1em]">
+      <dl className="flex shrink-0 flex-wrap gap-x-5 gap-y-1 border-t border-line px-6 py-3 text-xs font-semibold">
         <div className="flex gap-1.5">
           <dt className="text-faint">{t("live.totalSpent")}:</dt>
           <dd className="num text-spent">{formatPoints(snapshot.totals.spent)}</dd>

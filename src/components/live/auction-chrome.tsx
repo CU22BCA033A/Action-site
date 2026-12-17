@@ -24,7 +24,7 @@ export function AuctionTopBar() {
       <div className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
           <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-faint">
+            <p className="text-xs font-medium text-muted">
               {a.sportName}
               {a.startsAt ? <span>{` / ${formatDate(a.startsAt, locale)}`}</span> : null}
             </p>
@@ -32,14 +32,14 @@ export function AuctionTopBar() {
           </div>
           <dl className="flex items-center gap-5 text-sm">
             <div>
-              <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-faint">{t("live.totalSpent")}</dt>
-              <dd className="num text-lg font-bold text-spent">
+              <dt className="text-xs text-muted">{t("live.totalSpent")}</dt>
+              <dd className="num text-lg font-semibold text-text">
                 <Price value={snapshot.totals.spent} />
               </dd>
             </div>
             <div>
-              <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-faint">{t("live.remaining")}</dt>
-              <dd className="num text-lg font-bold text-remaining">
+              <dt className="text-xs text-muted">{t("live.remaining")}</dt>
+              <dd className="num text-lg font-semibold text-text">
                 <Price value={snapshot.totals.remaining} />
               </dd>
             </div>

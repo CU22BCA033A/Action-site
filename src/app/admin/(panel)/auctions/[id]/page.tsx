@@ -77,7 +77,7 @@ export default async function AuctionOverview({ params }: { params: Promise<{ id
                 <code className="num min-w-0 break-all text-muted">{registerUrl}</code>
                 <CopyButton value={registerUrl} />
               </dd>
-              <dd className="mt-1 text-muted">{a.registrationOpen ? "Open. Turn it off in Rules." : "Closed. Turn it on in Rules."}</dd>
+              <dd className="mt-1 text-muted">{a.registrationOpenNow ? "Open now. Use Close now above to stop new responses." : "Closed. Use Open now above to accept responses."}</dd>
             </div>
           </dl>
         </AdminSection>

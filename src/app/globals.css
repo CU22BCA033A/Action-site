@@ -14,7 +14,7 @@
   /* CPL palette: deep navy, gold, royal blue, warm off-white text. */
   --bg: #08080a;
   --bg-sunken: #050506;
-  --bg-top: #0e1a44;
+  --bg-top: #0a0f26;
   --bg-bottom: #08080a;
   --surface: #101014;
   --surface-2: #16161c;
@@ -59,8 +59,8 @@
   --info-surface: #121c3a;
   --focus: #ffd966;
   --overlay: rgb(0 0 0 / 0.85);
-  --bg-glow: rgb(245 140 30 / 0.2);
-  --bg-glow-royal: rgb(47 91 224 / 0.35);
+  --bg-glow: rgb(245 140 30 / 0.11);
+  --bg-glow-royal: rgb(47 91 224 / 0.24);
   --aurora-royal: rgb(47 91 224 / 0.55);
   --aurora-orange: rgb(245 140 30 / 0.4);
   --edge-light: rgb(255 244 220 / 0.04);
@@ -220,12 +220,13 @@
   }
   body {
     background-color: var(--bg);
-    /* Page background fade: a faint warm light from the top over deep warm black. */
+    /* Page background fade: a soft royal light at the top and a touch of orange,
+       fading into near-black. It sits at the top of the page and scrolls away. */
     background-image:
-      radial-gradient(60rem 34rem at 90% -6rem, var(--bg-glow), transparent 70%),
-      radial-gradient(70rem 40rem at 5% -10rem, var(--bg-glow-royal), transparent 70%),
-      linear-gradient(180deg, var(--bg-top), var(--bg-bottom) 52rem);
-    background-attachment: fixed;
+      radial-gradient(48rem 26rem at 85% -8rem, var(--bg-glow), transparent 72%),
+      radial-gradient(64rem 34rem at 15% -12rem, var(--bg-glow-royal), transparent 72%),
+      linear-gradient(180deg, var(--bg-top), var(--bg-bottom) 40rem);
+    background-repeat: no-repeat;
     min-height: 100dvh;
     color: var(--text);
     font-family: var(--font-sans);

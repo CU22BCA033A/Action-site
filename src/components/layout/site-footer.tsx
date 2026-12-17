@@ -31,22 +31,22 @@ export async function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-auto border-t border-line bg-bg-sunken">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1.4fr]">
+    <footer className="mt-auto border-t border-line bg-bg-sunken/80">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr_1.4fr]">
         <div className="flex flex-col gap-4">
           <Link href="/" className="inline-flex w-fit items-center gap-2.5" aria-label={siteConfig.brandName ? `${siteConfig.brandName}, ${t("nav.home")}` : t("nav.home")}>
             <LogoMark className="size-9" />
             {siteConfig.brandName ? <Wordmark brand={siteConfig.brandName} className="text-2xl" /> : null}
           </Link>
-          <p className="max-w-xs text-sm text-muted">{t("footer.virtualPoints")}</p>
+          <p className="max-w-xs text-sm leading-relaxed text-muted">{t("footer.virtualPoints")}</p>
         </div>
 
         <nav aria-label={t("footer.product")}>
-          <h2 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.18em] text-accent-text">{t("footer.product")}</h2>
-          <ul className="flex flex-col gap-2 text-sm">
+          <h2 className="mb-4 font-sans text-sm font-semibold text-text">{t("footer.product")}</h2>
+          <ul className="flex flex-col gap-2.5 text-sm">
             {product.map((l) => (
               <li key={l.href}>
-                <Link className="link text-muted hover:text-text" href={l.href}>
+                <Link className="text-muted transition-colors hover:text-text focus-visible:text-text" href={l.href}>
                   {l.label}
                 </Link>
               </li>
@@ -55,11 +55,11 @@ export async function SiteFooter() {
         </nav>
 
         <nav aria-label={t("footer.legal")}>
-          <h2 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.18em] text-accent-text">{t("footer.legal")}</h2>
-          <ul className="flex flex-col gap-2 text-sm">
+          <h2 className="mb-4 font-sans text-sm font-semibold text-text">{t("footer.legal")}</h2>
+          <ul className="flex flex-col gap-2.5 text-sm">
             {legal.map((l) => (
               <li key={l.href}>
-                <Link className="link text-muted hover:text-text" href={l.href}>
+                <Link className="text-muted transition-colors hover:text-text focus-visible:text-text" href={l.href}>
                   {l.label}
                 </Link>
               </li>
@@ -72,7 +72,7 @@ export async function SiteFooter() {
 
         {hasDetails ? (
         <div>
-          <h2 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.18em] text-accent-text">{t("footer.company")}</h2>
+          <h2 className="mb-4 font-sans text-sm font-semibold text-text">{t("footer.company")}</h2>
           <dl className="flex flex-col gap-3 text-sm">
             {siteConfig.legalEntityName ? (
               <div>
@@ -127,22 +127,13 @@ export async function SiteFooter() {
         ) : null}
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-faint sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em]">{t("footer.rights", { year, entity })}</p>
-          <ul className="flex flex-wrap text-xs font-semibold uppercase tracking-[0.16em]">
-            {[
-              { href: "/privacy", label: t("footer.privacy") },
-              { href: "/terms", label: t("footer.terms") },
-              { href: "/cookies", label: t("footer.cookies") },
-              { href: "/contact", label: t("nav.contact") },
-            ].map((l, i) => (
-              <li key={l.href} className={i ? "border-l border-line" : ""}>
-                <Link href={l.href} className="inline-flex min-h-11 items-center px-3 text-muted hover:text-accent-text">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-faint sm:px-6">
+          <p>{t("footer.rights", { year, entity })}</p>
+          <p>
+            <Link href="/contact" className="transition-colors hover:text-text">
+              {t("nav.contact")}
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

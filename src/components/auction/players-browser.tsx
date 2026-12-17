@@ -121,12 +121,19 @@ export function PlayersBrowser({ players, config, teams }: { players: BrowserPla
         <p role="status" aria-live="polite" className="text-sm text-muted">
           {t("auction.showing", { n: filtered.length })}
         </p>
-        <p className="num flex flex-wrap gap-3 text-xs font-bold">
-          <span className="text-accent-text">{t("playerStatus.on_floor")}: {players.filter((p) => p.status === "on_floor").length}</span>
-          <span className="text-royal-light">{t("playerStatus.pool")}: {players.filter((p) => p.status === "pool").length}</span>
-          <span className="text-remaining">{t("playerStatus.sold")}: {players.filter((p) => p.status === "sold" || p.status === "retained").length}</span>
-          <span className="text-muted">{t("playerStatus.unsold")}: {players.filter((p) => p.status === "unsold").length}</span>
-        </p>
+        <ul className="num flex flex-wrap gap-2 text-xs" aria-label={t("auction.filterStatus")}>
+          {[
+            { label: t("playerStatus.on_floor"), n: players.filter((p) => p.status === "on_floor").length, dot: "bg-accent" },
+            { label: t("playerStatus.pool"), n: players.filter((p) => p.status === "pool").length, dot: "bg-royal-light" },
+            { label: t("playerStatus.sold"), n: players.filter((p) => p.status === "sold" || p.status === "retained").length, dot: "bg-remaining" },
+            { label: t("playerStatus.unsold"), n: players.filter((p) => p.status === "unsold").length, dot: "bg-unsold" },
+          ].map((c) => (
+            <li key={c.label} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-muted">
+              <span aria-hidden="true" className={`size-1.5 rounded-full ${c.dot}`} />
+              {c.label} <span className="font-semibold text-text">{c.n}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {ordered.length === 0 ? (
