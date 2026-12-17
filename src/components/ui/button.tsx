@@ -6,34 +6,35 @@ type Variant = "primary" | "royal" | "glass" | "secondary" | "ghost" | "danger" 
 type Size = "sm" | "md" | "lg" | "xl";
 
 const base =
-  "group inline-flex items-center justify-center gap-2 font-semibold tracking-[0.01em] select-none whitespace-nowrap border transition-[transform,box-shadow,border-color,background-color,color,opacity,filter] duration-200 ease-out motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-55";
+  "group relative inline-flex items-center justify-center gap-2 font-semibold tracking-[-0.005em] select-none whitespace-nowrap border transition-[transform,box-shadow,border-color,background-color,color,opacity,filter] duration-150 ease-out motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
 /**
- * Premium buttons: polished gold-to-orange, royal blue with a gold edge, and
- * dark glass with a gold hairline. Each has a top highlight and a bottom shade
- * so it reads as a solid, pressable object.
+ * Modern buttons: softly rounded rectangles with a crisp 1px edge, a fine top
+ * highlight and a tight shadow, the way premium product sites draw them.
+ * Gold-to-orange for the main action, royal blue with a gold edge for the
+ * second, dark glass for everything else.
  */
 const variants: Record<Variant, string> = {
   primary:
-    "border-[color-mix(in_srgb,var(--gold-from)_60%,transparent)] bg-[linear-gradient(180deg,var(--gold-from)_0%,var(--accent)_48%,var(--gold-to)_100%)] text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.6),inset_0_-2px_0_rgb(120_50_0/0.28),0_10px_24px_-12px_rgb(238_122_20/0.7)] hover:brightness-[1.06] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(120_50_0/0.28),0_14px_30px_-12px_rgb(238_122_20/0.8)] motion-safe:hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:hover:brightness-100 btn-shine",
+    "border-[#c9740f] bg-[linear-gradient(180deg,#ffcf6a_0%,#f7a72a_55%,#ec8a18_100%)] text-[#1f1000] shadow-[inset_0_1px_0_rgb(255_255_255/0.55),0_1px_2px_rgb(0_0_0/0.4),0_8px_20px_-10px_rgb(236_138_24/0.65)] hover:brightness-[1.05] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_1px_2px_rgb(0_0_0/0.4),0_12px_26px_-10px_rgb(236_138_24/0.8)] btn-shine",
   royal:
-    "border-[color-mix(in_srgb,var(--accent-edge)_70%,transparent)] bg-[linear-gradient(180deg,#4a74f0_0%,var(--royal)_45%,var(--royal-dark)_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),inset_0_-2px_0_rgb(5_15_60/0.35),0_10px_24px_-12px_rgb(47_91_224/0.75)] hover:brightness-110 hover:border-accent-edge motion-safe:hover:-translate-y-0.5 disabled:hover:translate-y-0 btn-shine",
+    "border-[#1d3a9e] bg-[linear-gradient(180deg,#4d78f2_0%,#2f5be0_55%,#2449c4_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_0_0_1px_rgb(245_180_80/0.18),0_1px_2px_rgb(0_0_0/0.4),0_8px_20px_-10px_rgb(47_91_224/0.7)] hover:brightness-110 btn-shine",
   glass:
-    "bg-[color-mix(in_srgb,var(--surface-2)_80%,transparent)] text-text border-line-strong shadow-[inset_0_1px_0_var(--edge-light)] hover:border-[color-mix(in_srgb,var(--accent-edge)_70%,var(--line))] hover:bg-surface-3",
+    "border-[color-mix(in_srgb,var(--text)_14%,transparent)] bg-[color-mix(in_srgb,var(--text)_5%,transparent)] text-text shadow-[inset_0_1px_0_var(--edge-light),0_1px_2px_rgb(0_0_0/0.25)] hover:border-[color-mix(in_srgb,var(--text)_24%,transparent)] hover:bg-[color-mix(in_srgb,var(--text)_9%,transparent)]",
   secondary:
-    "bg-[color-mix(in_srgb,var(--accent)_4%,transparent)] text-text border-[color-mix(in_srgb,var(--accent-edge)_45%,var(--line-strong))] shadow-[inset_0_1px_0_var(--edge-light)] hover:border-accent-edge hover:bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] hover:text-accent-text active:bg-surface-2",
-  ghost: "bg-transparent text-text border-transparent hover:border-line-strong active:bg-surface-2",
-  quiet: "bg-transparent font-semibold text-muted border-transparent underline-offset-4 hover:text-text hover:underline",
+    "border-[color-mix(in_srgb,var(--text)_16%,transparent)] bg-[color-mix(in_srgb,var(--text)_3%,transparent)] text-text shadow-[inset_0_1px_0_var(--edge-light),0_1px_2px_rgb(0_0_0/0.25)] hover:border-[color-mix(in_srgb,var(--accent-edge)_70%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-accent-text",
+  ghost: "border-transparent bg-transparent text-muted hover:bg-[color-mix(in_srgb,var(--text)_7%,transparent)] hover:text-text",
+  quiet: "border-transparent bg-transparent font-semibold text-muted underline-offset-4 hover:text-text hover:underline",
   danger:
-    "bg-transparent text-danger border-danger hover:shadow-[0_0_0_1px_var(--danger)] active:bg-danger-surface",
-  sold: "border-transparent bg-[linear-gradient(180deg,#22a35a,#15803d_55%,#0f6a32)] text-sold-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.3),inset_0_-2px_0_rgb(0_40_15/0.3)] hover:brightness-110 btn-shine",
+    "border-[color-mix(in_srgb,var(--danger)_55%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-danger hover:border-danger hover:bg-[color-mix(in_srgb,var(--danger)_14%,transparent)]",
+  sold: "border-[#0f6a32] bg-[linear-gradient(180deg,#2bb866_0%,#18934a_55%,#117a3c_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(0_0_0/0.4),0_8px_20px_-10px_rgb(24_147_74/0.7)] hover:brightness-110 btn-shine",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 rounded-[var(--radius-xs)] px-3 text-sm",
-  md: "h-11 rounded-full px-5 text-sm",
-  lg: "h-12 rounded-full px-6 text-base",
-  xl: "min-h-[3.25rem] rounded-full px-7 text-sm font-bold uppercase tracking-[0.12em] sm:px-8",
+  sm: "h-8 rounded-[8px] px-3 text-[0.8125rem]",
+  md: "h-10 rounded-[10px] px-4 text-sm",
+  lg: "h-11 rounded-[11px] px-5 text-[0.9375rem]",
+  xl: "h-12 rounded-[12px] px-6 text-[0.9375rem] sm:px-7",
 };
 
 export function buttonClass(variant: Variant = "secondary", size: Size = "md", extra = "") {

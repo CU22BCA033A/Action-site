@@ -175,3 +175,6 @@ Admin saves that failed before reaching the server showed "Could not reach the s
 
 ## Live room side panels can be closed
 Viewers can close the Auction teams panel and the Live activity panel (a close button in each, and two toggles in the top bar) to watch the player card wider. The choice is remembered on that device only (localStorage, read with useSyncExternalStore so the server render matches), with both panels open by default.
+
+## Button shape
+The owner wanted more modern, premium buttons. The pills with big coloured glows and spaced capitals were replaced by softly rounded rectangles (8, 10, 11 and 12px for small to extra large) with a crisp 1px edge, a fine top highlight, a tight drop shadow and normal-case text, the way current product sites draw them. Gold-to-orange stays for the main action, royal blue with a faint gold inner edge for the second, and the outline and glass styles use tints of the text colour so they work in both themes.
