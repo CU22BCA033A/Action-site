@@ -168,3 +168,10 @@ The owner felt the site looked beginner-level. The palette and fonts stayed; the
 - **Home page.** The single-team carousel became a grid of every team with its purse left and a thin spend bar.
 - **Fields.** Inputs sit on a soft surface with an inner shadow and a gold focus ring instead of a black box.
 - **Background.** The royal and orange glows are softer and sit at the top of the page only (no longer fixed to the viewport).
+
+## Supabase address cleaned up in code; clearer save failures
+The live site sent every Supabase request to `https://<project>.supabase.co/rest/v1/...`: `NEXT_PUBLIC_SUPABASE_URL` had been set to the REST URL instead of the project URL. Storage answered 404 (no photo could be saved), the realtime socket was refused (live screens fell back to polling), and photo links would have been wrong. `supabaseOrigin()` now reduces whatever is pasted to the bare project address everywhere the site talks to Supabase (storage, broadcasts, realtime, photo URLs, CSP, setup), and `/api/health` says when the setting has extra text.
+Admin saves that failed before reaching the server showed "Could not reach the server". Now photos in any admin form are shrunk again right before sending (Save could be pressed while the picked photo was still being shrunk), an oversize photo is stopped with a clear message, and the failure message names the likely cause: offline, the site was just updated (reload), or a server error. The public registration form waits for the photo to be ready before sending.
+
+## Live room side panels can be closed
+Viewers can close the Auction teams panel and the Live activity panel (a close button in each, and two toggles in the top bar) to watch the player card wider. The choice is remembered on that device only (localStorage, read with useSyncExternalStore so the server render matches), with both panels open by default.

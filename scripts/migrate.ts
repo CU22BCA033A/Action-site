@@ -3,6 +3,7 @@
  * Usage: npm run db:migrate   (reads DATABASE_URL from .env.local or the environment)
  */
 import { readdirSync, readFileSync } from "node:fs";
+import { supabaseOrigin } from "../src/lib/supabase-url";
 import { join } from "node:path";
 import postgres from "postgres";
 import { loadEnv } from "./load-env";
@@ -40,7 +41,7 @@ async function main() {
 
 /** Creates the public "media" storage bucket for photos and logos, once. */
 async function setupMediaBucket() {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const base = supabaseOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) {
     console.log("storage: Supabase keys not set, photos are saved on this computer (local development only)");

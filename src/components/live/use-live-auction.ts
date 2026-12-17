@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FloorState, LiveEvent, Snapshot } from "@/lib/live/types";
+import { supabaseOrigin } from "@/lib/supabase-url";
 
 export type ConnectionState = "connected" | "reconnecting" | "offline";
 
@@ -88,7 +89,7 @@ export function useLiveAuction<T extends Snapshot>(initial: T, snapshotUrl: stri
 
   // Realtime channel.
   useEffect(() => {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const url = supabaseOrigin();
     const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !anon) return;
     let cancelled = false;

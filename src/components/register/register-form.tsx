@@ -30,6 +30,8 @@ export function RegisterForm({
   const roles = config.roles.filter((r) => !r.hidden);
   const [roleKey, setRoleKey] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
+  // True while a picked photo is being converted and shrunk; Send waits for it.
+  const [preparing, setPreparing] = useState(false);
   const [bio, setBio] = useState("");
   const [dob, setDob] = useState("");
   const role = roles.find((r) => r.key === roleKey);
@@ -169,7 +171,8 @@ export function RegisterForm({
               onChange={async (e) => {
                 const input = e.currentTarget;
                 setPreview(input.files?.[0] ? URL.createObjectURL(input.files[0]) : null);
-                const f = await shrinkFileInput(input);
+                setPreparing(true);
+                const f = await shrinkFileInput(input).finally(() => setPreparing(false));
                 setPreview(f ? URL.createObjectURL(f) : null);
               }}
             />
@@ -236,7 +239,7 @@ export function RegisterForm({
         ) : null}
       </div>
 
-      <Button type="submit" variant="primary" size="lg" loading={pending} loadingLabel={t("register.submitting")} icon={<Send className="size-5" aria-hidden="true" />}>
+      <Button type="submit" variant="primary" size="lg" loading={pending || preparing} loadingLabel={preparing ? t("register.preparingPhoto") : t("register.submitting")} icon={<Send className="size-5" aria-hidden="true" />}>
         {t("register.submit")}
       </Button>
     </form>

@@ -1,3 +1,5 @@
+import { supabaseOrigin } from "@/lib/supabase-url";
+
 /**
  * Public URL for an uploaded file key such as "players/abc.webp".
  * Supabase Storage in production; a local folder in development.
@@ -6,8 +8,8 @@ export const MEDIA_BUCKET = "media";
 
 export function mediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (base) return `${base.replace(/\/$/, "")}/storage/v1/object/public/${MEDIA_BUCKET}/${path}`;
+  const base = supabaseOrigin();
+  if (base) return `${base}/storage/v1/object/public/${MEDIA_BUCKET}/${path}`;
   return `/media/${path}`;
 }
 

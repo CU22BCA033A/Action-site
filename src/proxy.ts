@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseOrigin } from "@/lib/supabase-url";
 
 /**
  * Generates a fresh nonce per request and sets a strict Content Security
@@ -18,7 +19,7 @@ export function proxy(request: NextRequest) {
 
   let supabase: URL | null = null;
   try {
-    supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+    supabase = supabaseOrigin() ? new URL(supabaseOrigin()) : null;
   } catch {
     // A malformed URL is reported by /api/health; pages still load.
   }

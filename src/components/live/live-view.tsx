@@ -1,8 +1,8 @@
 "use client";
 
-import { BarChart3, ChevronDown, Download, Eye, History, Home, ListOrdered, Projector, Radio, UserRound, Users } from "lucide-react";
+import { BarChart3, ChevronDown, Download, Eye, History, Home, ListOrdered, PanelLeft, PanelRight, Projector, Radio, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { LogoMark } from "@/components/brand/logo";
 import { PlayerPhoto, TeamMark } from "@/components/auction/identity";
@@ -22,9 +22,56 @@ import { useCountdown } from "./use-live-auction";
  * under one header row. Each column scrolls on its own. Phones stack them:
  * player, teams, activity.
  */
+type Panels = { teams: boolean; activity: boolean };
+const PANELS_KEY = "room-panels";
+
+const PANELS_EVENT = "room-panels-change";
+/** Fallback when the browser blocks storage (private mode): kept for this visit. */
+let panelsMemory = "";
+
+function readPanels(): string {
+  try {
+    return window.localStorage.getItem(PANELS_KEY) ?? panelsMemory;
+  } catch {
+    return panelsMemory;
+  }
+}
+function subscribePanels(cb: () => void) {
+  window.addEventListener(PANELS_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(PANELS_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+/** Which side panels this viewer keeps open. Remembered on this device only; both open by default. */
+function usePanels() {
+  const raw = useSyncExternalStore(subscribePanels, readPanels, () => "");
+  let panels: Panels = { teams: true, activity: true };
+  try {
+    const saved = raw ? (JSON.parse(raw) as Partial<Panels>) : null;
+    if (saved) panels = { teams: saved.teams !== false, activity: saved.activity !== false };
+  } catch {
+    /* ignore a damaged value */
+  }
+  const toggle = (k: keyof Panels) => {
+    const next = { ...panels, [k]: !panels[k] };
+    panelsMemory = JSON.stringify(next);
+    try {
+      window.localStorage.setItem(PANELS_KEY, JSON.stringify(next));
+    } catch {
+      /* storage blocked: panelsMemory keeps the choice for this visit */
+    }
+    window.dispatchEvent(new Event(PANELS_EVENT));
+  };
+  return { panels, toggle };
+}
+
 export function LiveView() {
   const { snapshot, connection } = useLive();
   const { t } = useI18n();
+  const { panels, toggle } = usePanels();
   const sold = useSoldMoment(snapshot, 2300, () => {
     if (readSound()) playSold();
   });
@@ -34,24 +81,51 @@ export function LiveView() {
         {t("common.skipToContent")}
       </a>
       {sold.active ? <SoldMoment snapshot={snapshot} onDismiss={sold.dismiss} /> : null}
-      <RoomTopBar />
+      <RoomTopBar panels={panels} onToggle={toggle} />
       <ConnectionBanner state={connection} />
-      <main
-        id="room"
-        tabIndex={-1}
-        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] outline-none lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)_21rem] 2xl:grid-cols-[24.5rem_minmax(0,1fr)_29rem]"
-      >
+      <main id="room" tabIndex={-1} className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] outline-none ${gridFor(panels)}`}>
         <div className="order-1 flex min-h-0 min-w-0 flex-col lg:order-2">
           <FloorPanel />
         </div>
-        <div className="order-2 min-h-0 min-w-0 border-t border-line lg:order-1 lg:row-span-2 lg:border-r lg:border-t-0 xl:row-span-1">
-          <TeamsRail snapshot={snapshot} />
-        </div>
-        <div className="order-3 min-h-0 min-w-0 border-t border-line lg:col-start-2 xl:col-start-auto xl:border-l xl:border-t-0">
-          <ActivityFeed snapshot={snapshot} />
-        </div>
+        {panels.teams ? (
+          <div
+            className={`order-2 min-h-0 min-w-0 border-t border-line lg:order-1 lg:border-r lg:border-t-0 ${panels.activity ? "lg:row-span-2 xl:row-span-1" : ""}`}
+          >
+            <TeamsRail snapshot={snapshot} onClose={() => toggle("teams")} />
+          </div>
+        ) : null}
+        {panels.activity ? (
+          <div
+            className={`order-3 min-h-0 min-w-0 border-t border-line ${panels.teams ? "lg:col-start-2 xl:col-start-auto xl:border-l xl:border-t-0" : "lg:border-l lg:border-t-0"}`}
+          >
+            <ActivityFeed snapshot={snapshot} onClose={() => toggle("activity")} />
+          </div>
+        ) : null}
       </main>
     </div>
+  );
+}
+
+/** Column widths for the open panels; the player card takes the rest. */
+function gridFor(p: Panels) {
+  if (p.teams && p.activity) return "lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)_21rem] 2xl:grid-cols-[24.5rem_minmax(0,1fr)_29rem]";
+  if (p.teams) return "lg:grid-cols-[22rem_minmax(0,1fr)] 2xl:grid-cols-[24.5rem_minmax(0,1fr)]";
+  if (p.activity) return "lg:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[minmax(0,1fr)_29rem]";
+  return "";
+}
+
+/** Close button in a panel's header. */
+function PanelClose({ label, onClose }: { label: string; onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label={label}
+      title={label}
+      className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-text"
+    >
+      <X className="size-4" aria-hidden="true" />
+    </button>
   );
 }
 
@@ -66,7 +140,7 @@ function CopyGlyph() {
 }
 
 /** Slim bar: brand, auction name, spectating and status pills, copy link; section links on the right. */
-function RoomTopBar() {
+function RoomTopBar({ panels, onToggle }: { panels: Panels; onToggle: (k: keyof Panels) => void }) {
   const { snapshot } = useLive();
   const { t } = useI18n();
   const a = snapshot.auction;
@@ -119,7 +193,30 @@ function RoomTopBar() {
         {copied ? <span className="text-xs font-bold text-remaining">OK</span> : <CopyGlyph />}
       </button>
 
-      <nav aria-label={t("live.tabsLabel")} className="ml-auto flex items-center gap-1 sm:gap-1.5">
+      <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+        <button
+          type="button"
+          className={`${iconBtn} ${panels.teams ? "!border-[color-mix(in_srgb,var(--accent-edge)_60%,transparent)] !text-accent-text" : ""}`}
+          aria-pressed={panels.teams}
+          aria-label={panels.teams ? t("live.hideTeamsPanel") : t("live.showTeamsPanel")}
+          title={panels.teams ? t("live.hideTeamsPanel") : t("live.showTeamsPanel")}
+          onClick={() => onToggle("teams")}
+        >
+          <PanelLeft className="size-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={`${iconBtn} ${panels.activity ? "!border-[color-mix(in_srgb,var(--accent-edge)_60%,transparent)] !text-accent-text" : ""}`}
+          aria-pressed={panels.activity}
+          aria-label={panels.activity ? t("live.hideActivityPanel") : t("live.showActivityPanel")}
+          title={panels.activity ? t("live.hideActivityPanel") : t("live.showActivityPanel")}
+          onClick={() => onToggle("activity")}
+        >
+          <PanelRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      <span aria-hidden="true" className="hidden h-6 w-px bg-line sm:block" />
+      <nav aria-label={t("live.tabsLabel")} className="flex items-center gap-1 sm:gap-1.5">
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-[0.7rem] border border-transparent px-2 text-sm font-semibold text-muted hover:border-line hover:text-text sm:px-2.5">
             <l.icon className="size-4" aria-hidden="true" />
@@ -239,7 +336,7 @@ function useAgo(snapshot: Snapshot) {
 }
 
 /** Live activity: a timeline of bids on the player on the floor, then a card for each recent sale. */
-function ActivityFeed({ snapshot }: { snapshot: Snapshot }) {
+function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClose?: () => void }) {
   const { t } = useI18n();
   const ago = useAgo(snapshot);
   const unit = snapshot.auction.pointsUnitLabel;
@@ -251,6 +348,7 @@ function ActivityFeed({ snapshot }: { snapshot: Snapshot }) {
           <History className="size-4" aria-hidden="true" />
           {t("live.activity")}
         </h2>
+        {onClose ? <span className="ml-auto pr-4"><PanelClose label={t("live.hideActivityPanel")} onClose={onClose} /></span> : null}
       </ColumnHeader>
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
         <h3 className={`px-8 pt-6 ${label}`}>{t("live.bidHistory")}</h3>
@@ -321,7 +419,7 @@ function ActivityFeed({ snapshot }: { snapshot: Snapshot }) {
 }
 
 /** Teams with purse left and squad count; each row opens to show spending, limits and a squad link. */
-export function TeamsRail({ snapshot }: { snapshot: Snapshot }) {
+export function TeamsRail({ snapshot, onClose }: { snapshot: Snapshot; onClose?: () => void }) {
   const { t } = useI18n();
   const [open, setOpen] = useState<string | null>(null);
   const a = snapshot.auction;
@@ -331,6 +429,7 @@ export function TeamsRail({ snapshot }: { snapshot: Snapshot }) {
     <section aria-labelledby="teams-title" className="flex max-h-[48rem] min-h-0 flex-col lg:h-full lg:max-h-none">
       <ColumnHeader>
         <h2 id="teams-title" className="font-sans text-sm font-semibold text-text">{t("live.auctionTeams")}</h2>
+        {onClose ? <PanelClose label={t("live.hideTeamsPanel")} onClose={onClose} /> : null}
       </ColumnHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 scrollbar-thin">
         {snapshot.teams.length === 0 ? <p className="px-3 py-6 text-sm text-muted">{t("live.noTeams")}</p> : null}

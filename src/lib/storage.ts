@@ -1,4 +1,5 @@
 import "server-only";
+import { supabaseOrigin } from "@/lib/supabase-url";
 import { randomBytes } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -91,7 +92,7 @@ export async function storeImage(file: File, kind: ImageKind): Promise<string> {
   const key_ = newKey(kind);
   const env = getEnv();
   if (env.storageDriver === "supabase") {
-    const base = env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "");
+    const base = supabaseOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
     const key = env.SUPABASE_SERVICE_ROLE_KEY!;
     const upload = () =>
       fetch(`${base}/storage/v1/object/${MEDIA_BUCKET}/${key_}`, {
@@ -125,7 +126,7 @@ export async function deleteImage(key: string | null | undefined): Promise<void>
   const env = getEnv();
   try {
     if (env.storageDriver === "supabase") {
-      await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "")}/storage/v1/object/${MEDIA_BUCKET}/${key}`, {
+      await fetch(`${supabaseOrigin(env.NEXT_PUBLIC_SUPABASE_URL)}/storage/v1/object/${MEDIA_BUCKET}/${key}`, {
         method: "DELETE",
         headers: serviceHeaders(env.SUPABASE_SERVICE_ROLE_KEY!),
       });

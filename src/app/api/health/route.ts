@@ -1,6 +1,7 @@
 import postgres from "postgres";
 import { envProblems } from "@/lib/env";
 import { checkMediaBucket } from "@/lib/supabase-admin";
+import { supabaseOrigin, supabaseUrlHasPath } from "@/lib/supabase-url";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,8 @@ export async function GET() {
     ? { ok: false, detail: `Fix these Vercel environment variables, then redeploy: ${problems.join("; ")}` }
     : { ok: true, detail: "All required environment variables are set." };
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const rawSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const supabaseUrl = supabaseOrigin(rawSupabaseUrl);
   if (supabaseUrl) {
     let valid = false;
     try {
@@ -27,7 +29,12 @@ export async function GET() {
       valid = false;
     }
     checks.supabaseUrl = valid
-      ? { ok: true, detail: "Supabase project URL looks right." }
+      ? {
+          ok: true,
+          detail: supabaseUrlHasPath(rawSupabaseUrl)
+            ? `Works, but NEXT_PUBLIC_SUPABASE_URL has extra text after the address. The site uses ${supabaseUrl}. Tidy it in Vercel to exactly that.`
+            : "Supabase project URL looks right.",
+        }
       : { ok: false, detail: "NEXT_PUBLIC_SUPABASE_URL must be the full Project URL, starting with https://" };
   }
 

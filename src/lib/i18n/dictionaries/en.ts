@@ -181,6 +181,10 @@ const en = {
     },
   },
   live: {
+    showTeamsPanel: "Show teams panel",
+    hideTeamsPanel: "Hide teams panel",
+    showActivityPanel: "Show live activity panel",
+    hideActivityPanel: "Hide live activity panel",
     notPublishedTitle: "This auction is not published yet",
     notPublishedBody: "The organiser has not published it. This page will work once they do.",
     notPublishedStarts: "It is planned for {date}. This page will work once the organiser publishes it.",
@@ -504,6 +508,7 @@ const en = {
     privacy: "privacy policy",
     collectNote: "Only what is on this form is collected. No phone number, address or ID.",
     submit: "Send registration",
+    preparingPhoto: "Preparing photo",
     submitting: "Sending",
     doneTitle: "Registration received",
     doneBody: "The organiser will review it. Keep this reference number: it lets you ask for the details to be deleted later.",

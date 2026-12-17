@@ -1,4 +1,5 @@
 import "server-only";
+import { supabaseOrigin } from "@/lib/supabase-url";
 import { after } from "next/server";
 import { getEnv } from "@/lib/env";
 import { serviceHeaders } from "@/lib/supabase-admin";
@@ -35,7 +36,7 @@ async function send(auctionId: string, event: LiveEvent): Promise<void> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 1500);
   try {
-    await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "")}/realtime/v1/api/broadcast`, {
+    await fetch(`${supabaseOrigin(env.NEXT_PUBLIC_SUPABASE_URL)}/realtime/v1/api/broadcast`, {
       method: "POST",
       headers: serviceHeaders(env.SUPABASE_SERVICE_ROLE_KEY!, { "Content-Type": "application/json" }),
       body: JSON.stringify({ messages: [{ topic: channelName(auctionId), event: "update", payload: event, private: false }] }),
