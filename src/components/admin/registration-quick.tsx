@@ -57,7 +57,7 @@ export function RegistrationQuick({
         )}
         <Link
           href={responsesHref}
-          className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-line-strong px-4 text-sm font-semibold hover:border-accent-edge"
+          className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm font-semibold hover:border-accent-edge"
         >
           <Inbox className="size-4" aria-hidden="true" />
           <span className="whitespace-nowrap">Responses</span> <span className="num">{responses}</span>

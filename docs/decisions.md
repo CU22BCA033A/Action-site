@@ -178,3 +178,6 @@ Viewers can close the Auction teams panel and the Live activity panel (a close b
 
 ## Button shape
 The owner wanted more modern, premium buttons. The pills with big coloured glows and spaced capitals were replaced by softly rounded rectangles (8, 10, 11 and 12px for small to extra large) with a crisp 1px edge, a fine top highlight, a tight drop shadow and normal-case text, the way current product sites draw them. Gold-to-orange stays for the main action, royal blue with a faint gold inner edge for the second, and the outline and glass styles use tints of the text colour so they work in both themes.
+
+## Glowing pill buttons are back
+After trying softly rounded rectangles, the owner preferred the earlier buttons and asked for them back: pill-shaped, gold-to-orange with a warm glow, royal blue with a gold edge, a top highlight and bottom shade, a light sweep on hover and focus, a slow gleam on the big gold call to action, and spaced capitals on the extra-large size. The button component was restored to that version; the rectangle variant is in the git history (commit 9d907c5) if it is ever wanted again.

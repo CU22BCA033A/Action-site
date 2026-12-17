@@ -173,7 +173,7 @@ export function RoomStage({ snapshot, timerLeft }: { snapshot: Snapshot; timerLe
         </p>
         <Link
           href={`/auctions/${a.slug}/results`}
-          className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-line-strong px-4 text-sm font-semibold text-text transition-colors hover:border-accent-edge hover:text-accent-text"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold text-text transition-colors hover:border-accent-edge hover:text-accent-text"
         >
           <ListOrdered className="size-4" aria-hidden="true" />
           {t("live.tab.results")}
