@@ -3,7 +3,7 @@
 How to prepare and run a live auction with AuctionX, and what to do when something goes wrong. Everything below is done in the browser; nothing needs a computer set up for development.
 
 ## A week before
-1. **Open the site.** A free Supabase project that gets no traffic for about a week is paused. If `/api/health` says the database cannot be reached, open the Supabase dashboard and press Restore. Open the site again a day before the auction.
+1. **Open the site.** A free Supabase project that gets no traffic for about a week is paused (a daily GitHub Action, Keep database awake, visits the site to prevent this). If `/api/health` says the database cannot be reached, open the Supabase dashboard and press Restore. Open the site again a day before the auction.
 2. **Create the auction** in Admin > Auctions > New auction. Pick the sport and a preset, then set the rules in the auction's **Rules** tab: bid slabs, squad size, role minimums and maximums, overseas limit, base prices, timer, reserve rule and RTM.
 3. **Add teams** in **Teams**: name, short name (up to 6 characters), colours, logo and each team's own purse.
 4. **Add players** in **Players**: one by one, from a CSV file (download the template there), or through registration. In **Registrations**, switch registration on, set the opening and closing date and time if you want them, add player types (for example Student, Faculty) if your league uses them, then copy the link and share it. Approve entries there. Each player gets a player number; you can change it in the player form, and lists are shown in number order.

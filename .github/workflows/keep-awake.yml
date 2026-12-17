@@ -1,0 +1,35 @@
+# Keeps the free Supabase project from pausing. Supabase pauses a free
+# project after about a week without activity, and the whole site then
+# shows "The page did not load". Once a day this opens the site's health
+# check, which runs a query against the database. Free on GitHub Actions.
+#
+# The address comes from the repository variable SITE_URL when it is set
+# (Settings > Secrets and variables > Actions > Variables), otherwise the
+# Vercel address below.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily, 08:47 India time
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the health check
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://action-site-z5gp.vercel.app' }}
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o health.json -w '%{http_code}' --max-time 60 "$SITE_URL/api/health" || true)
+            echo "Attempt $attempt: HTTP $code"
+            cat health.json || true
+            echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "::warning::The health check did not answer 200. Open $SITE_URL/api/health to see why."
