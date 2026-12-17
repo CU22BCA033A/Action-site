@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import postgres from "postgres";
 import { loadEnv } from "./load-env";
+import { ensureMediaBucket } from "../src/lib/supabase-admin";
 
 loadEnv();
 
@@ -31,31 +32,23 @@ async function main() {
       console.log(`applied ${file}`);
     }
     console.log("migrations up to date");
-    await ensureMediaBucket();
+    await setupMediaBucket();
   } finally {
     await sql.end();
   }
 }
 
 /** Creates the public "media" storage bucket for photos and logos, once. */
-async function ensureMediaBucket() {
+async function setupMediaBucket() {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) {
     console.log("storage: Supabase keys not set, photos are saved on this computer (local development only)");
     return;
   }
-  const res = await fetch(`${base}/storage/v1/bucket`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, apikey: key, "Content-Type": "application/json" },
-    body: JSON.stringify({ id: "media", name: "media", public: true, file_size_limit: 3 * 1024 * 1024, allowed_mime_types: ["image/webp"] }),
-  });
-  if (res.ok) console.log("storage: created the media bucket");
-  else {
-    const text = await res.text();
-    if (/already exists|Duplicate/i.test(text)) console.log("storage: media bucket ready");
-    else console.warn(`storage: could not create the media bucket (${res.status}). Create a public bucket named "media" in Supabase > Storage. ${text}`);
-  }
+  const problem = await ensureMediaBucket(base, key);
+  if (problem) console.warn(`storage: ${problem} Photos will not upload until this is fixed; /api/health shows the same.`);
+  else console.log("storage: media bucket ready");
 }
 
 main().catch((err) => {

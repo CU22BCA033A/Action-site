@@ -1,5 +1,6 @@
 import postgres from "postgres";
 import { envProblems } from "@/lib/env";
+import { checkMediaBucket } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,10 @@ export async function GET() {
       }
     }
   }
+
+  // Photo storage: player photos and team logos fail to upload without it.
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  if (checks.supabaseUrl?.ok && serviceKey) checks.photoStorage = await checkMediaBucket(supabaseUrl, serviceKey);
 
   const ok = Object.values(checks).every((c) => c.ok);
   return Response.json({ ok, checks }, { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });

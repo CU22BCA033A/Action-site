@@ -295,12 +295,12 @@ function TeamDialog({ team, ctx, onClose }: { team: AdminTeam | null; ctx: Ctx; 
               id="f-logo"
               name="logo"
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/*,.heic,.heif"
               aria-describedby={describedBy("logo", true, Boolean(fe.logo))}
               onChange={async (e) => {
                 const input = e.currentTarget;
                 setRemoveLogo(false);
-                const f = await shrinkFileInput(input, 800);
+                const f = await shrinkFileInput(input, 800, true);
                 setPreview(f ? URL.createObjectURL(f) : null);
               }}
               className="text-sm file:mr-3 file:h-10 file:rounded-[var(--radius-sm)] file:border file:border-line-strong file:bg-surface-2 file:px-3 file:font-semibold file:text-text"

@@ -162,7 +162,7 @@ export function RegisterForm({
               name="photo"
               type="file"
               required
-              accept="image/*"
+              accept="image/*,.heic,.heif"
               className="sr-only"
               aria-invalid={fe.photo ? true : undefined}
               aria-describedby={describedBy("photo", true, Boolean(fe.photo))}

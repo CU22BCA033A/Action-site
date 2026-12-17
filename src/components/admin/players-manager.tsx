@@ -284,7 +284,7 @@ function PlayerDialog({ player, ctx, sets, onClose }: { player: AdminPlayer | nu
               id="f-photo"
               name="photo"
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/*,.heic,.heif"
               className="sr-only"
               onChange={async (e) => {
                 const input = e.currentTarget;
@@ -538,7 +538,7 @@ function PhotosDialog({ ctx, players, onClose }: { ctx: Ctx; players: AdminPlaye
         <label htmlFor="photo-files" className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-line-strong px-4 font-semibold hover:border-text">
           <Camera className="size-4" aria-hidden="true" /> Choose photos
         </label>
-        <input id="photo-files" type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { setFiles([...(e.target.files ?? [])]); setProgress({}); }} />
+        <input id="photo-files" type="file" multiple accept="image/*,.heic,.heif" className="sr-only" onChange={(e) => { setFiles([...(e.target.files ?? [])]); setProgress({}); }} />
       </div>
       {files.length ? (
         <div className="max-h-72 overflow-y-auto rounded-[var(--radius-sm)] border border-line scrollbar-thin">

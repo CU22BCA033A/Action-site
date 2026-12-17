@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { basePriceFor } from "@/lib/domain/auctions";
 import { bumpAndRefresh, callEngine, runAndBroadcast } from "@/lib/live/engine";
 import { sportConfigSchema, type SportConfig } from "@/lib/sports/config";
-import { deleteImage, storeImage, UploadError } from "@/lib/storage";
+import { deleteImage, storeImage, StorageError, UploadError } from "@/lib/storage";
 import { isUnder18, playerInputSchema, playerTypeProblem, sportProblems, validateCsvRows, type CsvRowResult } from "../player-input";
 import { invalid, type ActionResult } from "../result";
 
@@ -79,7 +79,7 @@ export async function savePlayerAction(formData: FormData): Promise<ActionResult
     try {
       photoPath = await storeImage(photo, "player");
     } catch (e) {
-      const msg = e instanceof UploadError ? e.message : "The photo could not be saved.";
+      const msg = e instanceof UploadError || e instanceof StorageError ? e.message : "The photo could not be saved.";
       return { ok: false, error: msg, fieldErrors: { photo: msg } };
     }
   }
@@ -167,7 +167,7 @@ export async function setPlayerPhotoAction(formData: FormData): Promise<ActionRe
   try {
     key = await storeImage(photo, "player");
   } catch (e) {
-    return { ok: false, error: e instanceof UploadError ? e.message : "Upload failed." };
+    return { ok: false, error: e instanceof UploadError || e instanceof StorageError ? e.message : "Upload failed." };
   }
   await sql`update app.players set photo_path = ${key}, version = version + 1 where id = ${row.playerId}`;
   await sql`select app._audit(${auctionId}, 'admin', ${admin.actorId}, 'player.photo', 'auction_player', ${auctionPlayerId}, null, null, null)`;

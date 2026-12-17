@@ -9,7 +9,7 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { sportConfigSchema } from "@/lib/sports/config";
 import { deleteImage, MAX_UPLOAD_BYTES, sniffImage, storeImage, UploadError } from "@/lib/storage";
 
-export type RegisterErrorKey = "name" | "role" | "photo" | "photoType" | "consent" | "guardian" | "dob" | "tooFast" | "rateLimited" | "closed";
+export type RegisterErrorKey = "name" | "role" | "photo" | "photoType" | "consent" | "guardian" | "dob" | "tooFast" | "rateLimited" | "closed" | "upload";
 export type RegisterState =
   | { status: "idle" }
   | { status: "error"; fields: Partial<Record<"fullName" | "roleKey" | "photo" | "consent" | "guardianConsent" | "dateOfBirth", RegisterErrorKey>>; form?: RegisterErrorKey }
@@ -75,7 +75,9 @@ export async function registerPlayerAction(slug: string, _prev: RegisterState, f
   try {
     photoPath = await storeImage(photo as File, "player");
   } catch (e) {
-    return { status: "error", fields: { photo: e instanceof UploadError ? "photoType" : "photo" } };
+    if (e instanceof UploadError) return { status: "error", fields: { photo: "photoType" } };
+    // Storage trouble is not the player's fault: say so, and keep what they typed.
+    return { status: "error", fields: {}, form: "upload" };
   }
   const v = parsed.data;
   const reference = referenceId("REG");

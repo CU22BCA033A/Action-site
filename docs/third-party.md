@@ -43,5 +43,6 @@ The font files were copied from the `@fontsource` packages and live in `src/font
 | lucide-react | ISC |
 | @supabase/supabase-js (live updates in the browser) | MIT |
 | server-only | MIT |
+| heic-to (libheif in the browser; loaded only when an iPhone HEIC photo is picked) | LGPL-3.0 (`public/licenses/heic-to-LGPL-3.0.txt`), used unmodified |
 
 Development tools (TypeScript, ESLint, Vitest, Playwright, axe-core, tsx, dotenv) are used only to build and test, and are not part of the deployed site's behaviour. Run `npm ls --all` for the full tree.

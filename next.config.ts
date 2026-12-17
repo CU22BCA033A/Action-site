@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/api/auctions/[slug]/card/[auctionPlayerId]": ["./src/assets/card/**"] },
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },
+    // Upgrades are done deliberately and tested; do not let `next dev` stop
+    // or rewrite AGENTS.md with upgrade prompts.
+    agentUpgrade: false,
   },
   images: {
     formats: ["image/avif", "image/webp"],

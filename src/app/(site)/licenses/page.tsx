@@ -51,6 +51,7 @@ export default async function LicensesPage() {
           <h2 className="text-xl">{t("pages.licenses.icons")}</h2>
           <ul className="mt-2 divide-y divide-line border-y border-line">
             <Row name="Lucide" use="Interface icons" licence="ISC License" file="/licenses/lucide-ISC.txt" view={t("pages.licenses.view")} />
+            <Row name="heic-to (libheif)" use="Opens iPhone HEIC photos in your browser before upload" licence="GNU LGPL 3.0" file="/licenses/heic-to-LGPL-3.0.txt" view={t("pages.licenses.view")} />
           </ul>
         </section>
         <section>

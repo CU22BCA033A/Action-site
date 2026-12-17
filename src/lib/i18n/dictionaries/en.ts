@@ -510,10 +510,11 @@ const en = {
     reference: "Reference number",
     another: "Register another player",
     err: {
+      upload: "The photo could not be saved just now. Wait a minute and send the form again.",
       name: "Enter the player's full name, 2 to 80 characters.",
       role: "Choose a playing role.",
       photo: "Add a photo.",
-      photoType: "That file is not a photo we can read. Try a JPEG or PNG photo.",
+      photoType: "We could not open that picture. Try another photo, or take a screenshot of it and upload that.",
       consent: "Tick the box to agree before sending.",
       guardian: "Players under 18 need a parent or guardian to agree.",
       dob: "Enter a real date of birth.",

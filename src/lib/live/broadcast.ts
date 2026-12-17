@@ -1,6 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import { getEnv } from "@/lib/env";
+import { serviceHeaders } from "@/lib/supabase-admin";
 import type { LiveEvent } from "./types";
 
 export function channelName(auctionId: string) {
@@ -36,11 +37,7 @@ async function send(auctionId: string, event: LiveEvent): Promise<void> {
   try {
     await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "")}/realtime/v1/api/broadcast`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY!,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY!}`,
-      },
+      headers: serviceHeaders(env.SUPABASE_SERVICE_ROLE_KEY!, { "Content-Type": "application/json" }),
       body: JSON.stringify({ messages: [{ topic: channelName(auctionId), event: "update", payload: event, private: false }] }),
       signal: controller.signal,
       cache: "no-store",

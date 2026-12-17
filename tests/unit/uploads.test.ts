@@ -34,4 +34,25 @@ describe("uploads", () => {
     expect((await sharp(logo).metadata()).width).toBeLessThanOrEqual(400);
     expect(logo.length).toBeLessThanOrEqual(40 * 1024);
   });
+
+  it("accepts GIF, AVIF, TIFF and transparent PNG and turns them into WebP", async () => {
+    const base = sharp({ create: { width: 600, height: 500, channels: 4, background: { r: 30, g: 90, b: 200, alpha: 0.5 } } });
+    const inputs: [string, Buffer][] = [
+      ["gif", await base.clone().gif().toBuffer()],
+      ["avif", await base.clone().avif().toBuffer()],
+      ["tiff", await base.clone().tiff().toBuffer()],
+      ["png", await base.clone().png().toBuffer()],
+    ];
+    for (const [kind, buf] of inputs) {
+      expect(sniffImage(buf), kind).toBe(kind);
+      const out = await processImage(await file(buf, `x.${kind}`, `image/${kind}`), "player");
+      expect((await sharp(out).metadata()).format, kind).toBe("webp");
+    }
+  });
+
+  it("recognises iPhone HEIC by its bytes and still refuses SVG", () => {
+    const heic = new Uint8Array([0, 0, 0, 24, ...new TextEncoder().encode("ftypheic"), 0, 0, 0, 0]);
+    expect(sniffImage(heic)).toBe("heic");
+    expect(sniffImage(new TextEncoder().encode('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>'))).toBeNull();
+  });
 });

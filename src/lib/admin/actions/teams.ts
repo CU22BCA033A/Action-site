@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 import { bumpAndRefresh, callEngine, runAndBroadcast } from "@/lib/live/engine";
 import { generateAccessCode, hashAccessCode } from "@/lib/security/crypto";
-import { deleteImage, storeImage, UploadError } from "@/lib/storage";
+import { deleteImage, storeImage, StorageError, UploadError } from "@/lib/storage";
 import { invalid, type ActionResult } from "../result";
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Use a colour like #1F6FEB.");
@@ -50,7 +50,7 @@ export async function saveTeamAction(formData: FormData): Promise<ActionResult> 
     try {
       logoPath = await storeImage(logo, "logo");
     } catch (e) {
-      return { ok: false, error: e instanceof UploadError ? e.message : "The logo could not be saved.", fieldErrors: { logo: e instanceof UploadError ? e.message : "Upload failed." } };
+      return { ok: false, error: e instanceof UploadError || e instanceof StorageError ? e.message : "The logo could not be saved.", fieldErrors: { logo: e instanceof UploadError || e instanceof StorageError ? e.message : "Upload failed." } };
     }
   }
 

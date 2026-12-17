@@ -146,3 +146,15 @@ The owner's live room, projector and overlay links returned 404 because the auct
 
 ## Keeping the free database awake
 A month after launch the whole site showed "500, The page did not load": the free Supabase project had been paused for inactivity, so every page that reads the database failed. It was restored from the Supabase dashboard. To stop it happening again at no cost, `.github/workflows/keep-awake.yml` opens `/api/health` once a day; that endpoint runs a database query, which counts as activity. It uses the repository variable `SITE_URL` when set, otherwise the Vercel address. GitHub disables scheduled workflows in a repository with no commits for 60 days; re-enable it under Actions if that happens. If the site ever shows that 500 page again, open `/api/health` first: "The database cannot be reached" means the project is paused, and Restore in the Supabase dashboard brings it back.
+
+## Photos of any type
+Players were refused with "That file is not a photo we can read" when their picture was not JPEG, PNG or WebP, most often an iPhone HEIC photo. Uploads now accept any picture:
+- **In the browser**, every photo is opened and saved as a JPEG before upload (logos as PNG, to keep transparency). That covers GIF, AVIF, BMP and anything else the browser reads. iPhone HEIC photos, which most browsers cannot open, go through `heic-to` (libheif compiled to JavaScript, the CSP-safe build, so the strict Content Security Policy is unchanged). It is downloaded only when a HEIC photo is picked, so other pages stay as fast as before.
+- **On the server**, the check by file bytes now accepts JPEG, PNG, WebP, GIF, AVIF, TIFF, BMP and HEIC signatures, then sharp re-encodes to WebP as before. SVG stays refused because it can carry scripts. The prebuilt sharp cannot decode HEVC-based HEIC, which is why the browser converts it; if that ever fails the message tells the person to take a screenshot and upload that.
+
+## Photo storage: create the bucket if missing, work with both key styles
+Registrations failed and players saw "not a photo we can read": the live Supabase project had no `media` storage bucket, so every photo upload failed, and the form reported that as a bad photo. The bucket was created in the project, and the code now makes this self-healing and visible:
+- Requests to Supabase send the service key correctly for both styles: the classic `service_role` JWT as `apikey` plus Bearer, the newer `sb_secret_` key as `apikey` only (Supabase refuses it as a Bearer token). This applies to uploads, deletes, realtime broadcasts and bucket setup.
+- If an upload finds no bucket, the bucket is created and the upload retried once. The deploy step still creates it too.
+- A storage failure is a `StorageError`: the player sees "could not be saved just now, try again" and keeps what they typed, and the server log records the status for the admin. A bad file is still an `UploadError` with its own message.
+- `/api/health` has a "photoStorage" line: it says whether the bucket exists and whether Supabase accepts the key, and creates the bucket when it is missing.

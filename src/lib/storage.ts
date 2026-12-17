@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import sharp, { type Sharp } from "sharp";
 import { getEnv } from "@/lib/env";
 import { MEDIA_BUCKET } from "@/lib/media";
+import { ensureMediaBucket, serviceHeaders } from "@/lib/supabase-admin";
 
 export const MAX_UPLOAD_BYTES = Math.floor(3.5 * 1024 * 1024);
 
@@ -17,17 +18,30 @@ const SPEC: Record<ImageKind, { size: number; budget: number; folder: string; fi
 };
 
 export class UploadError extends Error {}
+/** Saving to storage failed: not the uploader's fault, worth a retry. */
+export class StorageError extends Error {}
 
-/** JPEG, PNG or WebP only, judged by the file's first bytes, never its name. */
-export function sniffImage(buf: Uint8Array): "jpeg" | "png" | "webp" | null {
-  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpeg";
-  if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 && buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a) return "png";
-  if (
-    buf.length >= 12 &&
-    buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
-    buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
-  )
-    return "webp";
+export type SniffedImage = "jpeg" | "png" | "webp" | "gif" | "avif" | "heic" | "tiff" | "bmp";
+
+/**
+ * The image type, judged by the file's first bytes, never its name. SVG is
+ * never accepted (it can carry scripts). Browsers convert HEIC and BMP to
+ * JPEG before upload; the server reads the rest itself.
+ */
+export function sniffImage(buf: Uint8Array): SniffedImage | null {
+  const at = (i: number, ...bytes: number[]) => buf.length >= i + bytes.length && bytes.every((b, k) => buf[i + k] === b);
+  const ascii = (i: number, text: string) => at(i, ...[...text].map((c) => c.charCodeAt(0)));
+  if (at(0, 0xff, 0xd8, 0xff)) return "jpeg";
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "png";
+  if (ascii(0, "RIFF") && ascii(8, "WEBP")) return "webp";
+  if (ascii(0, "GIF87a") || ascii(0, "GIF89a")) return "gif";
+  if (at(0, 0x49, 0x49, 0x2a, 0x00) || at(0, 0x4d, 0x4d, 0x00, 0x2a)) return "tiff";
+  if (ascii(0, "BM")) return "bmp";
+  if (ascii(4, "ftyp")) {
+    const brand = String.fromCharCode(...buf.slice(8, 12));
+    if (brand === "avif" || brand === "avis") return "avif";
+    if (["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"].includes(brand)) return "heic";
+  }
   return null;
 }
 
@@ -40,15 +54,23 @@ export async function processImage(file: File, kind: ImageKind): Promise<Buffer>
   if (file.size === 0) throw new UploadError("The file is empty.");
   if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("The file is larger than 3.5 MB. Choose a smaller photo.");
   const input = new Uint8Array(await file.arrayBuffer());
-  if (!sniffImage(input)) throw new UploadError("Use a JPEG, PNG or WebP image.");
+  const type = sniffImage(input);
+  if (!type) throw new UploadError("That file is not a photo. Choose a picture from your phone or computer.");
   const spec = SPEC[kind];
   let pipeline: Sharp;
   try {
-    pipeline = sharp(input, { failOn: "error", limitInputPixels: 40_000_000 }).rotate();
+    // animated: false keeps only the first frame of a GIF or animated WebP.
+    pipeline = sharp(input, { failOn: "error", limitInputPixels: 40_000_000, animated: false }).rotate();
     const meta = await pipeline.metadata();
     if (!meta.width || !meta.height) throw new Error("no size");
   } catch {
-    throw new UploadError("That image could not be read. Try another file.");
+    // HEIC and BMP are normally converted by the browser before upload; this
+    // is reached only when that conversion was not possible.
+    throw new UploadError(
+      type === "heic"
+        ? "This iPhone photo (HEIC) could not be opened. Try again in Safari or Chrome, or take a screenshot of it and upload that."
+        : "That picture could not be opened. Try another photo, or take a screenshot of it and upload that.",
+    );
   }
   const resized = pipeline.resize(spec.size, spec.size, { fit: spec.fit, position: "attention", withoutEnlargement: true });
   const base = await resized.toBuffer();
@@ -66,27 +88,35 @@ function newKey(kind: ImageKind) {
 /** Stores a processed image and returns its storage key, such as players/abc.webp. */
 export async function storeImage(file: File, kind: ImageKind): Promise<string> {
   const body = await processImage(file, kind);
-  const key = newKey(kind);
+  const key_ = newKey(kind);
   const env = getEnv();
   if (env.storageDriver === "supabase") {
-    const res = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "")}/storage/v1/object/${MEDIA_BUCKET}/${key}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY!}`,
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY!,
-        "Content-Type": "image/webp",
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "x-upsert": "false",
-      },
-      body: new Uint8Array(body),
-    });
-    if (!res.ok) throw new UploadError("The image could not be saved. Try again.");
+    const base = env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "");
+    const key = env.SUPABASE_SERVICE_ROLE_KEY!;
+    const upload = () =>
+      fetch(`${base}/storage/v1/object/${MEDIA_BUCKET}/${key_}`, {
+        method: "POST",
+        headers: serviceHeaders(key, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, immutable", "x-upsert": "false" }),
+        body: new Uint8Array(body),
+        cache: "no-store",
+      });
+    let res = await upload().catch(() => null);
+    // A missing bucket is created on the spot (for example after a new Supabase project).
+    if (res && !res.ok && (res.status === 404 || /bucket not found/i.test(await res.clone().text().catch(() => "")))) {
+      const problem = await ensureMediaBucket(base, key);
+      if (!problem) res = await upload().catch(() => null);
+    }
+    if (!res || !res.ok) {
+      const detail = res ? `${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}` : "network error";
+      console.error(`storage: upload failed (${detail}). Open /api/health for the cause.`);
+      throw new StorageError("The photo could not be saved just now. Try again in a minute.");
+    }
   } else {
-    const path = join(process.cwd(), "public", "media", key);
+    const path = join(process.cwd(), "public", "media", key_);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, body);
   }
-  return key;
+  return key_;
 }
 
 /** Best effort: a leftover file only costs storage, never correctness. */
@@ -97,7 +127,7 @@ export async function deleteImage(key: string | null | undefined): Promise<void>
     if (env.storageDriver === "supabase") {
       await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "")}/storage/v1/object/${MEDIA_BUCKET}/${key}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY!}`, apikey: env.SUPABASE_SERVICE_ROLE_KEY! },
+        headers: serviceHeaders(env.SUPABASE_SERVICE_ROLE_KEY!),
       });
     } else {
       await unlink(join(process.cwd(), "public", "media", key));
