@@ -252,3 +252,10 @@ The intro was rebuilt around it: a blue and a red beam streak in and cross into 
 - Visitor counter in the header: each browser keeps a random id in localStorage and sends a heartbeat every 30 s while the tab is visible. Only an HMAC of the id is stored (`app.site_visitors`, RLS on, no IP). Total = distinct browsers ever seen, live = heartbeats in the last 75 s. WebDriver browsers read the counts without being counted. The Ctrl+K button left the header to make room; the shortcut still works.
 - The stage card is graded in the leading team's primary and secondary colours (the buyer's once sold), with jersey stripes, a watermark of the team logo (the AuctionX emblem before any bid), an AuctionX strip with the auction name and lot, and a SOLD or UNSOLD stamp.
 - The builder credit is `builtByName` / `builtByEmail` in site.config.ts (optional keys).
+
+## 2026-12-18: Live viewers counted per tab, on every page
+
+- The owner wants every open tab counted, and live auction viewers, team owners and admins included. The heartbeat (`PresenceBeat`) now sits in the root layout, so it runs on public pages, live rooms, the projector, the team console and admin.
+- Live = tabs, total = browsers. Each tab has a random id held only in memory (`app.site_presence`, HMAC only); the browser's localStorage id still feeds the total. A tab sends a `leave` beacon on pagehide so closing it drops the count at once; a tab restored from the back/forward cache beats again.
+- Background tabs keep beating (browsers slow them to about once a minute), so the live window is 90 s.
+- The per-address limit is 1200 heartbeats a minute, because a whole college on one Wi-Fi shares an address.

@@ -1,70 +1,14 @@
 "use client";
 
 import { Eye } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n/i18n-provider";
 import { formatPoints } from "@/lib/format";
+import { usePresenceCounts } from "./presence";
 
-type Counts = { total: number; live: number };
-
-const KEY = "ax-visitor-id";
-const BEAT_MS = 30_000;
-
-/** The browser's random id. Kept in localStorage; a private window gets a fresh one. */
-function visitorId(): string {
-  try {
-    const saved = localStorage.getItem(KEY);
-    if (saved && /^[a-f0-9-]{16,64}$/i.test(saved)) return saved;
-    const id = crypto.randomUUID();
-    localStorage.setItem(KEY, id);
-    return id;
-  } catch {
-    return crypto.randomUUID();
-  }
-}
-
-/**
- * Real numbers from the database: browsers on the site right now and every
- * browser that has ever visited. Heartbeats stop while the tab is hidden.
- */
+/** Real numbers from the database: tabs open on the site right now and every browser that has ever visited. */
 export function VisitorCount({ className = "" }: { className?: string }) {
   const t = useT();
-  const [counts, setCounts] = useState<Counts | null>(null);
-
-  useEffect(() => {
-    // Automated browsers (tests, crawlers driven by WebDriver) read the numbers without being counted.
-    const counted = !navigator.webdriver;
-    const id = counted ? visitorId() : "";
-    let timer: ReturnType<typeof setInterval> | undefined;
-    let alive = true;
-
-    const beat = async () => {
-      try {
-        const res = await fetch("/api/visitors", counted
-          ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }), cache: "no-store" }
-          : { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as Partial<Counts>;
-        if (alive && typeof data.total === "number" && typeof data.live === "number") setCounts({ total: data.total, live: data.live });
-      } catch {
-        /* offline: keep the last numbers */
-      }
-    };
-    const start = () => {
-      void beat();
-      clearInterval(timer);
-      timer = setInterval(beat, BEAT_MS);
-    };
-    const onVisibility = () => (document.hidden ? clearInterval(timer) : start());
-
-    if (!document.hidden) start();
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, []);
+  const counts = usePresenceCounts();
 
   if (!counts) return null;
   const live = formatPoints(counts.live);

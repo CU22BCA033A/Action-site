@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import { siteConfig } from "@config";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
+import { PresenceBeat } from "@/components/layout/presence";
 import { localeNames } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/server";
 import { siteUrl } from "@/lib/site";
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider locale={locale} dict={dict}>
           {children}
         </I18nProvider>
+        <PresenceBeat />
       </body>
     </html>
   );
