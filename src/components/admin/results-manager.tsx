@@ -36,7 +36,7 @@ export function ResultsManager({ players, teams, ctx }: { players: AdminPlayer[]
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted">{done.length} sold or retained, {unsold.length} unsold. Corrections recalculate both teams&apos; purses and squads together and are written to the audit log.</p>
+        <p className="text-muted">{done.length} sold or retained, {unsold.length} unsold. Corrections recalculate both teams&apos; purses and squads together.</p>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={`/api/auctions/${ctx.slug}/export/results`} icon={<Download className="size-4" aria-hidden="true" />}>Results CSV</ButtonLink>
           <ButtonLink href={`/admin/auctions/${ctx.auctionId}/results/print`} target="_blank" icon={<Printer className="size-4" aria-hidden="true" />}>Print or save as PDF</ButtonLink>

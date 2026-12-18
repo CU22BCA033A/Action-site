@@ -976,6 +976,33 @@
   .btn-glow { border: 1px solid ButtonText; }
 }
 
+/* Home hero "watch" button: the brightest thing on the page. */
+.btn-watch {
+  color: #fff;
+  background: linear-gradient(100deg, #4f46e5, #6d6ff2 45%, #8b5cf6);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18) inset, 0 10px 30px -6px rgb(109 111 242 / 0.75), 0 0 46px -8px rgb(139 92 246 / 0.7);
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-watch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: watch-sheen 3.2s 1s ease-in-out infinite;
+  pointer-events: none;
+}
+.btn-watch:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3) inset, 0 14px 36px -6px rgb(109 111 242 / 0.9), 0 0 60px -6px rgb(139 92 246 / 0.85); }
+.btn-watch:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes watch-sheen { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
+.watch-dot { position: relative; width: 0.7rem; height: 0.7rem; border-radius: 9999px; background: #ff3b3b; box-shadow: 0 0 0 0 rgb(255 59 59 / 0.7); animation: watch-dot 1.4s ease-out infinite; }
+@keyframes watch-dot { 0% { box-shadow: 0 0 0 0 rgb(255 59 59 / 0.7); } 100% { box-shadow: 0 0 0 10px rgb(255 59 59 / 0); } }
+.visitor-ping { animation: visitor-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes visitor-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+@media (forced-colors: active) { .btn-watch { border: 1px solid ButtonText; } }
+
 /* Button lettering: Michroma, small and widely tracked. Kannada and Hindi
    have no Michroma glyphs, so they get a readable size and normal spacing. */
 .btn-face {
@@ -1168,3 +1195,9 @@ html.no-intro .pl-root { display: none; }
   letter-spacing: 0.14em;
   color: var(--text-faint);
 }
+
+/* Stage card: a new leading team's colours fade in, the sold or unsold stamp lands. */
+@keyframes stage-tint { from { opacity: 0; } to { opacity: 1; } }
+.stage-tint { animation: stage-tint 0.6s ease-out both; }
+@keyframes stage-stamp { from { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(1.8); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } }
+.stage-stamp { animation: stage-stamp 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }

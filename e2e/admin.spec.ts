@@ -32,12 +32,11 @@ test("all admin pages work for a signed-in admin", async ({ page }) => {
   const paths = [
     "/admin",
     "/admin/auctions/new",
-    "/admin/audit",
     "/admin/inbox",
     "/admin/deletion-requests",
     "/admin/sports",
     "/admin/sports/cricket",
-    ...["", "/console", "/settings", "/teams", "/players", "/registrations", "/queue", "/results", "/results/print", "/audit"].map((s) => `/admin/auctions/${id}${s}`),
+    ...["", "/console", "/settings", "/teams", "/players", "/registrations", "/queue", "/results", "/results/print"].map((s) => `/admin/auctions/${id}${s}`),
   ];
 
   for (const path of paths) {

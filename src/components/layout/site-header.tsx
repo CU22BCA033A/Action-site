@@ -1,6 +1,6 @@
 "use client";
 
-import { Command, Menu, Search, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import { useT } from "@/components/i18n/i18n-provider";
 import { buttonClass } from "@/components/ui/button";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeToggle } from "./theme-toggle";
+import { VisitorCount } from "./visitor-count";
 
 type NavKey = "auctions" | "howItWorks" | "sports" | "faq" | "contact";
 const navItems: { href: string; key: NavKey }[] = [
@@ -65,17 +66,17 @@ export function SiteHeader({ brand }: { brand: string }) {
       <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-2 px-4 sm:px-6">
         <Link href="/" className="-ml-1 flex min-w-0 items-center gap-2.5 rounded-[var(--radius-sm)] px-1 py-1" aria-label={brand ? `${brand}, ${t("nav.home")}` : t("nav.home")}>
           <LogoMark className="size-9 shrink-0" />
-          {brand ? <Wordmark brand={brand} className="truncate text-[0.8rem] sm:text-sm" /> : null}
+          {brand ? <Wordmark brand={brand} className="truncate text-[0.8rem] max-[419px]:hidden sm:text-sm" /> : null}
         </Link>
 
-        <nav aria-label={t("nav.primary")} className="ml-6 hidden xl:block">
+        <nav aria-label={t("nav.primary")} className="ml-3 hidden xl:block 2xl:ml-6">
           <ul className="flex items-center gap-1">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className="btn-face group relative inline-flex h-11 items-center whitespace-nowrap px-3 text-[0.62rem] text-[rgb(var(--fg-rgb)/0.7)] hover:text-text aria-[current=page]:text-text"
+                  className="btn-face group relative inline-flex h-11 items-center whitespace-nowrap px-2.5 2xl:px-3 text-[0.62rem] text-[rgb(var(--fg-rgb)/0.7)] hover:text-text aria-[current=page]:text-text"
                 >
                   <ScrambleText text={t(`nav.${item.key}`)} trigger="hover" speed={20} />
                   <span className={`absolute bottom-1.5 left-3 h-px bg-gradient-to-r from-accent to-teal transition-all duration-500 ${isActive(item.href) ? "w-[calc(100%-1.5rem)]" : "w-0 group-hover:w-[calc(100%-1.5rem)]"}`} aria-hidden="true" />
@@ -86,16 +87,7 @@ export function SiteHeader({ brand }: { brand: string }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event("open-palette"))}
-            className="hidden h-8 items-center gap-1.5 rounded-md border border-line px-2 text-[0.65rem] text-faint hover:text-text xl:inline-flex"
-            aria-label={t("fx.paletteOpen")}
-            aria-keyshortcuts="Control+K Meta+K"
-          >
-            <Command className="size-3" aria-hidden="true" />
-            <kbd className="font-sans">K</kbd>
-          </button>
+          <VisitorCount />
           <Link
             href="/search"
             aria-label={t("nav.search")}
@@ -108,7 +100,7 @@ export function SiteHeader({ brand }: { brand: string }) {
           </div>
           <ThemeToggle />
           <div className="ml-1 hidden md:block">
-            <Link href="/join" className={buttonClass("primary", "md")}>
+            <Link href="/join" className={buttonClass("primary", "md", "whitespace-nowrap")}>
               {t("nav.join")}
             </Link>
           </div>

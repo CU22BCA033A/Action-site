@@ -20,6 +20,9 @@ export type SiteConfig = {
   primaryJurisdiction: string;
   useCustomDomain: boolean;
   legalLastUpdated: string;
+  /** Credit line at the very bottom of every page. Leave empty to hide it. */
+  builtByName: string;
+  builtByEmail: string;
 };
 
 export const siteConfig: SiteConfig = {
@@ -41,10 +44,14 @@ export const siteConfig: SiteConfig = {
 
   /** Date shown as "Last updated" on every legal page (YYYY-MM-DD). */
   legalLastUpdated: "2026-11-10",
+
+  /** Shown at the bottom of every page as "Built by ...". */
+  builtByName: "Sugnana Murthy GM",
+  builtByEmail: "sugnanamurthygm@gmail.com",
 };
 
 /** Keys that are allowed to stay empty at launch. */
-export const optionalSiteConfigKeys = ["productionDomain", "contactPhone"] as const;
+export const optionalSiteConfigKeys = ["productionDomain", "contactPhone", "builtByName", "builtByEmail"] as const;
 
 /** Keys that must be filled before launch. */
 export const requiredSiteConfigKeys = [

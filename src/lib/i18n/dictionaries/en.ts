@@ -83,6 +83,7 @@ const en = {
     email: "Email",
     phone: "Phone",
     virtualPoints: "Points in every auction are virtual. No real money is wagered, held or paid out on this platform.",
+    builtBy: "Built by {name}",
     rights: "© {year} {entity}",
   },
   theme: {
@@ -92,6 +93,9 @@ const en = {
   },
   fx: {
     backToTop: "Back to top",
+    visitorsLive: "live",
+    visitorsTotal: "visitors",
+    visitorsLabel: "{live} on the site now, {total} visitors in total",
     paletteOpen: "Open quick search",
     paletteTitle: "Quick search",
     palettePlaceholder: "Jump to a page or auction",
@@ -374,6 +378,7 @@ const en = {
     titleTop: "Live player",
     titleBottom: "auction",
     lead: "Run a live player auction for your league. The admin controls the floor, team managers bid inside their points slabs from their own phones, and everyone else watches every bid as it happens.",
+    ctaWatchLive: "Watch live",
     ctaWatch: "See auctions",
     ctaJoin: "Join with a team code",
     featuredLive: "Live now",

@@ -264,7 +264,7 @@ function TeamDialog({ team, ctx, onClose }: { team: AdminTeam | null; ctx: Ctx; 
           </Field>
         </div>
         {needsReason ? (
-          <Field name="reason" label="Reason for changing the purse (saved in the audit log)" error={fe.reason}>
+          <Field name="reason" label="Reason for changing the purse" error={fe.reason}>
             <Textarea id="f-reason" name="reason" rows={2} maxLength={300} required aria-invalid={fe.reason ? true : undefined} aria-describedby={describedBy("reason", false, Boolean(fe.reason))} />
           </Field>
         ) : null}

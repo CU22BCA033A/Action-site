@@ -62,3 +62,15 @@ test.describe("public pages", () => {
     await expect(page.getByRole("region", { name: /cookies/i })).toBeHidden();
   });
 });
+
+test("the header shows real visitor counts and the footer shows the builder credit", async ({ page }) => {
+  await page.goto("/");
+  const counter = page.locator("header").getByText(/on the site now, .* visitors in total/);
+  await expect(counter).toBeVisible();
+  const res = await page.request.get("/api/visitors");
+  const body = (await res.json()) as { total: number; live: number };
+  expect(Number.isInteger(body.total) && Number.isInteger(body.live)).toBe(true);
+  await expect(page.locator("footer").getByText(/^Built by/)).toBeVisible();
+  const bad = await page.request.post("/api/visitors", { data: { id: "not a valid id!" } });
+  expect(bad.status()).toBe(400);
+});

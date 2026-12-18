@@ -131,6 +131,20 @@ export async function SiteFooter() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-faint sm:px-6">
           <p>{t("footer.rights", { year, entity })}</p>
+          {siteConfig.builtByName ? (
+            <p className="order-last w-full text-center sm:order-none sm:w-auto">
+              {t("footer.builtBy", { name: "" })}
+              <span className="font-semibold text-muted">{siteConfig.builtByName}</span>
+              {siteConfig.builtByEmail ? (
+                <>
+                  {" · "}
+                  <a className="link break-all hover:text-text" href={`mailto:${siteConfig.builtByEmail}`}>
+                    {siteConfig.builtByEmail}
+                  </a>
+                </>
+              ) : null}
+            </p>
+          ) : null}
           <p>
             <Link href="/contact" className="transition-colors hover:text-text">
               {t("nav.contact")}

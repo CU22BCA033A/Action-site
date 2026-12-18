@@ -576,7 +576,7 @@ function BulkDialog({ kind, ids, ctx, sets, onClose }: { kind: "bulkSet" | "bulk
         open
         onClose={() => onClose(false)}
         title={ids.length === 1 ? "Delete this player?" : `Delete ${ids.length} players?`}
-        consequences={["They are removed from this auction, with their bids and photos.", "Sold players give their points back to the team that bought them.", "A player on the floor is taken off it first. The audit log keeps the names."]}
+        consequences={["They are removed from this auction, with their bids and photos.", "Sold players give their points back to the team that bought them.", "A player on the floor is taken off it first."]}
         confirmLabel="Delete players"
         danger
         busy={run.pending}

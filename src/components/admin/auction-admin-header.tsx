@@ -24,7 +24,7 @@ const moves: Record<Status, { to: Status; label: string; icon: typeof Play; prim
   ],
   live: [
     { to: "paused", label: "Pause auction", icon: Pause, consequences: ["Nobody can bid until you resume.", "If a player is being bid on, the timer stops and keeps its remaining time."] },
-    { to: "completed", label: "Complete", icon: CheckCheck, consequences: ["Bidding ends for good. Results become final.", "After this, results change only through audited corrections."] },
+    { to: "completed", label: "Complete", icon: CheckCheck, consequences: ["Bidding ends for good. Results become final.", "After this, results change only through corrections on the Results tab."] },
   ],
   paused: [
     { to: "live", label: "Resume auction", icon: Play, primary: true, consequences: ["Bidding is allowed again. If the floor was paused, resume it from the console."] },
@@ -55,7 +55,6 @@ export function AuctionAdminHeader({
     { href: `${base}/registrations`, label: "Registrations" },
     { href: `${base}/queue`, label: "Sets" },
     { href: `${base}/results`, label: "Results" },
-    { href: `${base}/audit`, label: "Audit" },
   ];
 
   return (

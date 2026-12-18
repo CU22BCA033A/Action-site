@@ -7,7 +7,7 @@ import { Field, Textarea } from "./field";
 
 /**
  * Confirmation for destructive or irreversible actions. Spells out exactly
- * what will happen. Optionally requires a reason, which goes to the audit log.
+ * what will happen. Optionally requires a reason.
  */
 export function ConfirmDialog({
   open,
@@ -21,7 +21,7 @@ export function ConfirmDialog({
   danger = false,
   busy = false,
   requireReason = false,
-  reasonLabel = "Reason (saved in the audit log)",
+  reasonLabel = "Reason",
   reasonError,
   error,
   children,

@@ -71,7 +71,7 @@ export function MessageCard({ m }: { m: InboxMessage }) {
         onClose={() => setConfirmDelete(false)}
         onConfirm={() => del.run({ id: m.id }, () => setConfirmDelete(false))}
         title={`Delete the message from ${m.name}?`}
-        consequences={["The name, email and message are removed for good.", "The deletion is written to the audit log (without the message text)."]}
+        consequences={["The name, email and message are removed for good."]}
         confirmLabel="Delete message"
         danger
         busy={del.pending}

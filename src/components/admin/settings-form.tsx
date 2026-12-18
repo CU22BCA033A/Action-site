@@ -167,7 +167,7 @@ export function SettingsForm({ auction, current, sportDefaults }: { auction: Adm
   if (locked) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-        <FormStatus kind="info">This auction is {auction.status}. Rules are locked. Change results through the audited corrections on the Results tab.</FormStatus>
+        <FormStatus kind="info">This auction is {auction.status}. Rules are locked. Change results through the corrections on the Results tab.</FormStatus>
       </div>
     );
   }
@@ -344,7 +344,7 @@ export function SettingsForm({ auction, current, sportDefaults }: { auction: Adm
 
       {live ? (
         <AdminSection title="Reason for this change" id="reason">
-          <Field name="reason" label="Reason (saved in the audit log)" error={err("reason")}>
+          <Field name="reason" label="Reason for the change" error={err("reason")}>
             <Textarea id="f-reason" rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} aria-describedby={describedBy("reason", false, Boolean(err("reason")))} />
           </Field>
         </AdminSection>
@@ -382,7 +382,7 @@ export function SettingsForm({ auction, current, sportDefaults }: { auction: Adm
         open={undoOpen}
         onClose={() => setUndoOpen(false)}
         title="Undo the last rules change?"
-        consequences={["The rules go back to what they were before the most recent save, including bid slabs.", "The same checks run as for a normal save, and the undo is recorded in the audit log."]}
+        consequences={["The rules go back to what they were before the most recent save, including bid slabs.", "The same checks run as for a normal save."]}
         confirmLabel="Undo change"
         requireReason={live}
         busy={undo.pending}

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { CountUp } from "@/components/fx/count-up";
 import { CtaBand } from "@/components/fx/cta-band";
 import { HudCorners } from "@/components/fx/hud-panel";
-import { LightRays } from "@/components/fx/light-rays";
 import { Marquee } from "@/components/fx/marquee";
 import { ScrambleText } from "@/components/fx/scramble-text";
 import { StatsGrid } from "@/components/fx/stats-grid";
@@ -51,7 +50,6 @@ export default async function HomePage() {
     <>
       <section className="relative isolate -mt-[4.25rem] overflow-hidden border-b border-line pt-[4.25rem]">
         <div className="hero-aurora" aria-hidden="true" />
-        <LightRays />
         <div className="dot-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" aria-hidden="true" />
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="text-center lg:text-left">
@@ -64,9 +62,13 @@ export default async function HomePage() {
             </h1>
             <p className="rise mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted lg:mx-0" style={{ ["--d" as string]: "380ms" }}>{t("home.lead")}</p>
             <div className="rise mt-10 flex w-full flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start" style={{ ["--d" as string]: "500ms" }}>
-              <ButtonLink href="/auctions" variant="primary" size="xl" className="sm:min-w-[200px]" icon={<Gavel className="size-5" aria-hidden="true" />}>
-                {t("home.ctaWatch")}
-              </ButtonLink>
+              <Link
+                href={isLive && snapshot ? `/auctions/${snapshot.auction.slug}` : "/auctions"}
+                className="btn-watch btn-face inline-flex min-h-14 items-center justify-center gap-3 rounded-[var(--radius-sm)] px-7 text-sm sm:min-w-[220px]"
+              >
+                {isLive ? <span className="watch-dot" aria-hidden="true" /> : <Gavel className="size-5" aria-hidden="true" />}
+                {isLive ? t("home.ctaWatchLive") : t("home.ctaWatch")}
+              </Link>
               <ButtonLink href="/join" variant="secondary" size="xl" className="sm:min-w-[200px]" icon={<KeyRound className="size-5" aria-hidden="true" />}>
                 {t("home.ctaJoin")}
               </ButtonLink>

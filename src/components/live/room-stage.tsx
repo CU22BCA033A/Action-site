@@ -4,6 +4,8 @@ import { Eye, ListOrdered } from "lucide-react";
 import Link from "next/link";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerPhoto, TeamMark } from "@/components/auction/identity";
+import { LogoMark } from "@/components/brand/logo";
+import { mediaUrl } from "@/lib/media";
 import { RoleIcon } from "@/components/auction/role-icon";
 import { formatClock, formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
@@ -70,16 +72,43 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
   const stats = a.sportConfig.statFields.filter((s) => s.showOnCard).slice(0, 4);
   const total = a.bidTimerSeconds ?? 0;
   const timerShown = live && timerLeft !== null && total > 0;
-  // Accent for the photo frame and card glow: the bidding team's colour, gold before any bid, green once sold.
-  const glow = sold ? "#22c55e" : /^#[0-9a-f]{6}$/i.test(shownTeam?.primaryColor ?? "") ? shownTeam!.primaryColor : "#6d6ff2";
+  // The card is graded in the colours of the team bidding (or the buyer once sold); indigo and violet before any bid.
+  const hex = (v: string | undefined | null) => (v && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
+  const c1 = hex(shownTeam?.primaryColor) ?? "#6d6ff2";
+  const c2 = hex(shownTeam?.secondaryColor) ?? (shownTeam ? c1 : "#8b5cf6");
+  const teamLogo = shownTeam ? mediaUrl(shownTeam.logoPath) : null;
   const barPct = timerShown ? Math.max(0, Math.min(100, ((timerLeft ?? 0) / total) * 100)) : sold ? 100 : 0;
 
   return (
     <article
       aria-labelledby="stage-name"
-      className="@container relative flex flex-col mx-auto w-full max-w-[56rem] overflow-hidden rounded-[2rem] border border-line bg-surface lg:shrink-0"
-      style={{ backgroundImage: `radial-gradient(90% 70% at 18% 0%, ${glow}26, transparent 62%), radial-gradient(70% 60% at 100% 100%, ${glow}12, transparent 60%)` }}
+      className="@container relative isolate flex flex-col mx-auto w-full max-w-[56rem] overflow-hidden rounded-[2rem] border bg-surface lg:shrink-0"
+      style={{ borderColor: `${c1}55`, boxShadow: `0 30px 80px -40px ${c1}aa, 0 0 0 1px ${c2}1f inset` }}
     >
+      {/* Team colour grade, jersey stripes and a large watermark: the team's logo, or the AuctionX emblem before any bid. Re-keyed so a new leader fades in. */}
+      <div key={shownTeam?.id ?? "none"} aria-hidden="true" className="stage-tint pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(125deg, ${c1}59 0%, ${c1}1f 34%, transparent 60%), radial-gradient(75% 70% at 100% 100%, ${c2}4d, transparent 62%)` }} />
+        <div className="absolute inset-0 [mask-image:linear-gradient(115deg,black,transparent_55%)]" style={{ backgroundImage: `repeating-linear-gradient(115deg, ${c2}14 0 2px, transparent 2px 16px)` }} />
+        <div className="absolute -right-16 top-1/2 size-[24rem] -translate-y-1/2 rotate-[-10deg] opacity-[0.1] @[42rem]:-right-10 @[42rem]:size-[28rem]">
+          {teamLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a decorative watermark of an uploaded team logo.
+            <img src={teamLogo} alt="" className="size-full object-contain" />
+          ) : (
+            <LogoMark large className="size-full !rounded-full" />
+          )}
+        </div>
+        <div className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${c1}, ${c2}, transparent)` }} />
+      </div>
+
+      {/* Broadcast strip: the AuctionX emblem, the auction and the lot. */}
+      <div className="flex items-center gap-3 px-5 pt-3 @[32rem]:px-7 @[52rem]:px-9">
+        <LogoMark className="size-7" />
+        <p className="min-w-0 truncate text-[0.6875rem] font-extrabold uppercase tracking-[0.16em] text-muted">{a.name}</p>
+        <span className="ml-auto h-px min-w-6 flex-1" style={{ background: `linear-gradient(90deg, ${c1}66, transparent)` }} aria-hidden="true" />
+        <p className="num shrink-0 text-xs font-extrabold uppercase tracking-[0.14em]" style={{ color: c1 === "#6d6ff2" ? "#a5a6ff" : undefined }}>
+          {t("live.lot", { n: p.lotNo })}
+        </p>
+      </div>
       {/* Phones have no room header row, so base price and bidder sit here. */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-line px-5 py-3 lg:hidden">
         <p className="flex items-baseline gap-2">
@@ -92,7 +121,7 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
         </p>
       </div>
 
-      <div className="h-1 shrink-0" aria-hidden="true">
+      <div className="mt-3 h-1 shrink-0" aria-hidden="true">
         <div className="h-full rounded-r-full bg-[#22c55e] transition-[width] duration-300 ease-linear" style={{ width: `${barPct}%` }} />
       </div>
 
@@ -101,15 +130,24 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
         <div className="relative mx-auto w-full max-w-[18rem] self-center @[32rem]:max-w-none lg:max-w-[min(100%,calc((100dvh-22rem)*0.8))]">
           <div
             className="rounded-[2rem] p-[3px]"
-            style={{ background: `linear-gradient(160deg, ${glow}, ${glow}33 38%, var(--line-strong) 60%, ${glow}66)`, boxShadow: `0 24px 60px -24px ${glow}88` }}
+            style={{ background: `linear-gradient(160deg, ${c1}, ${c1}33 38%, ${c2}55 62%, ${c2})`, boxShadow: `0 24px 60px -24px ${c1}aa` }}
           >
-            <div className="relative overflow-hidden rounded-[calc(2rem-3px)]" style={{ background: `radial-gradient(85% 65% at 50% 100%, ${glow}55, #161616 70%)` }}>
+            <div className="relative overflow-hidden rounded-[calc(2rem-3px)]" style={{ background: `radial-gradient(85% 65% at 50% 100%, ${c1}66, ${c2}22 55%, #121212 78%)` }}>
               <PlayerPhoto name={p.fullName} photoPath={p.photoPath} priority sizes="(min-width: 768px) 300px, 80vw" className="!aspect-[4/5] !rounded-none !bg-transparent" />
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(180deg,transparent,rgb(0_0_0/0.75))]" />
               <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
                 <span className="num rounded-full border border-white/15 bg-black/55 px-3 py-1 text-sm font-extrabold text-white">#{p.lotNo}</span>
                 {p.setName ? <span className="truncate rounded-full border border-white/15 bg-black/55 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-white">{p.setName}</span> : null}
               </div>
+              {sold || unsold ? (
+                <span
+                  aria-hidden="true"
+                  className={`stage-stamp absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-xl border-[3px] bg-black/55 px-5 py-1.5 text-[1.75rem] font-black uppercase tracking-[0.12em] @[42rem]:text-[2.25rem] ${sold ? "border-[#22c55e] text-[#4ade80]" : "border-[#ef4444] text-[#f87171]"}`}
+                  style={sold ? { boxShadow: `0 0 30px ${c1}88` } : undefined}
+                >
+                  {sold ? t("phase.sold") : t("phase.unsold")}
+                </span>
+              ) : null}
               {live ? (
                 <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#c81e1e] px-2.5 py-1 text-[0.6875rem] font-extrabold uppercase text-white">
                   <span aria-hidden="true" className="live-dot size-1.5 rounded-full bg-current" />
@@ -146,9 +184,10 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
           <h2 id="stage-name" className="mt-4 text-[1.75rem] font-extrabold leading-[1.08] tracking-[-0.025em] @[48rem]:text-[2.25rem]">
             {p.fullName}
           </h2>
+          <span aria-hidden="true" className="mt-2.5 block h-1 w-20 rounded-full" style={{ background: `linear-gradient(90deg, ${c1}, ${c2})` }} />
 
           {stats.length ? (
-            <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-[1rem] border border-line bg-surface-2 @[46rem]:grid-cols-4">
+            <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-[1rem] border border-line bg-[rgb(10_10_12/0.6)] @[46rem]:grid-cols-4">
               {stats.map((s, i) => (
                 <div key={s.key} className={`relative flex flex-col items-center px-2 py-2.5 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line @[46rem]:border-t-0" : ""} ${i === 2 ? "@[46rem]:border-l" : ""}`}>
                   <dt className="order-1 max-w-full truncate text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-faint">{s.label}</dt>
@@ -160,7 +199,7 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
 
           <div
             className="mt-4 flex items-center justify-between gap-3 rounded-[1.125rem] border px-4 py-3 @[52rem]:px-5"
-            style={{ borderColor: `${glow}55`, background: `linear-gradient(135deg, ${glow}26, ${glow}08 55%, transparent)` }}
+            style={{ borderColor: `${c1}66`, background: `linear-gradient(135deg, ${c1}33, ${c2}14 55%, rgb(10 10 12 / 0.5))` }}
           >
             <div className="min-w-0">
               <p className={LABEL}>{sold ? t("live.soldFor") : t("live.currentBid")}</p>
@@ -171,7 +210,7 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
                     <span className="text-base font-extrabold">{unit}</span>
                   </p>
                   {shownTeam ? (
-                    <span className="inline-flex items-center gap-2 rounded-[0.625rem] border border-line-strong bg-surface-2 py-1 pl-1 pr-2.5 text-xs font-extrabold">
+                    <span className="inline-flex items-center gap-2 rounded-[0.625rem] border py-1 pl-1 pr-2.5 text-xs font-extrabold text-white" style={{ borderColor: `${c2}88`, background: `linear-gradient(135deg, ${c1}cc, ${c2}99)` }}>
                       <TeamMark team={shownTeam} size={20} className="rounded-[0.375rem]" />
                       {shownTeam.shortName}
                     </span>

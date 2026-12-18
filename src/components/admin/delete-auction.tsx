@@ -15,7 +15,7 @@ const MODES = {
     consequences: [
       "The auction disappears from the site, the admin panel and every public screen.",
       "All team codes stop working and every team owner is signed out.",
-      "If it is live, bidding stops at once. The audit log keeps a record of the delete.",
+      "If it is live, bidding stops at once.",
     ],
   },
   erase: {

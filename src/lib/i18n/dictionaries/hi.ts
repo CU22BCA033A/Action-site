@@ -81,6 +81,7 @@ const hi: Dictionary = {
     email: "ईमेल",
     phone: "फ़ोन",
     virtualPoints: "हर नीलामी के अंक काल्पनिक हैं। इस प्लेटफ़ॉर्म पर कोई असली पैसा न दाँव पर लगता है, न रखा जाता है, न दिया जाता है।",
+    builtBy: "निर्माता: {name}",
     rights: "© {year} {entity}",
   },
   theme: {
@@ -90,6 +91,9 @@ const hi: Dictionary = {
   },
   fx: {
     backToTop: "ऊपर जाएँ",
+    visitorsLive: "लाइव",
+    visitorsTotal: "विज़िटर",
+    visitorsLabel: "अभी साइट पर {live}, कुल {total} विज़िटर",
     paletteOpen: "त्वरित खोज खोलें",
     paletteTitle: "त्वरित खोज",
     palettePlaceholder: "किसी पेज या नीलामी पर जाएँ",
@@ -372,6 +376,7 @@ const hi: Dictionary = {
     titleTop: "लाइव खिलाड़ी",
     titleBottom: "नीलामी",
     lead: "अपनी लीग के लिए खिलाड़ियों की नीलामी लाइव चलाएँ। एडमिन मंच संभालता है, टीम मैनेजर अपने फ़ोन से अंकों की तय सीमा में बोली लगाते हैं, और बाकी सब हर बोली को होते ही देखते हैं।",
+    ctaWatchLive: "लाइव देखें",
     ctaWatch: "नीलामियाँ देखें",
     ctaJoin: "टीम कोड से जुड़ें",
     featuredLive: "अभी लाइव",

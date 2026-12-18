@@ -1,6 +1,6 @@
 "use client";
 
-import { FileWarning, Gauge, History, Inbox, LogOut, Menu, Trophy, X } from "lucide-react";
+import { FileWarning, Gauge, Inbox, LogOut, Menu, Trophy, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -13,7 +13,6 @@ const nav = [
   { href: "/admin/sports", label: "Sports", icon: Trophy },
   { href: "/admin/inbox", label: "Contact inbox", icon: Inbox },
   { href: "/admin/deletion-requests", label: "Deletion requests", icon: FileWarning },
-  { href: "/admin/audit", label: "Audit log", icon: History },
 ];
 
 export function AdminShell({ children, counts }: { children: ReactNode; counts: { inbox: number; deletions: number } }) {
