@@ -291,6 +291,13 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
                     No bids yet. Unsold unlocks when the timer runs out{f.phase === "live" && left !== null ? ` (${left}s)` : ""}.
                   </p>
                 ) : null}
+                {f.phase === "live" && left === 0 ? (
+                  <p role="status" className="rounded-[var(--radius-sm)] border border-[color-mix(in_srgb,var(--warning)_50%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-3 py-2 text-sm font-semibold text-text">
+                    {leader
+                      ? `Time is up. Bidding is closed. Press Sold to give ${p.fullName} to ${leader.name}, or Reset timer to reopen bidding.`
+                      : `Time is up with no bids. Press Unsold, or Reset timer to give owners more time.`}
+                  </p>
+                ) : null}
                 {leader ? <p className="-mt-3 text-xs text-muted">Unsold is available only while nobody has bid. Use Undo last bid first if needed.</p> : null}
               </>
             ) : null}

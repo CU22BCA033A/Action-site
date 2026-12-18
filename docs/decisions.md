@@ -198,3 +198,7 @@ The owner asked for the auction site to use the same look, effects and buttons a
 - Scramble text keeps the real words in the DOM and plays glyphs on an aria-hidden layer, so screen readers, search and tests always read the true text. Non-Latin text is not scrambled.
 - Counting stats only count real numbers from the database (public auctions, teams, players sold, points spent).
 - The effects live on the public pages (SiteChrome). The admin console, team console and live room get the new colours, fonts and buttons but not the cursor or preloader, so working screens stay calm.
+
+## 2026-12-18: When the timer runs out, the admin decides
+
+Owner's choice. At zero the engine refuses new bids ("Time is up for this player") but the player stays on the floor: nothing is sold or marked unsold automatically, and no new player can be started until the admin presses Sold or Unsold (or Reset timer to reopen bidding). The admin console shows a time-up prompt naming the next step.
