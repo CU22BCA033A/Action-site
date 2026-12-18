@@ -102,9 +102,6 @@ const hi: Dictionary = {
     paletteAction: "क्रिया",
     paletteTheme: "लाइट या डार्क थीम बदलें",
     skipIntro: "लोड हो रहा है",
-    introOnce: "एक बार",
-    introTwice: "दो बार",
-    introSold: "बिक गया!",
   },
   lang: {
     label: "भाषा चुनें",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { HexMark } from "@/components/brand/logo";
+import { LogoMark } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
 import { ScrambleText } from "./scramble-text";
 
@@ -32,7 +32,7 @@ export function CtaBand({ title, button, href }: { title: string; button: string
       <div className="relative hidden md:block" aria-hidden="true">
         <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgb(var(--accent-rgb)/0.3),transparent_70%)]" />
         <div ref={mark} className="relative transition-transform duration-300 ease-out [transform-style:preserve-3d]">
-          <HexMark className="size-56 drop-shadow-[0_0_40px_rgba(109,111,242,0.45)]" />
+          <LogoMark large className="size-56 drop-shadow-[0_0_40px_rgba(59,130,246,0.45)]" />
         </div>
       </div>
     </section>

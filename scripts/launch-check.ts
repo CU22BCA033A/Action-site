@@ -52,7 +52,8 @@ if (!siteConfig.useCustomDomain || !siteConfig.productionDomain.trim()) problems
 // 4. required files and pages
 const mustExist = [
   "public/favicon.ico",
-  "public/icon.svg",
+  "public/brand/auctionx-logo.webp",
+  "public/brand/auctionx-emblem.webp",
   "public/apple-icon.png",
   "src/app/(site)/privacy/page.tsx",
   "src/app/(site)/terms/page.tsx",

@@ -104,9 +104,6 @@ const en = {
     paletteAction: "Action",
     paletteTheme: "Switch light or dark theme",
     skipIntro: "Loading",
-    introOnce: "Going once",
-    introTwice: "Going twice",
-    introSold: "Sold!",
   },
   lang: {
     label: "Choose language",

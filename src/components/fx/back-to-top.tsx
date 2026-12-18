@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/components/i18n/i18n-provider";
-import { HexMark } from "@/components/brand/logo";
+import { ArrowUp } from "lucide-react";
 
 /** Floating round button with a scroll-progress ring (portfolio site BackToTop). */
 export function BackToTop() {
@@ -48,7 +48,7 @@ export function BackToTop() {
         </defs>
         <circle ref={circle} cx="24" cy="24" r="22.5" fill="none" stroke="url(#btt-ring)" strokeWidth="1.5" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
       </svg>
-      <HexMark className="size-5" filled={false} />
+      <ArrowUp className="size-5" aria-hidden="true" />
     </button>
   );
 }

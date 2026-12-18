@@ -1081,50 +1081,42 @@ span.scramble { display: inline-block; }
 /* Failsafe: the intro overlay can never block the page if JavaScript stops. */
 @keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }
 .pl-root { animation: pl-failsafe 0.3s 5s forwards; }
-@keyframes pl-draw { to { stroke-dashoffset: 0; } }
 @keyframes pl-fade-in { to { opacity: 1; } }
 @keyframes pl-split-up { to { transform: translateY(-100%); } }
 @keyframes pl-split-down { to { transform: translateY(100%); } }
-@keyframes pl-out { to { opacity: 0; transform: scale(1.12); } }
-@keyframes pl-name { from { opacity: 0; letter-spacing: 0.2em; } to { opacity: 1; letter-spacing: 0.6em; } }
-.pl-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-.pl-fill { opacity: 0; animation: pl-fade-in 0.35s 0.5s forwards; }
-.pl-name { opacity: 0; animation: pl-name 0.7s 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-/* Gavel pivots on the end of its handle; strikes land at 0.85s, 1.45s and 2.05s. */
-@keyframes pl-strike {
-  0% { transform: rotate(40deg); }
-  22% { transform: rotate(50deg); }
-  29% { transform: rotate(0deg); }
-  33% { transform: rotate(5deg); }
-  37% { transform: rotate(0deg); }
-  50% { transform: rotate(40deg); }
-  54% { transform: rotate(50deg); }
-  60.5% { transform: rotate(0deg); }
-  64% { transform: rotate(5deg); }
-  68% { transform: rotate(0deg); }
-  81% { transform: rotate(40deg); }
-  86% { transform: rotate(52deg); }
-  92% { transform: rotate(0deg); }
-  95% { transform: rotate(4deg); }
-  100% { transform: rotate(0deg); }
+@keyframes pl-out { to { opacity: 0; transform: scale(1.08); } }
+/* Beams: each streaks in along its own diagonal, crosses the centre (0.75s), then fades. */
+@keyframes pl-beam-blue { 0% { transform: translate(-50%, -50%) rotate(-48deg) translateX(-110%) scaleX(0.4); opacity: 0; } 15% { opacity: 1; } 70% { transform: translate(-50%, -50%) rotate(-48deg) translateX(0) scaleX(1); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(-48deg) translateX(0) scaleX(1); opacity: 0; } }
+@keyframes pl-beam-red { 0% { transform: translate(-50%, -50%) rotate(48deg) translateX(110%) scaleX(0.4); opacity: 0; } 15% { opacity: 1; } 70% { transform: translate(-50%, -50%) rotate(48deg) translateX(0) scaleX(1); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(48deg) translateX(0) scaleX(1); opacity: 0; } }
+.pl-beam { opacity: 0; }
+.pl-beam-blue { animation: pl-beam-blue 1.05s 0.1s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+.pl-beam-red { animation: pl-beam-red 1.05s 0.1s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+@keyframes pl-flash { 0% { opacity: 0; transform: scale(0.2); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(2.2); } }
+.pl-flash { opacity: 0; animation: pl-flash 0.6s 0.78s ease-out forwards; }
+@keyframes pl-ring { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(4); } }
+.pl-ring { opacity: 0; animation: pl-ring 0.9s 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes pl-spark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.3); } }
+.pl-spark { opacity: 0; animation: pl-spark 0.7s 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes pl-logo { 0% { opacity: 0; transform: scale(0.55) rotate(-4deg); } 55% { opacity: 1; transform: scale(1.06) rotate(0.5deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+.pl-logo { opacity: 0; animation: pl-logo 0.75s 0.85s cubic-bezier(0.2, 0.9, 0.2, 1.1) forwards; }
+@keyframes pl-glow { 0% { opacity: 0; transform: scale(0.6); } 100% { opacity: 1; transform: scale(1); } }
+.pl-glow { opacity: 0; animation: pl-glow 0.9s 0.8s ease-out forwards; }
+/* Shine: a light band that runs across the logo only (masked by the logo image). */
+.pl-shine {
+  background: linear-gradient(105deg, transparent 44%, rgb(255 255 255 / 0.35) 50%, transparent 56%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  -webkit-mask: url("/brand/auctionx-logo.webp") center / contain no-repeat;
+  mask: url("/brand/auctionx-logo.webp") center / contain no-repeat;
+  mix-blend-mode: screen;
+  animation: pl-shine 0.9s 1.45s ease-in-out forwards;
 }
-.pl-gavel { opacity: 0; transform-box: view-box; transform-origin: 42.3px 14.5px; transform: rotate(40deg); animation: pl-fade-in 0.3s 0.3s forwards, pl-strike 1.9s 0.3s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
-.pl-block { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: pl-fade-in 0.3s 0.4s forwards, pl-thud 0.25s 0.85s, pl-thud 0.25s 1.45s, pl-thud 0.3s 2.05s; }
-@keyframes pl-thud { 40% { transform: scaleY(0.7); } }
-@keyframes pl-wave { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(3.2); } }
-.pl-wave { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.pl-wave-0 { animation: pl-wave 0.6s 0.85s ease-out; }
-.pl-wave-1 { animation: pl-wave 0.6s 1.45s ease-out; }
-.pl-wave-2 { animation: pl-wave 0.8s 2.05s ease-out; stroke: var(--sold); }
-@keyframes pl-call { 0% { opacity: 0; transform: translateY(6px); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
-.pl-call, .pl-sold { opacity: 0; }
-.pl-call-0 { animation: pl-call 0.6s 0.85s; }
-.pl-call-1 { animation: pl-call 0.6s 1.45s; }
-@keyframes pl-sold { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
-.pl-sold { animation: pl-sold 0.4s 2.05s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.pl-top { animation: pl-split-up 0.8s 2.45s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-.pl-bottom { animation: pl-split-down 0.8s 2.45s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-.pl-center { animation: pl-out 0.45s 2.35s forwards; }
+@keyframes pl-shine { to { background-position: -30% 0; } }
+@keyframes pl-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pl-bar { transform: scaleX(0); animation: pl-bar 1.5s 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.pl-top { animation: pl-split-up 0.8s 2.5s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+.pl-bottom { animation: pl-split-down 0.8s 2.5s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+.pl-center { animation: pl-out 0.45s 2.4s forwards; }
 html.no-intro .pl-root { display: none; }
 @media (prefers-reduced-motion: reduce) { .pl-root { display: none; } }
 @media print { .pl-root { display: none; } html.fx [data-reveal] > * { opacity: 1 !important; transform: none !important; } }

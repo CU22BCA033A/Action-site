@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@config";
-import { logoSvg } from "@/components/brand/logo";
 
 export const dynamic = "force-static";
 export const alt = "Live player auctions for local leagues";
@@ -12,11 +11,12 @@ export const contentType = "image/png";
 /** Share image built at deploy time from the brand name and the in-house logo. */
 export default async function OpengraphImage() {
   const files = join(process.cwd(), "src", "assets", "card");
-  const [display, body] = await Promise.all([
+  const [display, body, emblem] = await Promise.all([
     readFile(join(files, "plus-jakarta-sans-latin-800-normal.woff")),
     readFile(join(files, "plus-jakarta-sans-latin-600-normal.woff")),
+    readFile(join(process.cwd(), "src", "assets", "brand", "emblem-256.png")),
   ]);
-  const logo = `data:image/svg+xml;base64,${Buffer.from(logoSvg()).toString("base64")}`;
+  const logo = `data:image/png;base64,${emblem.toString("base64")}`;
   const brand = (siteConfig.brandName || "Player auction").toUpperCase();
   return new ImageResponse(
     (

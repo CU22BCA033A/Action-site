@@ -18,7 +18,7 @@ import { SkipLink } from "@/components/layout/skip-link";
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative isolate flex min-h-dvh flex-col">
-      <Preloader brand={siteConfig.brandName} />
+      <Preloader />
       <AmbientBackground />
       <SkipLink />
       <SiteHeader brand={siteConfig.brandName} />

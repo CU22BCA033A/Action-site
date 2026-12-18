@@ -1,35 +1,31 @@
 /**
- * Builds the favicon set from the in-house logo mark (src/components/brand/logo.tsx).
- * Run with `npm run icons` after changing the mark. Output is committed.
+ * Builds every logo size from the owner's AuctionX logo
+ * (src/assets/brand/auctionx-logo-source.webp): the full logo for the intro,
+ * the emblem (the X and gavel, without the words) for the header and the
+ * favicons. Run with `npm run icons` after replacing the source. Output is
+ * committed.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { logoSvg } from "../src/components/brand/logo";
 
-const ACCENT = "#6d6ff2";
-const INK = "#07070d";
+const SRC = join(process.cwd(), "src", "assets", "brand", "auctionx-logo-source.webp");
 const BG = "#06060c";
 const pub = join(process.cwd(), "public");
 mkdirSync(join(pub, "brand"), { recursive: true });
 
-/** Logo centred on a navy square with padding, as SVG. */
-function padded(size: number, padRatio: number) {
+/** The X and gavel, cropped square from the 765x740 source (the words sit below y 580). */
+const EMBLEM = { left: 118, top: 48, width: 524, height: 524 };
+const emblem = () => sharp(SRC).extract(EMBLEM);
+
+/** Emblem on a dark rounded tile (or a square one for platforms that mask icons themselves). */
+async function tile(size: number, padRatio: number, rounded: boolean) {
   const inner = Math.round(size * (1 - padRatio * 2));
+  const mark = await emblem().resize(inner, inner).png().toBuffer();
+  const r = rounded ? Math.round(size * 0.2) : 0;
+  const base = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${r}" fill="${BG}"/></svg>`);
   const off = Math.round((size - inner) / 2);
-  const mark = logoSvg(ACCENT, INK).replace("<svg ", `<svg x="${off}" y="${off}" width="${inner}" height="${inner}" `);
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${Math.round(size * 0.18)}" fill="${BG}"/>${mark}</svg>`);
-}
-
-/** The gold tile fills the icon; small sizes stay legible. */
-async function png(size: number) {
-  return sharp(Buffer.from(logoSvg(ACCENT, INK)), { density: 72 * (size / 64) * 2 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
-}
-
-/** Opaque square for platforms that add their own mask (Android, iOS). */
-async function opaque(size: number, padRatio: number) {
-  const svg = padded(size, padRatio).toString().replace(/rx="\d+"/, 'rx="0"');
-  return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+  return sharp(base).composite([{ input: mark, left: off, top: off }]).png({ compressionLevel: 9, palette: size >= 128, quality: 92 }).toBuffer();
 }
 
 /** ICO container holding PNG images (supported by every current browser). */
@@ -54,12 +50,16 @@ function ico(images: { size: number; data: Buffer }[]) {
 }
 
 async function main() {
-  writeFileSync(join(pub, "icon.svg"), logoSvg(ACCENT, INK));
-  for (const s of [32, 192, 512]) writeFileSync(join(pub, "brand", `icon-${s}.png`), await png(s));
-  writeFileSync(join(pub, "brand", "icon-maskable-512.png"), await opaque(512, 0.2));
-  writeFileSync(join(pub, "apple-icon.png"), await opaque(180, 0.08));
-  writeFileSync(join(pub, "favicon.ico"), ico([{ size: 16, data: await png(16) }, { size: 32, data: await png(32) }, { size: 48, data: await png(48) }]));
-  console.log("icons written to public/");
+  writeFileSync(join(pub, "brand", "auctionx-logo.webp"), await sharp(SRC).resize({ width: 640 }).webp({ quality: 90, alphaQuality: 100 }).toBuffer());
+  writeFileSync(join(pub, "brand", "auctionx-emblem.webp"), await emblem().resize(96, 96).webp({ quality: 90, alphaQuality: 100 }).toBuffer());
+  writeFileSync(join(pub, "brand", "auctionx-emblem-lg.webp"), await emblem().resize(448, 448).webp({ quality: 88, alphaQuality: 100 }).toBuffer());
+  // The share image (next/og) needs PNG.
+  writeFileSync(join(process.cwd(), "src", "assets", "brand", "emblem-256.png"), await emblem().resize(256, 256).png({ compressionLevel: 9, palette: true, quality: 92 }).toBuffer());
+  for (const s of [32, 192, 512]) writeFileSync(join(pub, "brand", `icon-${s}.png`), await tile(s, s <= 32 ? 0 : 0.04, true));
+  writeFileSync(join(pub, "brand", "icon-maskable-512.png"), await tile(512, 0.14, false));
+  writeFileSync(join(pub, "apple-icon.png"), await tile(180, 0.06, false));
+  writeFileSync(join(pub, "favicon.ico"), ico([{ size: 16, data: await tile(16, 0, true) }, { size: 32, data: await tile(32, 0, true) }, { size: 48, data: await tile(48, 0, true) }]));
+  console.log("logo and icons written to public/brand");
 }
 
 void main();
