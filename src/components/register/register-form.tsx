@@ -8,6 +8,7 @@ import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Field, FormErrorSummary, FormStatus, Input, Select, SelectWrap, Textarea, describedBy } from "@/components/ui/field";
+import { ChoiceRow } from "@/components/admin/player-type-fields";
 import { isUnder18 } from "@/lib/admin/player-input";
 import { registerPlayerAction, type RegisterState } from "@/lib/public/register-action";
 import type { SportConfig } from "@/lib/sports/config";
@@ -17,13 +18,11 @@ export function RegisterForm({
   config,
   formToken,
   playerTypes = [],
-  useNationality = false,
 }: {
   slug: string;
   config: SportConfig;
   formToken: string;
   playerTypes?: string[];
-  useNationality?: boolean;
 }) {
   const t = useT();
   const [state, action, pending] = useActionState<RegisterState, FormData>(registerPlayerAction.bind(null, slug), { status: "idle" });
@@ -118,33 +117,27 @@ export function RegisterForm({
       </div>
 
       {playerTypes.length ? (
-        <Field name="playerType" label={t("register.playerType")} optional>
-          <SelectWrap>
-            <Select id="f-playerType" name="playerType" defaultValue="">
-              <option value="">{t("register.playerTypeNone")}</option>
-              {playerTypes.map((pt) => (
-                <option key={pt} value={pt}>
-                  {pt}
-                </option>
-              ))}
-            </Select>
-          </SelectWrap>
-        </Field>
+        <ChoiceRow
+          name="playerType"
+          legend={t("register.playerType")}
+          options={playerTypes.map((pt) => ({ value: pt, label: pt }))}
+          value=""
+          noneLabel={t("register.notSet")}
+          optionalLabel={t("common.optional")}
+        />
       ) : null}
 
-      {useNationality ? (
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold">{t("register.nationality")}</legend>
-          <div className="flex flex-wrap gap-5">
-            {(["domestic", "overseas"] as const).map((n) => (
-              <label key={n} className="flex min-h-11 cursor-pointer items-center gap-2">
-                <input type="radio" name="nationalityGroup" value={n} defaultChecked={n === "domestic"} className="size-5 accent-[var(--accent)]" />
-                {t(`nationality.${n}`)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
+      <ChoiceRow
+        name="capped"
+        legend={t("register.capped")}
+        options={[
+          { value: "capped", label: t("register.cappedYes") },
+          { value: "uncapped", label: t("register.cappedNo") },
+        ]}
+        value=""
+        noneLabel={t("register.notSet")}
+        optionalLabel={t("common.optional")}
+      />
 
       <Field name="photo" label={t("register.photo")} hint={t("register.photoHint")} error={err("photo")}>
         <div className="flex flex-wrap items-center gap-4">

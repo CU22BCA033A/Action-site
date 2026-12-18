@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
-import { Checkbox, Field, FormStatus, Input, describedBy } from "@/components/ui/field";
+import { Field, FormStatus, Input, describedBy } from "@/components/ui/field";
 import { updateRegistrationSettingsAction } from "@/lib/admin/actions/registrations";
 import { fromLocalInput, toLocalInput } from "@/lib/client/datetime";
 import { formatDateTime } from "@/lib/format";
@@ -40,7 +40,6 @@ export function RegistrationSettings({ value }: { value: RegistrationSettingsVal
   const [closesAt, setClosesAt] = useState(toLocalInput(value.closesAt));
   const [types, setTypes] = useState<string[]>(value.playerTypes);
   const [draftType, setDraftType] = useState("");
-  const [useNationality, setUseNationality] = useState(value.useNationality);
   const fe = save.fieldErrors;
   const status = statusOf(value);
 
@@ -53,7 +52,7 @@ export function RegistrationSettings({ value }: { value: RegistrationSettingsVal
 
   const submit = () =>
     save.run(
-      { auctionId: value.auctionId, open: value.open, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt), playerTypes: types, useNationality }
+      { auctionId: value.auctionId, open: value.open, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt), playerTypes: types }
     );
 
   return (
@@ -92,7 +91,7 @@ export function RegistrationSettings({ value }: { value: RegistrationSettingsVal
         <legend className="text-sm font-semibold">
           Player types <span className="font-normal text-faint">Optional</span>
         </legend>
-        <p className="mt-1 text-sm text-muted">For example Student, Teacher, Faculty or Alumni. Players pick one when they register, and it shows on their card.</p>
+        <p className="mt-1 text-sm text-muted">Student and Staff by default; add or remove types to suit your league. Players pick one when they register, and it shows on their card.</p>
         {types.length ? (
           <ul className="mt-3 flex flex-wrap gap-2">
             {types.map((t) => (
@@ -125,16 +124,6 @@ export function RegistrationSettings({ value }: { value: RegistrationSettingsVal
         {fe.playerTypes ? <p className="mt-2 text-sm text-danger">{fe.playerTypes}</p> : null}
       </fieldset>
 
-      <div className="mt-6">
-        <Checkbox
-          id="reg-nationality"
-          name="reg-nationality"
-          checked={useNationality}
-          onChange={(e) => setUseNationality(e.target.checked)}
-          label="Ask domestic or overseas"
-          hint="Only needed when you use an overseas limit in the rules. Off: the question is hidden everywhere."
-        />
-      </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button variant="primary" loading={save.pending} onClick={submit} icon={<Save className="size-4" aria-hidden="true" />}>

@@ -184,6 +184,7 @@ export type AdminPlayer = {
   tags: string[];
   nationalityGroup: "domestic" | "overseas";
   playerType: string | null;
+  capped: boolean | null;
   stats: Record<string, number>;
   bioShort: string;
   dateOfBirth: string | null;
@@ -203,7 +204,7 @@ export type AdminPlayer = {
 export const listAdminPlayers = cache(async (auctionId: string): Promise<AdminPlayer[]> => {
   return db()<AdminPlayer[]>`
     select ap.id as "auctionPlayerId", p.id as "playerId", ap.lot_no as "lotNo", p.full_name as "fullName", p.photo_path as "photoPath",
-      p.role_key as "roleKey", p.sub_role as "subRole", p.category, p.tags, p.nationality_group as "nationalityGroup", p.player_type as "playerType", p.stats,
+      p.role_key as "roleKey", p.sub_role as "subRole", p.category, p.tags, p.nationality_group as "nationalityGroup", p.player_type as "playerType", p.capped, p.stats,
       p.bio_short as "bioShort", to_char(p.date_of_birth, 'YYYY-MM-DD') as "dateOfBirth", p.guardian_consent as "guardianConsent",
       ap.set_name as "setName", ap.set_order as "setOrder", ap.queue_position as "queuePosition", ap.base_price as "basePrice",
       ap.status, ap.sold_to_team_id as "soldToTeamId", ap.sold_price as "soldPrice", ap.previous_team_id as "previousTeamId",
@@ -221,6 +222,7 @@ export type AdminRegistration = {
   subRole: string | null;
   nationalityGroup: "domestic" | "overseas";
   playerType: string | null;
+  capped: boolean | null;
   photoPath: string | null;
   stats: Record<string, number>;
   bioShort: string;
@@ -235,7 +237,7 @@ export type AdminRegistration = {
 export const listRegistrations = cache(async (auctionId: string): Promise<AdminRegistration[]> => {
   return db()<AdminRegistration[]>`
     select id, reference_id as "referenceId", full_name as "fullName", role_key as "roleKey", sub_role as "subRole",
-      nationality_group as "nationalityGroup", player_type as "playerType", photo_path as "photoPath", stats, bio_short as "bioShort",
+      nationality_group as "nationalityGroup", player_type as "playerType", capped, photo_path as "photoPath", stats, bio_short as "bioShort",
       to_char(date_of_birth, 'YYYY-MM-DD') as "dateOfBirth", guardian_consent as "guardianConsent", status,
       rejection_reason as "rejectionReason", created_at as "createdAt", version::int as version
     from app.player_registrations where auction_id = ${auctionId}

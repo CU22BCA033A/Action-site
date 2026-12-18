@@ -8,7 +8,10 @@ export const playerInputSchema = z.object({
   subRole: z.string().trim().max(40).optional().transform((v) => (v ? v : null)),
   category: z.string().trim().max(24).optional().transform((v) => (v ? v : null)),
   tags: z.array(z.string().trim().min(1).max(24)).max(10).default([]),
-  nationalityGroup: z.enum(["domestic", "overseas"], { error: "Choose domestic or overseas." }).default("domestic"),
+  /** No longer shown or entered anywhere (migration 0010); kept so older data and exports still load. */
+  nationalityGroup: z.enum(["domestic", "overseas"]).default("domestic"),
+  /** Capped (true) or uncapped (false); null when not set. */
+  capped: z.boolean().nullable().default(null),
   /** Optional label from the auction's own list, for example Student or Faculty. */
   playerType: z.string().trim().max(40, "Keep the type under 40 characters.").optional().nullable().transform((v) => (v ? v : null)),
   stats: z.record(z.string(), z.number().finite().min(0, "Stats cannot be negative.").max(1_000_000)).default({}),
@@ -65,8 +68,8 @@ export const CSV_BASE_COLUMNS = [
   "role",
   "sub_role",
   "category",
-  "nationality",
   "player_type",
+  "capped",
   "tags",
   "base_price",
   "set_name",
@@ -89,8 +92,8 @@ export function csvTemplateExample(config: SportConfig): string[] {
     role.key,
     role.subRoles[0] ?? "",
     config.categories[0] ?? "",
-    "domestic",
     "",
+    "uncapped",
     "",
     "",
     "Main",
@@ -116,8 +119,8 @@ const COLUMN_NAME: Record<string, string> = {
   fullName: "full_name",
   roleKey: "role",
   subRole: "sub_role",
-  nationalityGroup: "nationality",
   playerType: "player_type",
+  capped: "capped",
   bioShort: "bio",
   dateOfBirth: "date_of_birth",
   guardianConsent: "guardian_consent",
@@ -130,7 +133,8 @@ export function validateCsvRows(rows: string[][], config: SportConfig, playerTyp
   const header = (rawHeader ?? []).map(normaliseHeader);
   const headerErrors: string[] = [];
   for (const required of ["full_name", "role"]) if (!header.includes(required)) headerErrors.push(`Missing column "${required}".`);
-  const allowed = new Set<string>([...CSV_BASE_COLUMNS, ...config.statFields.map((s) => s.key)]);
+  // "nationality" is accepted and ignored so CSV files made before 0010 still import.
+  const allowed = new Set<string>([...CSV_BASE_COLUMNS, "nationality", ...config.statFields.map((s) => s.key)]);
   for (const h of header) if (h && !allowed.has(h)) headerErrors.push(`Unknown column "${h}".`);
   if (body.length > 1000) headerErrors.push("Import at most 1,000 players at a time.");
   if (headerErrors.length) return { header, results: [], headerErrors };
@@ -154,14 +158,16 @@ export function validateCsvRows(rows: string[][], config: SportConfig, playerTyp
       if (!Number.isFinite(n)) errors.push(`${s.label}: "${raw}" is not a number.`);
       else stats[s.key] = n;
     }
-    const nat = col(row, "nationality").toLowerCase();
+    const cappedRaw = col(row, "capped").toLowerCase();
+    const capped = cappedRaw === "" ? null : ["capped", "yes", "y", "true", "1"].includes(cappedRaw) ? true : ["uncapped", "no", "n", "false", "0"].includes(cappedRaw) ? false : undefined;
+    if (capped === undefined) errors.push(`capped: use "capped" or "uncapped" (or leave it empty), not "${cappedRaw}".`);
     const parsed = playerInputSchema.safeParse({
       fullName: col(row, "full_name"),
       roleKey: role?.key ?? roleCell,
       subRole: col(row, "sub_role") ? (role?.subRoles.find((s) => s.toLowerCase() === col(row, "sub_role").toLowerCase()) ?? col(row, "sub_role")) : undefined,
       category: col(row, "category").toUpperCase() || undefined,
       tags: col(row, "tags") ? col(row, "tags").split(/[;|]/).map((t) => t.trim()).filter(Boolean) : [],
-      nationalityGroup: nat === "overseas" || nat === "foreign" ? "overseas" : nat === "domestic" || nat === "local" || nat === "" ? "domestic" : nat,
+      capped: capped ?? null,
       playerType: (() => {
         const raw = col(row, "player_type");
         return raw ? (playerTypes.find((t) => t.toLowerCase() === raw.toLowerCase()) ?? raw) : null;

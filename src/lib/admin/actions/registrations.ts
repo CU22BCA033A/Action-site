@@ -46,9 +46,9 @@ export async function approveRegistrationAction(input: z.input<typeof approveSch
     if (reg.status !== "pending") return "done" as const;
     const p = v.player;
     const pl = await tx<{ id: string }[]>`
-      insert into app.players(sport_id, full_name, role_key, sub_role, category, tags, nationality_group, player_type, stats, bio_short, photo_path,
+      insert into app.players(sport_id, full_name, role_key, sub_role, category, tags, nationality_group, player_type, capped, stats, bio_short, photo_path,
         date_of_birth, guardian_consent, guardian_consent_at, source_registration_id)
-      values (${ctx.sportId}, ${p.fullName}, ${p.roleKey}, ${p.subRole}, ${p.category}, ${p.tags}, ${p.nationalityGroup}, ${p.playerType}, ${tx.json(p.stats)},
+      values (${ctx.sportId}, ${p.fullName}, ${p.roleKey}, ${p.subRole}, ${p.category}, ${p.tags}, ${p.nationalityGroup}, ${p.playerType}, ${p.capped}, ${tx.json(p.stats)},
         ${p.bioShort}, ${reg.photoPath}, ${p.dateOfBirth}, ${p.guardianConsent}, ${p.guardianConsent ? new Date() : null}, ${v.registrationId})
       returning id`;
     await tx`insert into app.auction_players(auction_id, player_id, base_price, set_name, set_order, queue_position)
@@ -110,7 +110,8 @@ const registrationSettingsSchema = z
     opensAt: z.string().trim().default(""),
     closesAt: z.string().trim().default(""),
     playerTypes: z.array(z.string().trim().min(1, "A type cannot be empty.").max(40, "Keep each type under 40 characters.")).max(20, "Use at most 20 types.").default([]),
-    useNationality: z.boolean(),
+    // Domestic/overseas is no longer offered (0010); always saved as off.
+    useNationality: z.boolean().optional().transform(() => false),
   })
   .superRefine((v, ctx) => {
     const lower = v.playerTypes.map((t) => t.toLowerCase());

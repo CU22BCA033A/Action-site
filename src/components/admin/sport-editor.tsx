@@ -171,7 +171,6 @@ export function SportEditor({ sport, presets, usage }: { sport: { id: string; ke
             <Field name="d-base" label="Default base price"><Input id="f-d-base" inputMode="numeric" className="num" value={String(d.defaultBasePrice)} onChange={(e) => setD({ ...d, defaultBasePrice: num(e.target.value) })} /></Field>
             <Field name="d-min" label="Squad minimum"><Input id="f-d-min" inputMode="numeric" className="num" value={String(d.squadMin)} onChange={(e) => setD({ ...d, squadMin: num(e.target.value) })} /></Field>
             <Field name="d-max" label="Squad maximum"><Input id="f-d-max" inputMode="numeric" className="num" value={String(d.squadMax)} onChange={(e) => setD({ ...d, squadMax: num(e.target.value) })} /></Field>
-            <Field name="d-ov" label="Overseas maximum"><Input id="f-d-ov" inputMode="numeric" className="num" value={String(d.maxOverseas)} onChange={(e) => setD({ ...d, maxOverseas: num(e.target.value) })} /></Field>
           </div>
           {list(categories).length ? (
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

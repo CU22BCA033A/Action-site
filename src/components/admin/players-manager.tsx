@@ -145,7 +145,7 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
                         <RoleChip size="sm" label={r.role?.label ?? p.roleKey} index={r.index} icon={r.role?.icon} />
                       </div>
                       <p className="truncate text-xs text-muted">
-                        {[p.subRole, p.category ? `Cat ${p.category}` : null, p.playerType, p.nationalityGroup === "overseas" ? "Overseas" : null, p.dateOfBirth && isUnder18(p.dateOfBirth) ? (p.guardianConsent ? "Under 18, consent recorded" : "Under 18, consent missing") : null].filter(Boolean).join(" / ") || "No details"}
+                        {[p.subRole, p.category ? `Cat ${p.category}` : null, p.playerType, p.capped === null ? null : p.capped ? "Capped" : "Uncapped", p.dateOfBirth && isUnder18(p.dateOfBirth) ? (p.guardianConsent ? "Under 18, consent recorded" : "Under 18, consent missing") : null].filter(Boolean).join(" / ") || "No details"}
                       </p>
                     </div>
                     <p className="col-span-3 text-sm md:col-span-1">
@@ -212,7 +212,7 @@ function PlayerDialog({ player, ctx, sets, onClose }: { player: AdminPlayer | nu
   const [subRole, setSubRole] = useState(player?.subRole ?? "");
   const [category, setCategory] = useState(player?.category ?? "");
   const [tags, setTags] = useState<string[]>(player?.tags ?? []);
-  const [nat, setNat] = useState<"domestic" | "overseas">(player?.nationalityGroup ?? "domestic");
+  const [capped, setCapped] = useState<boolean | null>(player?.capped ?? null);
   const [playerType, setPlayerType] = useState(player?.playerType ?? "");
   const [stats, setStats] = useState<Record<string, string>>(Object.fromEntries(Object.entries(player?.stats ?? {}).map(([k, v]) => [k, String(v)])));
   const [bio, setBio] = useState(player?.bioShort ?? "");
@@ -251,8 +251,8 @@ function PlayerDialog({ player, ctx, sets, onClose }: { player: AdminPlayer | nu
               subRole: subRole || undefined,
               category: category || undefined,
               tags,
-              nationalityGroup: nat,
               playerType: playerType || null,
+              capped,
               stats: statsNum,
               bioShort: bio,
               dateOfBirth: dob || undefined,
@@ -342,11 +342,10 @@ function PlayerDialog({ player, ctx, sets, onClose }: { player: AdminPlayer | nu
           <PlayerTypeFields
             idPrefix="pl"
             types={ctx.playerTypes}
-            useNationality={ctx.useNationality}
             playerType={playerType}
             onPlayerType={setPlayerType}
-            nationality={nat}
-            onNationality={setNat}
+            capped={capped}
+            onCapped={setCapped}
             error={fe.playerType}
           />
         </div>

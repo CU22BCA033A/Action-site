@@ -89,9 +89,9 @@ export async function savePlayerAction(formData: FormData): Promise<ActionResult
   if (!f.auctionPlayerId) {
     await sql.begin(async (tx) => {
       const pl = await tx<{ id: string }[]>`
-        insert into app.players(sport_id, full_name, role_key, sub_role, category, tags, nationality_group, player_type, stats, bio_short, photo_path,
+        insert into app.players(sport_id, full_name, role_key, sub_role, category, tags, nationality_group, player_type, capped, stats, bio_short, photo_path,
           date_of_birth, guardian_consent, guardian_consent_at)
-        values (${ctx.sportId}, ${v.fullName}, ${v.roleKey}, ${v.subRole}, ${v.category}, ${v.tags}, ${v.nationalityGroup}, ${v.playerType}, ${tx.json(v.stats)},
+        values (${ctx.sportId}, ${v.fullName}, ${v.roleKey}, ${v.subRole}, ${v.category}, ${v.tags}, ${v.nationalityGroup}, ${v.playerType}, ${v.capped}, ${tx.json(v.stats)},
           ${v.bioShort}, ${photoPath ?? null}, ${v.dateOfBirth}, ${v.guardianConsent}, ${v.guardianConsent ? new Date() : null})
         returning id`;
       const ap = await tx<{ id: string }[]>`
@@ -126,7 +126,7 @@ export async function savePlayerAction(formData: FormData): Promise<ActionResult
   const ok = await sql.begin(async (tx) => {
     const rows = await tx`
       update app.players set full_name = ${v.fullName}, role_key = ${v.roleKey}, sub_role = ${v.subRole}, category = ${v.category}, tags = ${v.tags},
-        nationality_group = ${v.nationalityGroup}, player_type = ${v.playerType}, stats = ${tx.json(v.stats)}, bio_short = ${v.bioShort}, photo_path = ${newPhoto},
+        nationality_group = ${v.nationalityGroup}, player_type = ${v.playerType}, capped = ${v.capped}, stats = ${tx.json(v.stats)}, bio_short = ${v.bioShort}, photo_path = ${newPhoto},
         date_of_birth = ${v.dateOfBirth}, guardian_consent = ${v.guardianConsent},
         guardian_consent_at = case when ${v.guardianConsent ?? false} then coalesce(guardian_consent_at, now()) else null end,
         version = version + 1
@@ -266,9 +266,9 @@ export async function importPlayersCsvAction(input: { auctionId: string; csv: st
       if (!r.ok || !r.value) continue;
       const v = r.value;
       const pl = await tx<{ id: string }[]>`
-        insert into app.players(sport_id, full_name, role_key, sub_role, category, tags, nationality_group, player_type, stats, bio_short,
+        insert into app.players(sport_id, full_name, role_key, sub_role, category, tags, nationality_group, player_type, capped, stats, bio_short,
           date_of_birth, guardian_consent, guardian_consent_at)
-        values (${ctx.sportId}, ${v.fullName}, ${v.roleKey}, ${v.subRole}, ${v.category}, ${v.tags}, ${v.nationalityGroup}, ${v.playerType}, ${tx.json(v.stats)},
+        values (${ctx.sportId}, ${v.fullName}, ${v.roleKey}, ${v.subRole}, ${v.category}, ${v.tags}, ${v.nationalityGroup}, ${v.playerType}, ${v.capped}, ${tx.json(v.stats)},
           ${v.bioShort}, ${v.dateOfBirth}, ${v.guardianConsent}, ${v.guardianConsent ? new Date() : null})
         returning id`;
       const ap = await tx<{ id: string; lotNo: number }[]>`

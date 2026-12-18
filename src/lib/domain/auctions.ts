@@ -13,7 +13,10 @@ export type CreateAuctionInput = {
   defaults: AuctionDefaults;
 };
 
-/** Inserts an auction with its rules and bid slabs. The floor row is created by a trigger. */
+/**
+ * Inserts an auction with its rules and bid slabs. The floor row is created by a trigger.
+ * There is no overseas limit any more (migration 0010), so max_overseas starts at 0.
+ */
 export async function insertAuction(sql: Sql, input: CreateAuctionInput): Promise<string> {
   const d = input.defaults;
   const rows = await sql<{ id: string }[]>`
@@ -25,7 +28,7 @@ export async function insertAuction(sql: Sql, input: CreateAuctionInput): Promis
       rtm_cards_per_team, retentions_enabled, max_retentions, public, rehearsal)
     values (
       ${input.slug}, ${input.name}, ${input.sportId}, 'draft', ${input.startsAt}, ${d.pointsUnitLabel}, ${d.purse},
-      ${d.squadMin}, ${d.squadMax}, ${d.maxOverseas}, ${sql.json(d.roleMinimums)}, ${sql.json(d.roleMaximums)},
+      ${d.squadMin}, ${d.squadMax}, 0, ${sql.json(d.roleMinimums)}, ${sql.json(d.roleMaximums)},
       ${d.defaultBasePrice}, ${sql.json(d.categoryBasePrices)}, ${d.reserveRuleEnabled},
       ${d.bidTimerSeconds}, ${d.timerExtensionSeconds}, ${d.rtmEnabled}, ${d.rtmLabel}, ${d.rtmAllowFinalRaise},
       ${d.rtmCardsPerTeam}, ${d.retentionsEnabled}, ${d.maxRetentions}, ${input.isPublic}, ${input.rehearsal})

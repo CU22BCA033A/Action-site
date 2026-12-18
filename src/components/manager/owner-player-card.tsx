@@ -7,7 +7,7 @@ import { PlayerPhoto, RoleChip, TeamMark } from "@/components/auction/identity";
 import { STAT_TONES } from "@/components/live/room-stage";
 import { formatClock, formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
-import { Price, roleInfo, teamById } from "../live/bits";
+import { Price, cappedText, roleInfo, teamById } from "../live/bits";
 
 /**
  * The player on the floor for a team owner's phone: compact enough that the
@@ -28,7 +28,7 @@ export function OwnerPlayerCard({ snapshot, timerLeft, lotSeconds = null, action
   const live = f.phase === "live";
   const shownTeam = sold ? buyer : leader;
   const stats = snapshot.auction.sportConfig.statFields.filter((s) => s.showOnCard).slice(0, 4);
-  const detail = [p.subRole, p.playerType, p.category, p.nationalityGroup === "overseas" ? t("nationality.overseas") : null].filter(Boolean).join(" · ");
+  const detail = [p.subRole, p.playerType, cappedText(t, p.capped), p.category].filter(Boolean).join(" · ");
 
   return (
     <article

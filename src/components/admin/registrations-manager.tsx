@@ -51,7 +51,7 @@ export function RegistrationsManager({ regs, ctx }: { regs: AdminRegistration[];
                 <p className="truncate text-lg font-semibold">{r.fullName}</p>
                 <p className="text-sm text-muted">
                   {roleLabel(r.roleKey)}
-                  {r.subRole ? ` / ${r.subRole}` : ""}{r.playerType ? ` / ${r.playerType}` : ""}{r.nationalityGroup === "overseas" ? " / Overseas" : ""}
+                  {r.subRole ? ` / ${r.subRole}` : ""}{r.playerType ? ` / ${r.playerType}` : ""}{r.capped === null ? "" : r.capped ? " / Capped" : " / Uncapped"}
                   {r.dateOfBirth ? ` / born ${r.dateOfBirth}${isUnder18(r.dateOfBirth) ? (r.guardianConsent ? ", under 18 with guardian consent" : ", under 18 without consent") : ""}` : ""}
                 </p>
                 {r.bioShort ? <p className="text-sm">{r.bioShort}</p> : null}
@@ -118,7 +118,7 @@ function ReviewDialog({ reg, ctx, onClose }: { reg: AdminRegistration; ctx: Ctx;
   const [roleKey, setRoleKey] = useState(reg.roleKey);
   const [subRole, setSubRole] = useState(reg.subRole ?? "");
   const [category, setCategory] = useState("");
-  const [nat, setNat] = useState(reg.nationalityGroup);
+  const [capped, setCapped] = useState<boolean | null>(reg.capped ?? null);
   const [playerType, setPlayerType] = useState(reg.playerType ?? "");
   const [bio, setBio] = useState(reg.bioShort);
   const [consent, setConsent] = useState(Boolean(reg.guardianConsent));
@@ -141,7 +141,7 @@ function ReviewDialog({ reg, ctx, onClose }: { reg: AdminRegistration; ctx: Ctx;
               auctionId: ctx.auctionId,
               registrationId: reg.id,
               version: reg.version,
-              player: { fullName, roleKey, subRole: subRole || undefined, category: category || undefined, tags: [], nationalityGroup: nat, playerType: playerType || null, stats: reg.stats, bioShort: bio, dateOfBirth: reg.dateOfBirth ?? undefined, guardianConsent: under18 ? consent : reg.guardianConsent },
+              player: { fullName, roleKey, subRole: subRole || undefined, category: category || undefined, tags: [], playerType: playerType || null, capped, stats: reg.stats, bioShort: bio, dateOfBirth: reg.dateOfBirth ?? undefined, guardianConsent: under18 ? consent : reg.guardianConsent },
               setName,
               setOrder: Number(setOrder),
               basePrice: price === "" ? null : Number(price),
@@ -194,11 +194,10 @@ function ReviewDialog({ reg, ctx, onClose }: { reg: AdminRegistration; ctx: Ctx;
           <PlayerTypeFields
             idPrefix="rv"
             types={ctx.playerTypes}
-            useNationality={ctx.useNationality}
             playerType={playerType}
             onPlayerType={setPlayerType}
-            nationality={nat}
-            onNationality={setNat}
+            capped={capped}
+            onCapped={setCapped}
           />
         </div>
         {Object.keys(reg.stats).length ? (

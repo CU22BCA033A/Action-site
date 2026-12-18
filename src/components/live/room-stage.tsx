@@ -7,7 +7,7 @@ import { PlayerPhoto, TeamMark } from "@/components/auction/identity";
 import { RoleIcon } from "@/components/auction/role-icon";
 import { formatClock, formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
-import { Price, roleInfo, teamById } from "./bits";
+import { Price, cappedText, roleInfo, teamById } from "./bits";
 
 const LABEL = "text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-faint";
 /** Stat colours from the reference room: white, amber, orange, purple. */
@@ -127,9 +127,14 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
               {role.label}
               {p.subRole ? ` · ${p.subRole}` : ""}
             </li>
-            {p.playerType || p.nationalityGroup === "overseas" ? (
+            {p.playerType ? (
               <li className="rounded-full border border-[#a855f7]/40 bg-[#a855f7]/10 px-3 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-[#c084fc]">
-                {p.playerType ?? t("nationality.overseas")}
+                {p.playerType}
+              </li>
+            ) : null}
+            {cappedText(t, p.capped) ? (
+              <li className="rounded-full border border-[#f59e0b]/40 bg-[#f59e0b]/10 px-3 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-[#fbbf24]">
+                {cappedText(t, p.capped)}
               </li>
             ) : null}
             {p.category ? <li className="rounded-full border border-line-strong px-3 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-muted">{p.category}</li> : null}

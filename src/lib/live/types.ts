@@ -69,6 +69,8 @@ export type PublicPlayer = {
   tags: string[];
   nationalityGroup: "domestic" | "overseas";
   playerType?: string | null;
+  /** Capped (true) or uncapped (false); null when not set. */
+  capped?: boolean | null;
   stats: Record<string, number>;
   bioShort: string;
   ageGroup: string | null;

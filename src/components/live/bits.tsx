@@ -8,6 +8,11 @@ import type { FloorPhase, PublicTeam, Snapshot } from "@/lib/live/types";
 import type { ConnectionState } from "./use-live-auction";
 
 /** Price with tabular digits that ticks briefly when it changes. */
+/** "Capped" or "Uncapped" in the reader's language; null when not set. */
+export function cappedText(t: (key: "register.cappedYes" | "register.cappedNo") => string, capped: boolean | null | undefined): string | null {
+  return capped === true ? t("register.cappedYes") : capped === false ? t("register.cappedNo") : null;
+}
+
 export function Price({ value, className = "", tick = true }: { value: number | null | undefined; className?: string; tick?: boolean }) {
   const [key, setKey] = useState(0);
   const prev = useRef(value);

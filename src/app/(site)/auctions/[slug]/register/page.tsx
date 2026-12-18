@@ -57,7 +57,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
           {a.closesAt ? <p className="mt-2 text-sm font-semibold text-accent-text">{t("register.closesOn", { date: formatDateTime(a.closesAt, locale) })}</p> : null}
           {a.rehearsal ? <p className="mt-3 rounded-[var(--radius-sm)] border border-paused bg-info-surface p-3 text-sm">{t("common.rehearsalNote")}</p> : null}
           <div className="mt-8 rounded-[var(--radius-md)] border border-line bg-surface p-5 sm:p-6">
-            <RegisterForm slug={slug} config={a.config} formToken={issueFormToken()} playerTypes={a.playerTypes} useNationality={a.useNationality} />
+            <RegisterForm slug={slug} config={a.config} formToken={issueFormToken()} playerTypes={a.playerTypes} />
           </div>
         </>
       ) : (

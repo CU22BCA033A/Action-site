@@ -6,6 +6,7 @@ import { useI18n } from "@/components/i18n/i18n-provider";
 import { Input, Select, SelectWrap } from "@/components/ui/field";
 import { formatPoints } from "@/lib/format";
 import type { SportConfig } from "@/lib/sports/config";
+import { cappedText } from "@/components/live/bits";
 import { PlayerAvatar, RoleChip, TeamMark } from "./identity";
 
 export type BrowserPlayer = {
@@ -18,6 +19,7 @@ export type BrowserPlayer = {
   category: string | null;
   nationalityGroup: "domestic" | "overseas";
   playerType?: string | null;
+  capped?: boolean | null;
   status: string;
   basePrice: number;
   soldPrice: number | null;
@@ -164,7 +166,7 @@ export function PlayersBrowser({ players, config, teams }: { players: BrowserPla
                           <RoleChip size="sm" label={r.role?.label ?? p.roleKey} index={r.index} icon={r.role?.icon} />
                         </div>
                         <p className="truncate text-xs text-muted">
-                          {[p.subRole, p.playerType, p.category, p.nationalityGroup === "overseas" ? t("nationality.overseas") : null, p.setName].filter(Boolean).join(", ")}
+                          {[p.subRole, p.playerType, cappedText(t, p.capped), p.category, p.setName].filter(Boolean).join(", ")}
                         </p>
                         <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold">
                           {team ? <TeamMark team={team} size={18} className="rounded-[2px]" /> : null}

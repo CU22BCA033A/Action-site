@@ -51,6 +51,15 @@ describe("CSV player import", () => {
     expect(isUnder18("1990-01-01")).toBe(false);
   });
 
+  it("reads capped or uncapped, and still accepts an old nationality column", () => {
+    const csv = `full_name,role,capped,nationality\nCap Ped,batter,Capped,overseas\nUn Capped,batter,uncapped,\nNo Value,batter,,\nBad Value,batter,maybe,`;
+    const { results, headerErrors } = validateCsvRows(parseCsv(csv), cricket);
+    expect(headerErrors).toEqual([]);
+    expect(results.map((r) => r.value?.capped ?? (r.ok ? null : "error"))).toEqual([true, false, null, "error"]);
+    // The nationality column is ignored: nobody is overseas any more.
+    expect(results[0]?.value?.nationalityGroup).toBe("domestic");
+  });
+
   it("neutralises spreadsheet formulas when exporting", () => {
     expect(toCsv(["a"], [["=SUM(A1)"]])).toContain("'=SUM(A1)");
   });

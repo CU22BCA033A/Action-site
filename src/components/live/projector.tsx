@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
 import { formatClock, formatPoints, formatStat } from "@/lib/format";
-import { ConnectionIndicator, PhaseBadge, Price, roleInfo, teamById } from "./bits";
+import { ConnectionIndicator, PhaseBadge, Price, cappedText, roleInfo, teamById } from "./bits";
 import { useLive } from "./live-provider";
 import { playSold, readSound, useSaleSound } from "./sale-sound";
 import { SoldMoment, useSoldMoment } from "./sold-moment";
@@ -96,7 +96,7 @@ export function ProjectorScreen() {
                 <div className="mt-4 flex flex-wrap items-center gap-3 text-lg">
                   <RoleChip label={roleInfo(snapshot, p.roleKey).label} index={roleInfo(snapshot, p.roleKey).index} icon={roleInfo(snapshot, p.roleKey).icon} subRole={p.subRole} />
                   {p.category ? <span className="font-semibold">{t("live.category", { c: p.category })}</span> : null}
-                  {p.playerType || p.nationalityGroup === "overseas" ? <span className="text-muted">{p.playerType ?? t("nationality.overseas")}</span> : null}
+                  {[p.playerType, cappedText(t, p.capped)].filter(Boolean).length ? <span className="text-muted">{[p.playerType, cappedText(t, p.capped)].filter(Boolean).join(" · ")}</span> : null}
                 </div>
                 <dl className="mt-6 flex flex-wrap gap-3">
                   {a.sportConfig.statFields
@@ -156,7 +156,7 @@ export function ProjectorScreen() {
                 <TeamMark team={team} size={44} className="rounded-[var(--radius-sm)]" />
                 <div className="min-w-0 flex-1">
                   <p className="display truncate text-base font-bold uppercase">{team.name}</p>
-                  <p className="text-sm text-muted">{t("live.squadLine", { n: team.squadCount, max: a.squadMax, o: team.overseasCount })}</p>
+                  <p className="text-sm text-muted">{t("live.squadLine", { n: team.squadCount, max: a.squadMax })}</p>
                 </div>
                 <Price value={team.purseLeft} tick={false} className="text-2xl font-bold text-accent-text" />
               </li>

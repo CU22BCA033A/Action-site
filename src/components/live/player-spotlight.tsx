@@ -5,7 +5,7 @@ import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerPhoto, RoleChip, TeamMark } from "@/components/auction/identity";
 import { formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
-import { Price, roleInfo, teamById } from "./bits";
+import { Price, cappedText, roleInfo, teamById } from "./bits";
 
 /**
  * The player on the floor as a tall card with a big square photo, as on the
@@ -84,7 +84,7 @@ export function PlayerSpotlight({
         <div>
           <h2 id="spotlight-name" className={`${wide ? "text-3xl sm:text-4xl xl:text-[2.25rem]" : `truncate ${lg ? "text-3xl xl:text-4xl" : "text-2xl"}`}`}>{p.fullName}</h2>
           <p className="mt-1 text-sm text-muted">
-            {[p.category, p.playerType, p.nationalityGroup === "overseas" ? t("nationality.overseas") : null].filter(Boolean).join(" / ")}
+            {[p.category, p.playerType, cappedText(t, p.capped)].filter(Boolean).join(" / ")}
           </p>
         </div>
 

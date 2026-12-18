@@ -31,17 +31,19 @@ test.afterAll(async () => {
 test("a player registers from the public link with a full-size phone photo and a player type", async ({ page }) => {
   const room = await createRoom(sql);
   try {
-    await sql`update app.auctions set registration_open = true, player_types = ${["Student", "Faculty"]}, use_nationality = false,
+    await sql`update app.auctions set registration_open = true, player_types = ${["Student", "Staff"]},
       registration_opens_at = now() - interval '1 hour', registration_closes_at = now() + interval '1 day' where id = ${room.auctionId}`;
     await page.goto(`/auctions/${room.slug}/register`, { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: "Register as a player" })).toBeVisible();
     await expect(page.getByText(/Registration closes on/)).toBeVisible();
-    // Domestic or overseas is off for this auction, so it is not asked.
+    // Domestic or overseas is no longer asked anywhere.
     await expect(page.getByText("Domestic or overseas")).toHaveCount(0);
 
     await page.getByLabel("Full name").fill("Kiran Test Player");
     await page.getByLabel("Playing role").selectOption({ label: "Batter" });
-    await page.getByLabel("Player type").selectOption("Faculty");
+    await page.getByRole("group", { name: /Player type/ }).getByText("Staff", { exact: true }).click();
+    await page.getByRole("group", { name: /Capped or uncapped/ }).getByText("Capped", { exact: true }).click();
+    await expect(page.getByRole("radio", { name: "Staff" })).toBeChecked();
     await page.locator("#f-photo").setInputFiles(bigPhoto);
     await expect(page.getByRole("img", { name: /Preview of the photo/ })).toBeVisible();
     await page.getByLabel(/I agree that the name, photo, role and details/).check();
@@ -50,10 +52,11 @@ test("a player registers from the public link with a full-size phone photo and a
     await page.getByRole("button", { name: "Send registration" }).click();
     await expect(page.getByRole("heading", { name: "Registration received" })).toBeVisible({ timeout: 30_000 });
 
-    const reg = (await sql<{ playerType: string | null; photoPath: string | null }[]>`
-      select player_type as "playerType", photo_path as "photoPath" from app.player_registrations
+    const reg = (await sql<{ playerType: string | null; capped: boolean | null; photoPath: string | null }[]>`
+      select player_type as "playerType", capped, photo_path as "photoPath" from app.player_registrations
       where auction_id = ${room.auctionId} and full_name = 'Kiran Test Player'`)[0];
-    expect(reg?.playerType).toBe("Faculty");
+    expect(reg?.playerType).toBe("Staff");
+    expect(reg?.capped).toBe(true);
     expect(reg?.photoPath).toMatch(/^players\/[a-f0-9]{24}\.webp$/);
   } finally {
     await dropRoom(sql, room.auctionId);
