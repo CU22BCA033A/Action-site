@@ -12,10 +12,11 @@ import { formatPoints } from "@/lib/format";
 import type { PublicTeam, Snapshot } from "@/lib/live/types";
 import { ConnectionBanner, Price, roleInfo, teamById } from "./bits";
 import { useLive } from "./live-provider";
+import { PanelResizeHandle, usePanelWidths } from "./panel-resize";
 import { RoomStage } from "./room-stage";
 import { playSold, readSound, useSaleSound } from "./sale-sound";
 import { SoldMoment, useSoldMoment } from "./sold-moment";
-import { useCountdown } from "./use-live-auction";
+import { useCountdown, useLotClock } from "./use-live-auction";
 
 /**
  * The live auction room, laid out like the owner's reference: a slim top
@@ -73,6 +74,7 @@ export function LiveView() {
   const { snapshot, connection } = useLive();
   const { t } = useI18n();
   const { panels, toggle } = usePanels();
+  const widths = usePanelWidths();
   const sold = useSoldMoment(snapshot, 2300, () => {
     if (readSound()) playSold();
   });
@@ -84,22 +86,24 @@ export function LiveView() {
       {sold.active ? <SoldMoment snapshot={snapshot} onDismiss={sold.dismiss} /> : null}
       <RoomTopBar panels={panels} onToggle={toggle} />
       <ConnectionBanner state={connection} />
-      <main id="room" tabIndex={-1} className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] outline-none ${gridFor(panels)}`}>
+      <main id="room" tabIndex={-1} style={widths.style} className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] outline-none ${gridFor(panels)}`}>
         <div className="order-1 flex min-h-0 min-w-0 flex-col lg:order-2">
           <FloorPanel />
         </div>
         {panels.teams ? (
           <div
-            className={`order-2 min-h-0 min-w-0 border-t border-line lg:order-1 lg:border-r lg:border-t-0 ${panels.activity ? "lg:row-span-2 xl:row-span-1" : ""}`}
+            className={`relative order-2 min-h-0 min-w-0 border-t border-line lg:order-1 lg:border-r lg:border-t-0 ${panels.activity ? "lg:row-span-2 xl:row-span-1" : ""}`}
           >
             <TeamsRail snapshot={snapshot} onClose={() => toggle("teams")} />
+            <PanelResizeHandle side="teams" label={t("live.resizeTeams")} value={widths.widths.teams} onChange={(px) => widths.set("teams", px)} className="lg:block" />
           </div>
         ) : null}
         {panels.activity ? (
           <div
-            className={`order-3 min-h-0 min-w-0 border-t border-line ${panels.teams ? "lg:col-start-2 xl:col-start-auto xl:border-l xl:border-t-0" : "lg:border-l lg:border-t-0"}`}
+            className={`relative order-3 min-h-0 min-w-0 border-t border-line ${panels.teams ? "lg:col-start-2 xl:col-start-auto xl:border-l xl:border-t-0" : "lg:border-l lg:border-t-0"}`}
           >
             <ActivityFeed snapshot={snapshot} onClose={() => toggle("activity")} />
+            <PanelResizeHandle side="activity" label={t("live.resizeActivity")} value={widths.widths.activity} onChange={(px) => widths.set("activity", px)} className={panels.teams ? "xl:block" : "lg:block"} />
           </div>
         ) : null}
       </main>
@@ -109,9 +113,9 @@ export function LiveView() {
 
 /** Column widths for the open panels; the player card takes the rest. */
 function gridFor(p: Panels) {
-  if (p.teams && p.activity) return "lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)_21rem] 2xl:grid-cols-[24.5rem_minmax(0,1fr)_29rem]";
-  if (p.teams) return "lg:grid-cols-[22rem_minmax(0,1fr)] 2xl:grid-cols-[24.5rem_minmax(0,1fr)]";
-  if (p.activity) return "lg:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[minmax(0,1fr)_29rem]";
+  if (p.teams && p.activity) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[min(var(--teams-w,24.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,29rem),32vw)]";
+  if (p.teams) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] 2xl:grid-cols-[min(var(--teams-w,24.5rem),32vw)_minmax(0,1fr)]";
+  if (p.activity) return "lg:grid-cols-[minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[minmax(0,1fr)_min(var(--activity-w,29rem),32vw)]";
   return "";
 }
 
@@ -274,6 +278,7 @@ export function FloorPanel() {
   const buyer = teamById(snapshot, f.lastResultTeamId);
   const rtmTeam = teamById(snapshot, f.rtmTeamId);
   const left = useCountdown(f.phase === "live" ? f.timerEndsAt : null, serverNow);
+  const lotSeconds = useLotClock(f.phase === "live" ? f.lotStartedAt : null, serverNow);
   // After a sale (or unsold), the floor clears and waits for the next player;
   // the SOLD moment animation plays first. The admin console still shows the
   // finished player so a sale can be undone.
@@ -333,7 +338,7 @@ export function FloorPanel() {
       {header}
       <section aria-label={t("live.tab.live")} className="flex min-h-0 flex-1 flex-col gap-4 p-4 sm:p-6 xl:overflow-y-auto 2xl:px-10 2xl:py-8">
         <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
-        <RoomStage snapshot={snapshot} timerLeft={left} />
+        <RoomStage snapshot={snapshot} timerLeft={left} lotSeconds={lotSeconds} />
         {f.phase === "rtm_pending" && rtmTeam ? (
           <p className="card border-paused px-4 py-3 text-sm font-semibold">
             {t(`live.rtm.${f.rtmStage ?? "offered"}`, { label: snapshot.auction.rtmLabel, team: rtmTeam.name, leader: leader?.name ?? "" })}

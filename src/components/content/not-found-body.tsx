@@ -10,7 +10,7 @@ export async function NotFoundBody() {
       <Compass className="mt-6 size-10 text-muted" aria-hidden="true" />
       <h1 className="mt-4 text-3xl">{t("errors.notFoundTitle")}</h1>
       <p className="mt-3 text-muted">{t("errors.notFoundBody")}</p>
-      <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+      <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
         <ButtonLink href="/" variant="primary" size="lg">
           {t("errors.goHome")}
         </ButtonLink>

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerPhoto, RoleChip, TeamMark } from "@/components/auction/identity";
 import { STAT_TONES } from "@/components/live/room-stage";
-import { formatPoints, formatStat } from "@/lib/format";
+import { formatClock, formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
 import { Price, roleInfo, teamById } from "../live/bits";
 
@@ -14,7 +14,7 @@ import { Price, roleInfo, teamById } from "../live/bits";
  * photo, name, role, stats, current bid and the bid button all fit on one
  * screen without scrolling. The bid button sits inside the card (`action`).
  */
-export function OwnerPlayerCard({ snapshot, timerLeft, action }: { snapshot: Snapshot; timerLeft: number | null; action: ReactNode }) {
+export function OwnerPlayerCard({ snapshot, timerLeft, lotSeconds = null, action }: { snapshot: Snapshot; timerLeft: number | null; lotSeconds?: number | null; action: ReactNode }) {
   const { t } = useI18n();
   const f = snapshot.floor;
   const p = snapshot.currentPlayer;
@@ -55,7 +55,12 @@ export function OwnerPlayerCard({ snapshot, timerLeft, action }: { snapshot: Sna
                 {sold ? t("phase.sold") : unsold ? t("phase.unsold") : (p.setName ?? "")}
               </span>
             )}
-            {live && timerLeft !== null ? (
+            {live && (timerLeft === null || timerLeft === 0) && lotSeconds !== null ? (
+              <span className="num inline-flex items-center gap-1 rounded-full border border-[#6d6ff2] px-2 py-0.5 text-sm font-bold text-[#a5a6ff]" aria-label={t("time.onPlayerFor", { t: formatClock(lotSeconds) })}>
+                <Timer className="size-3.5" aria-hidden="true" />
+                {formatClock(lotSeconds)}
+              </span>
+            ) : live && timerLeft !== null ? (
               <span
                 className={`num inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm font-bold ${timerLeft <= 5 ? "border-live text-live" : timerLeft <= 10 ? "border-warning text-warning" : "border-line text-accent-text"}`}
                 aria-label={timerLeft === 0 ? t("time.timeUp") : t("time.secondsLeft", { s: timerLeft })}

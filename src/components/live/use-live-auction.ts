@@ -177,6 +177,22 @@ export function useCountdown(timerEndsAt: string | null, serverNow: () => number
   return compute(timerEndsAt, now);
 }
 
+/**
+ * Seconds this player has been under the hammer, counted on the server clock
+ * from when bidding opened. Null when no player is being bid on.
+ */
+export function useLotClock(startedAt: string | null | undefined, serverNow: () => number): number | null {
+  const [now, setNow] = useState(() => serverNow());
+  useEffect(() => {
+    if (!startedAt) return;
+    const id = setInterval(() => setNow(serverNow()), 500);
+    return () => clearInterval(id);
+  }, [startedAt, serverNow]);
+  if (!startedAt) return null;
+  const t = Date.parse(startedAt);
+  return Number.isNaN(t) ? null : Math.max(0, Math.floor((now - t) / 1000));
+}
+
 function compute(end: string | null, now: number): number | null {
   if (!end) return null;
   return Math.max(0, Math.ceil((Date.parse(end) - now) / 1000));

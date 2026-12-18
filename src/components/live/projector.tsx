@@ -4,12 +4,12 @@ import { Gavel, Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
-import { formatPoints, formatStat } from "@/lib/format";
+import { formatClock, formatPoints, formatStat } from "@/lib/format";
 import { ConnectionIndicator, PhaseBadge, Price, roleInfo, teamById } from "./bits";
 import { useLive } from "./live-provider";
 import { playSold, readSound, useSaleSound } from "./sale-sound";
 import { SoldMoment, useSoldMoment } from "./sold-moment";
-import { useCountdown } from "./use-live-auction";
+import { useCountdown, useLotClock } from "./use-live-auction";
 
 const SOLD_MOMENT_MS = 7000;
 
@@ -22,6 +22,7 @@ export function ProjectorScreen() {
   const unit = a.pointsUnitLabel;
   const leader = teamById(snapshot, f.leadingTeamId);
   const left = useCountdown(f.phase === "live" ? f.timerEndsAt : null, serverNow);
+  const lotSeconds = useLotClock(f.phase === "live" ? f.lotStartedAt : null, serverNow);
   const [sound, toggleSound] = useSaleSound();
   const [full, setFull] = useState(false);
   const { active: moment } = useSoldMoment(snapshot, SOLD_MOMENT_MS, () => {
@@ -85,7 +86,7 @@ export function ProjectorScreen() {
                 <span className="text-lg text-muted">{p.setName}</span>
               </div>
               {f.phase === "live" && left !== null ? (
-                <span className={`num text-5xl font-bold ${left <= 5 ? "text-live" : "text-text"}`}>{left === 0 ? t("time.timeUp") : `${left}s`}</span>
+                <span className={`num text-5xl font-bold ${left <= 5 ? "text-live" : "text-text"}`}>{left === 0 ? (lotSeconds !== null ? formatClock(lotSeconds) : t("time.timeUp")) : `${left}s`}</span>
               ) : null}
             </div>
             <div className="grid flex-1 grid-cols-[minmax(0,1fr)] items-center gap-8 p-4 sm:p-8 lg:grid-cols-[auto_1fr]">

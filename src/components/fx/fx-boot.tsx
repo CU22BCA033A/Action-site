@@ -25,7 +25,6 @@ export function FxBoot() {
     const scan = () => {
       // observe() ignores elements it already watches, so rescanning is cheap.
       document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)").forEach((el) => {
-        Array.from(el.children).forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(Math.min(i, 8))));
         io.observe(el);
       });
     };

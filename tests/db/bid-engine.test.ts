@@ -42,15 +42,29 @@ describe("place_bid basics", () => {
     expect(count[0]!.c).toBe(1);
   });
 
-  it("refuses bids when the floor is not live or the timer has run out", async () => {
-    const { auctionId, teams, players } = await liveAuction(sql);
-    let f = await floor(sql, auctionId);
+  it("refuses bids when the floor is not live", async () => {
+    const { auctionId, teams } = await liveAuction(sql);
+    const f = await floor(sql, auctionId);
     expect((await bid(auctionId, teams[0]!.id, f.version)).code).toBe("NOT_LIVE");
-    f = await openPlayer(sql, auctionId, players[0]!.id);
+  });
+
+  it("keeps bidding open after the timer runs out and restarts the countdown", async () => {
+    const { auctionId, teams, players } = await liveAuction(sql);
+    const f = await openPlayer(sql, auctionId, players[0]!.id);
     await sql`update app.floor_state set timer_ends_at = now() - interval '1 second' where auction_id = ${auctionId}`;
     const r = await bid(auctionId, teams[0]!.id, f.version);
-    expect(r.code).toBe("NOT_LIVE");
-    expect(r.message).toMatch(/Time is up/);
+    expect(r.code).toBe("OK");
+    const rows = await sql<{ left: number }[]>`select extract(epoch from timer_ends_at - clock_timestamp())::float as left from app.floor_state where auction_id = ${auctionId}`;
+    expect(rows[0]!.left).toBeGreaterThan(8);
+  });
+
+  it("records when bidding opened for the player and clears it for the next one", async () => {
+    const { auctionId, players } = await liveAuction(sql);
+    await openPlayer(sql, auctionId, players[0]!.id);
+    const [row] = await sql<{ started: Date | null }[]>`select lot_started_at as started from app.floor_state where auction_id = ${auctionId}`;
+    expect(row!.started).not.toBeNull();
+    const snap = await sql<{ j: { lotStartedAt: string | null } }[]>`select app.floor_json(${auctionId}) as j`;
+    expect(snap[0]!.j.lotStartedAt).toBeTruthy();
   });
 
   it("extends the timer for late bids", async () => {

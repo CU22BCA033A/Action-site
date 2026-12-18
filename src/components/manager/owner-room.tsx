@@ -8,6 +8,7 @@ import { formatPoints } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
 import { teamById } from "../live/bits";
 import { ActivityFeed, TeamsRail } from "../live/live-view";
+import { PanelResizeHandle, usePanelWidths } from "../live/panel-resize";
 import { RoomStage } from "../live/room-stage";
 
 /**
@@ -16,8 +17,9 @@ import { RoomStage } from "../live/room-stage";
  * PLACE BID button inside the player card where viewers see
  * "Spectator view (read only)". Phones use the compact card instead.
  */
-export function OwnerRoom({ snapshot, timerLeft, bid, below }: { snapshot: Snapshot; timerLeft: number | null; bid: ReactNode; below: ReactNode }) {
+export function OwnerRoom({ snapshot, timerLeft, lotSeconds = null, bid, below }: { snapshot: Snapshot; timerLeft: number | null; lotSeconds?: number | null; bid: ReactNode; below: ReactNode }) {
   const { t } = useI18n();
+  const widths = usePanelWidths();
   const f = snapshot.floor;
   const p = snapshot.currentPlayer;
   const unit = snapshot.auction.pointsUnitLabel;
@@ -27,9 +29,10 @@ export function OwnerRoom({ snapshot, timerLeft, bid, below }: { snapshot: Snaps
   const label = "text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-faint";
 
   return (
-    <div className="hidden min-h-0 flex-1 lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)_21rem] 2xl:grid-cols-[24.5rem_minmax(0,1fr)_29rem]">
-      <div className="min-h-0 min-w-0 border-r border-line">
+    <div style={widths.style} className="hidden min-h-0 flex-1 lg:grid lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[min(var(--teams-w,24.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,29rem),32vw)]">
+      <div className="relative min-h-0 min-w-0 border-r border-line">
         <TeamsRail snapshot={snapshot} />
+        <PanelResizeHandle side="teams" label={t("live.resizeTeams")} value={widths.widths.teams} onChange={(px) => widths.set("teams", px)} className="lg:block" />
       </div>
       <div className="flex min-h-0 min-w-0 flex-col">
         <div className="flex h-[4.25rem] shrink-0 items-center gap-6 border-b border-line px-6">
@@ -43,9 +46,9 @@ export function OwnerRoom({ snapshot, timerLeft, bid, below }: { snapshot: Snaps
             <span className={`truncate ${leader ? "text-base font-extrabold" : "text-sm font-semibold text-muted"}`}>{leader ? leader.name : t("live.noBidsYet")}</span>
           </p>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 2xl:px-10 2xl:py-8">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4 [@media(min-height:820px)]:py-6 2xl:px-10 2xl:[@media(min-height:820px)]:py-8">
           {p && !finished ? (
-            <RoomStage snapshot={snapshot} timerLeft={timerLeft} action={bid} />
+            <RoomStage snapshot={snapshot} timerLeft={timerLeft} lotSeconds={lotSeconds} action={bid} />
           ) : (
             <section aria-live="polite" className="flex min-h-96 flex-1 flex-col items-center justify-center gap-4 rounded-[2rem] border border-line bg-surface px-6 py-16 text-center">
               <span className="inline-flex size-24 items-center justify-center rounded-full bg-surface-2 text-muted">
@@ -66,8 +69,9 @@ export function OwnerRoom({ snapshot, timerLeft, bid, below }: { snapshot: Snaps
           {below}
         </div>
       </div>
-      <div className="hidden min-h-0 min-w-0 border-l border-line xl:block">
+      <div className="relative hidden min-h-0 min-w-0 border-l border-line xl:block">
         <ActivityFeed snapshot={snapshot} />
+        <PanelResizeHandle side="activity" label={t("live.resizeActivity")} value={widths.widths.activity} onChange={(px) => widths.set("activity", px)} className="xl:block" />
       </div>
     </div>
   );

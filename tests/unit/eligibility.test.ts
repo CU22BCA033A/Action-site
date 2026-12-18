@@ -4,7 +4,6 @@ import { bidBlock, roleNeeds, type EligibilityInput } from "@/lib/rules/eligibil
 const base: EligibilityInput = {
   hasPlayer: true,
   phase: "live",
-  secondsLeft: 20,
   leadingTeamId: "other",
   teamId: "me",
   nextBidAmount: 30,
@@ -23,7 +22,6 @@ describe("bid button guidance", () => {
     expect(w({ phase: "idle" }).kind).toBe("notOpen");
     expect(w({ phase: "paused" }).kind).toBe("paused");
     expect(w({ phase: "rtm_pending" }).kind).toBe("rtm");
-    expect(w({ secondsLeft: 0 }).kind).toBe("timeUp");
     expect(w({ leadingTeamId: "me" }).kind).toBe("leading");
     expect(w({ nextBidAmount: null }).kind).toBe("noSlab");
     expect(w({ nextBidAmount: 600 })).toMatchObject({ code: "INSUFFICIENT_PURSE" });

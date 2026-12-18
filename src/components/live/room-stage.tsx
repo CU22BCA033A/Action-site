@@ -5,28 +5,43 @@ import Link from "next/link";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerPhoto, TeamMark } from "@/components/auction/identity";
 import { RoleIcon } from "@/components/auction/role-icon";
-import { formatPoints, formatStat } from "@/lib/format";
+import { formatClock, formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
 import { Price, roleInfo, teamById } from "./bits";
 
-/** Stat values in the reference's order: white, green, cyan, amber. */
-
 const LABEL = "text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-faint";
-/** Each stat in its own colour, as in the owner's reference room. */
 /** Stat colours from the reference room: white, amber, orange, purple. */
 export const STAT_TONES = ["text-text", "text-[#f5b83d]", "text-[#f97316]", "text-[#c084fc]"];
 
-/** Round countdown: a green ring, amber under 10 seconds, red under 5. */
-function TimerRing({ left }: { left: number }) {
+/**
+ * Round clock. While the bid timer runs it counts down (green, amber under
+ * 10 seconds, red under 5). Once it reaches zero, or with no bid timer,
+ * bidding stays open and it counts up the time spent on this player.
+ */
+function TimerRing({ left, elapsed }: { left: number | null; elapsed: number | null }) {
   const { t } = useI18n();
+  if (left === null || left === 0) {
+    if (elapsed === null) return null;
+    const clock = formatClock(elapsed);
+    return (
+      <div
+        role="timer"
+        aria-label={t("time.onPlayerFor", { t: clock })}
+        className="flex size-[4rem] shrink-0 flex-col items-center justify-center rounded-full border-2 @[48rem]:size-[5rem] border-[#6d6ff2] bg-[#6d6ff2]/10 leading-none text-[#a5a6ff]"
+      >
+        <span aria-hidden="true" className={`num font-extrabold ${clock.length > 5 ? "text-[0.8rem] @[48rem]:text-[0.95rem]" : "text-[1.05rem] @[48rem]:text-[1.25rem]"}`}>{clock}</span>
+        <span aria-hidden="true" className="mt-1 max-w-[4rem] truncate text-[0.5rem] font-extrabold uppercase tracking-[0.1em]">{t("time.onPlayer")}</span>
+      </div>
+    );
+  }
   const tone = left <= 5 ? "border-[#ef4444] bg-[#ef4444]/10 text-[#f87171]" : left <= 10 ? "border-[#f59e0b] bg-[#f59e0b]/10 text-[#fbbf24]" : "border-[#16a34a] bg-[#16a34a]/10 text-[#22c55e]";
   return (
     <div
       role="timer"
       aria-label={left === 0 ? t("time.timeUp") : t("time.secondsLeft", { s: left })}
-      className={`flex size-[5rem] shrink-0 flex-col items-center justify-center rounded-full border-2 leading-none ${tone}`}
+      className={`flex size-[4rem] shrink-0 flex-col items-center justify-center rounded-full border-2 @[48rem]:size-[5rem] leading-none ${tone}`}
     >
-      <span aria-hidden="true" className="num text-[1.5rem] font-extrabold">{left}</span>
+      <span aria-hidden="true" className="num text-[1.25rem] font-extrabold @[48rem]:text-[1.5rem]">{left}</span>
       <span aria-hidden="true" className="mt-1 text-[0.55rem] font-extrabold uppercase tracking-[0.14em]">sec</span>
     </div>
   );
@@ -38,7 +53,7 @@ function TimerRing({ left }: { left: number }) {
  * name, a four-stat strip, the current bid with the bidding team's badge and
  * a countdown ring, and a read-only bar at the bottom.
  */
-export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot; timerLeft: number | null; action?: React.ReactNode }) {
+export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { snapshot: Snapshot; timerLeft: number | null; lotSeconds?: number | null; action?: React.ReactNode }) {
   const { t } = useI18n();
   const f = snapshot.floor;
   const p = snapshot.currentPlayer;
@@ -62,7 +77,7 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
   return (
     <article
       aria-labelledby="stage-name"
-      className="@container relative flex flex-col overflow-hidden rounded-[2rem] border border-line bg-surface xl:min-h-0 xl:flex-1"
+      className="@container relative flex flex-col mx-auto w-full max-w-[56rem] overflow-hidden rounded-[2rem] border border-line bg-surface lg:shrink-0"
       style={{ backgroundImage: `radial-gradient(90% 70% at 18% 0%, ${glow}26, transparent 62%), radial-gradient(70% 60% at 100% 100%, ${glow}12, transparent 60%)` }}
     >
       {/* Phones have no room header row, so base price and bidder sit here. */}
@@ -81,15 +96,15 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
         <div className="h-full rounded-r-full bg-[#22c55e] transition-[width] duration-300 ease-linear" style={{ width: `${barPct}%` }} />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-6 py-8 xl:min-h-0 xl:flex-1 xl:items-stretch @[36rem]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] @[36rem]:px-8 @[42rem]:grid-cols-[minmax(0,19.5rem)_minmax(0,1fr)] @[48rem]:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] @[52rem]:gap-12 @[52rem]:px-12 @[52rem]:py-12 @[60rem]:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] @[52rem]:py-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 px-5 py-6 @[32rem]:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @[32rem]:px-7 @[42rem]:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] @[42rem]:gap-8 @[48rem]:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] @[52rem]:px-9 [@media(min-height:820px)]:py-8">
         {/* Photo in a frame lit in the colour of the team that is bidding (gold before any bid, green once sold). */}
-        <div className="relative mx-auto w-full max-w-[22rem] self-center @[36rem]:max-w-none xl:max-w-[min(100%,calc((100dvh-20rem)*0.8))]">
+        <div className="relative mx-auto w-full max-w-[18rem] self-center @[32rem]:max-w-none lg:max-w-[min(100%,calc((100dvh-22rem)*0.8))]">
           <div
             className="rounded-[2rem] p-[3px]"
             style={{ background: `linear-gradient(160deg, ${glow}, ${glow}33 38%, var(--line-strong) 60%, ${glow}66)`, boxShadow: `0 24px 60px -24px ${glow}88` }}
           >
             <div className="relative overflow-hidden rounded-[calc(2rem-3px)]" style={{ background: `radial-gradient(85% 65% at 50% 100%, ${glow}55, #161616 70%)` }}>
-              <PlayerPhoto name={p.fullName} photoPath={p.photoPath} priority sizes="(min-width: 1536px) 400px, (min-width: 768px) 340px, 90vw" className="!aspect-[4/5] !rounded-none !bg-transparent" />
+              <PlayerPhoto name={p.fullName} photoPath={p.photoPath} priority sizes="(min-width: 768px) 300px, 80vw" className="!aspect-[4/5] !rounded-none !bg-transparent" />
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(180deg,transparent,rgb(0_0_0/0.75))]" />
               <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
                 <span className="num rounded-full border border-white/15 bg-black/55 px-3 py-1 text-sm font-extrabold text-white">#{p.lotNo}</span>
@@ -105,7 +120,7 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col xl:justify-center">
+        <div className="flex min-w-0 flex-col justify-center">
           <ul className="flex flex-wrap gap-2" aria-label={t("register.role")}>
             <li className="rounded-full border border-[#3b82f6]/40 bg-[#3b82f6]/10 inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-[#60a5fa]">
               {role.icon ? <RoleIcon icon={role.icon} className="size-5 -my-1" /> : null}
@@ -123,14 +138,14 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
             </li>
           </ul>
 
-          <h2 id="stage-name" className="mt-5 text-[1.875rem] font-extrabold leading-[1.08] tracking-[-0.025em] @[52rem]:text-[2.5rem] @[60rem]:text-[2.875rem]">
+          <h2 id="stage-name" className="mt-4 text-[1.75rem] font-extrabold leading-[1.08] tracking-[-0.025em] @[48rem]:text-[2.25rem]">
             {p.fullName}
           </h2>
 
           {stats.length ? (
-            <dl className="mt-8 grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-line bg-surface-2 py-1 @[46rem]:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-line bg-surface-2 py-1 @[46rem]:grid-cols-4">
               {stats.map((s, i) => (
-                <div key={s.key} className={`relative flex flex-col items-center px-2 py-4 text-center ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line @[46rem]:border-t-0" : ""} ${i === 2 ? "@[46rem]:border-l" : ""}`}>
+                <div key={s.key} className={`relative flex flex-col items-center px-2 py-3 text-center [@media(min-height:820px)]:py-4 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line @[46rem]:border-t-0" : ""} ${i === 2 ? "@[46rem]:border-l" : ""}`}>
                   <dt className="order-1 max-w-full truncate text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-faint">{s.label}</dt>
                   <dd className={`num order-2 mt-2 whitespace-nowrap text-[1.5rem] font-bold leading-none ${STAT_TONES[i % STAT_TONES.length]}`}>{formatStat(p.stats[s.key]) || "0"}</dd>
                 </div>
@@ -139,14 +154,14 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
           ) : null}
 
           <div
-            className="mt-8 flex items-center justify-between gap-4 rounded-[1.5rem] border p-5 @[52rem]:p-6"
+            className="mt-5 flex items-center justify-between gap-3 rounded-[1.5rem] border px-5 py-4 @[52rem]:px-6 [@media(min-height:820px)]:py-5"
             style={{ borderColor: `${glow}55`, background: `linear-gradient(135deg, ${glow}26, ${glow}08 55%, transparent)` }}
           >
             <div className="min-w-0">
               <p className={LABEL}>{sold ? t("live.soldFor") : t("live.currentBid")}</p>
               {sold || leader ? (
                 <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <p className={`flex items-baseline gap-2 ${sold ? "text-[#22c55e]" : "text-text"}`}>
+                  <p className={`flex items-baseline gap-2 whitespace-nowrap ${sold ? "text-[#22c55e]" : "text-text"}`}>
                     <Price value={sold ? f.lastResultPrice : f.currentPrice} className="text-[2.125rem] font-extrabold leading-none tracking-[-0.02em] @[52rem]:text-[2.5rem]" />
                     <span className="text-xl font-extrabold">{unit}</span>
                   </p>
@@ -158,20 +173,20 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
                   ) : null}
                 </div>
               ) : (
-                <p className="mt-2 flex items-baseline gap-2">
+                <p className="mt-2 flex items-baseline gap-2 whitespace-nowrap">
                   <span className="num text-[2.125rem] font-extrabold leading-none tracking-[-0.02em]">{unsold ? "-" : "0"}</span>
                   <span className="text-xl font-extrabold">{unsold ? t("phase.unsold") : unit}</span>
                 </p>
               )}
             </div>
-            {timerShown ? <TimerRing left={timerLeft ?? 0} /> : null}
+            {live ? <TimerRing left={timerShown ? timerLeft : null} elapsed={lotSeconds} /> : null}
           </div>
         </div>
       </div>
 
-      <div className="flex gap-4 border-t border-line p-5 @[36rem]:gap-5 @[36rem]:px-8 @[36rem]:py-6">
+      <div className="flex gap-4 border-t border-line p-4 @[32rem]:gap-5 @[32rem]:px-7 @[52rem]:px-10 [@media(min-height:820px)]:py-6">
         {action ?? (
-          <p className="flex min-h-[4.5rem] flex-1 items-center justify-center gap-3 rounded-[1.25rem] border border-line bg-surface-2 px-4 text-center text-sm font-extrabold uppercase tracking-[0.12em] text-faint @[36rem]:min-h-[5.5rem] @[36rem]:text-base">
+          <p className="flex min-h-16 flex-1 items-center justify-center gap-3 rounded-[1.25rem] border border-line bg-surface-2 px-4 text-center text-sm font-extrabold uppercase tracking-[0.12em] text-faint @[32rem]:text-base [@media(min-height:820px)]:min-h-[5rem]">
             <Eye className="size-5 shrink-0" aria-hidden="true" />
             {t("live.spectator")}
           </p>
@@ -181,7 +196,7 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
           aria-label={t("live.tab.results")}
           title={t("live.tab.results")}
           target={action ? "_blank" : undefined}
-          className="inline-flex size-[4.5rem] shrink-0 items-center justify-center rounded-[1.25rem] border border-line bg-surface-2 text-muted hover:border-line-strong hover:text-text @[36rem]:size-[5.5rem]"
+          className="inline-flex size-16 shrink-0 items-center justify-center rounded-[1.25rem] border border-line bg-surface-2 text-muted hover:border-line-strong hover:text-text [@media(min-height:820px)]:size-[5rem]"
         >
           <ListOrdered className="size-6" aria-hidden="true" />
         </Link>

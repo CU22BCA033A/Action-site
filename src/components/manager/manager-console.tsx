@@ -10,7 +10,7 @@ import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ConnectionBanner, ConnectionIndicator, roleInfo, teamById } from "@/components/live/bits";
 import { OwnerPlayerCard } from "./owner-player-card";
 import { OwnerRoom } from "./owner-room";
-import { useCountdown, useLiveAuction } from "@/components/live/use-live-auction";
+import { useCountdown, useLiveAuction, useLotClock } from "@/components/live/use-live-auction";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Input } from "@/components/ui/field";
@@ -41,6 +41,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
   const p = snapshot.currentPlayer;
   const unit = a.pointsUnitLabel;
   const left = useCountdown(f.phase === "live" ? f.timerEndsAt : null, serverNow);
+  const lotSeconds = useLotClock(f.phase === "live" ? f.lotStartedAt : null, serverNow);
 
   const [pending, setPending] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -78,7 +79,6 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
       : bidBlock({
           hasPlayer: Boolean(p),
           phase: f.phase,
-          secondsLeft: left,
           leadingTeamId: f.leadingTeamId,
           teamId: me.id,
           nextBidAmount: f.nextBidAmount,
@@ -103,8 +103,6 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
         return t("manager.paused");
       case "rtm":
         return t("manager.rtmWaiting", { label: a.rtmLabel });
-      case "timeUp":
-        return t("manager.timeUp");
       case "leading":
         return t("errors.code.ALREADY_LEADING");
       case "noSlab":
@@ -168,7 +166,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
       onClick={placeBid}
       disabled={block.kind !== "ok" || pending !== null}
       aria-describedby={reason ? (room ? "bid-reason-room" : "bid-reason") : undefined}
-      className={`num btn-shine flex w-full items-center justify-center gap-3 border border-[#0f7a3e] bg-[linear-gradient(180deg,#2bd06f_0%,#16b85a_50%,#0f9a49_100%)] px-4 font-extrabold uppercase tracking-[0.04em] text-[#04230f] shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_12px_30px_-10px_rgb(22_184_90/0.7)] transition-[transform,filter] hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:bg-none disabled:bg-surface-3 disabled:text-muted disabled:shadow-none ${room ? "min-h-[4.5rem] rounded-[1.25rem] text-xl @[36rem]:min-h-[5.5rem] @[36rem]:text-2xl" : "min-h-16 rounded-full text-xl disabled:text-base sm:text-2xl sm:disabled:text-lg"}`}
+      className={`num btn-shine flex w-full items-center justify-center gap-3 border border-[#0f7a3e] bg-[linear-gradient(180deg,#2bd06f_0%,#16b85a_50%,#0f9a49_100%)] px-4 font-extrabold uppercase tracking-[0.04em] text-[#04230f] shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_12px_30px_-10px_rgb(22_184_90/0.7)] transition-[transform,filter] hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:bg-none disabled:bg-surface-3 disabled:text-muted disabled:shadow-none ${room ? "min-h-16 rounded-[1.25rem] text-xl @[32rem]:text-2xl [@media(min-height:820px)]:min-h-[5rem]" : "min-h-16 rounded-full text-xl disabled:text-base sm:text-2xl sm:disabled:text-lg"}`}
     >
       <Gavel className="size-7 shrink-0" aria-hidden="true" />
       <span>{bidLabel}</span>
@@ -220,6 +218,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
       <OwnerRoom
         snapshot={snapshot}
         timerLeft={left}
+        lotSeconds={lotSeconds}
         bid={roomBid}
         below={
           <>
@@ -251,7 +250,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
 
         {p && f.phase !== "sold" && f.phase !== "unsold" ? (
           <div aria-live="polite">
-            <OwnerPlayerCard snapshot={snapshot} timerLeft={left} action={bidControl} />
+            <OwnerPlayerCard snapshot={snapshot} timerLeft={left} lotSeconds={lotSeconds} action={bidControl} />
             {f.leadingTeamId === me.id && f.phase === "live" ? (
               <p className="mt-3 rounded-full border border-sold bg-[color-mix(in_srgb,var(--sold)_18%,transparent)] px-4 py-2 text-center font-bold text-remaining">{t("manager.youLead")}</p>
             ) : null}

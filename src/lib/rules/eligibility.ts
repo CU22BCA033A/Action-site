@@ -8,7 +8,6 @@ export type BidBlock =
   | { kind: "notOpen" }
   | { kind: "paused" }
   | { kind: "rtm" }
-  | { kind: "timeUp" }
   | { kind: "leading" }
   | { kind: "noSlab" }
   | { kind: "code"; code: "INSUFFICIENT_PURSE" | "RESERVE_VIOLATION" | "SQUAD_FULL" | "OVERSEAS_LIMIT" | "ROLE_LIMIT"; role?: string };
@@ -16,7 +15,6 @@ export type BidBlock =
 export type EligibilityInput = {
   hasPlayer: boolean;
   phase: string;
-  secondsLeft: number | null;
   leadingTeamId: string | null;
   teamId: string;
   nextBidAmount: number | null;
@@ -30,7 +28,6 @@ export function bidBlock(i: EligibilityInput): BidBlock {
   if (i.phase === "paused") return { kind: "paused" };
   if (i.phase === "rtm_pending") return { kind: "rtm" };
   if (i.phase !== "live") return { kind: "notOpen" };
-  if (i.secondsLeft === 0) return { kind: "timeUp" };
   if (i.leadingTeamId === i.teamId) return { kind: "leading" };
   if (i.nextBidAmount === null) return { kind: "noSlab" };
   const amount = i.nextBidAmount;

@@ -12,6 +12,8 @@ export type FloorState = {
   leadingTeamId: string | null;
   version: number;
   timerEndsAt: string | null;
+  /** When bidding opened for the player on the floor (server time). */
+  lotStartedAt: string | null;
   pausedRemainingMs: number | null;
   rtmTeamId: string | null;
   rtmStage: "offered" | "awaiting_raise" | "raised" | null;

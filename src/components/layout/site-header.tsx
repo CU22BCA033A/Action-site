@@ -68,14 +68,14 @@ export function SiteHeader({ brand }: { brand: string }) {
           {brand ? <Wordmark brand={brand} className="truncate text-[0.8rem] sm:text-sm" /> : null}
         </Link>
 
-        <nav aria-label={t("nav.primary")} className="ml-6 hidden lg:block">
+        <nav aria-label={t("nav.primary")} className="ml-6 hidden xl:block">
           <ul className="flex items-center gap-1">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className="btn-face group relative inline-flex h-11 items-center px-3 text-[0.62rem] text-[rgb(var(--fg-rgb)/0.7)] hover:text-text aria-[current=page]:text-text"
+                  className="btn-face group relative inline-flex h-11 items-center whitespace-nowrap px-3 text-[0.62rem] text-[rgb(var(--fg-rgb)/0.7)] hover:text-text aria-[current=page]:text-text"
                 >
                   <ScrambleText text={t(`nav.${item.key}`)} trigger="hover" speed={20} />
                   <span className={`absolute bottom-1.5 left-3 h-px bg-gradient-to-r from-accent to-teal transition-all duration-500 ${isActive(item.href) ? "w-[calc(100%-1.5rem)]" : "w-0 group-hover:w-[calc(100%-1.5rem)]"}`} aria-hidden="true" />
@@ -115,7 +115,7 @@ export function SiteHeader({ brand }: { brand: string }) {
           <button
             ref={triggerRef}
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-md border border-line lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-line xl:hidden"
             aria-label={t("common.openMenu")}
             aria-haspopup="dialog"
             aria-expanded={open}

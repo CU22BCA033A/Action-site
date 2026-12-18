@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
 import { ConnectionBanner, ConnectionIndicator, PhaseBadge, Price, teamById } from "@/components/live/bits";
-import { useCountdown, useLiveAuction } from "@/components/live/use-live-auction";
+import { useCountdown, useLiveAuction, useLotClock } from "@/components/live/use-live-auction";
 import { Badge } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, FormStatus, Input, Select, SelectWrap } from "@/components/ui/field";
 import { floorAction, type FloorInput } from "@/lib/admin/actions/floor";
 import type { ConsoleSnapshot, PoolEntry } from "@/lib/admin/console-data";
-import { formatPoints } from "@/lib/format";
+import { formatClock, formatPoints } from "@/lib/format";
 import type { EngineResult } from "@/lib/live/types";
 import { incrementFor } from "@/lib/rules/slabs";
 
@@ -43,6 +43,8 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
   const leader = teamById(snapshot, f.leadingTeamId);
   const rtmTeam = teamById(snapshot, f.rtmTeamId);
   const left = useCountdown(f.phase === "live" ? f.timerEndsAt : null, serverNow);
+  // Time this player has been under the hammer; shown once the timer reaches zero (or with no timer).
+  const lotSeconds = useLotClock(f.phase === "live" ? f.lotStartedAt : null, serverNow);
   // Unsold waits for the timer: the engine refuses it while time is left (migration 0006).
   const timerRunning = (f.phase === "live" && left !== null && left > 0) || (f.phase === "paused" && (f.pausedRemainingMs ?? 0) > 0);
   const auctionRunning = f.auctionStatus === "live";
@@ -144,7 +146,11 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
                   <PhaseBadge phase={f.phase} hasPlayer />
                   <span className="num text-sm font-bold">#{p.lotNo}</span>
                   {p.round > 1 ? <span className="text-sm text-muted">Round {p.round}</span> : null}
-                  {f.phase === "live" && left !== null ? (
+                  {f.phase === "live" && (left === null || left === 0) && lotSeconds !== null ? (
+                    <span className="num ml-auto inline-flex items-center gap-1.5 text-2xl font-bold text-accent-text" aria-label={`${formatClock(lotSeconds)} on this player`}>
+                      <Timer className="size-6" aria-hidden="true" /> {formatClock(lotSeconds)}
+                    </span>
+                  ) : f.phase === "live" && left !== null ? (
                     <span className={`num ml-auto inline-flex items-center gap-1.5 text-2xl font-bold ${left <= 5 ? "text-live" : left <= 10 ? "text-warning" : "text-accent-text"}`}>
                       <Timer className="size-6" aria-hidden="true" /> {left}s
                     </span>
@@ -305,8 +311,8 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
                 {f.phase === "live" && left === 0 ? (
                   <p role="status" className="rounded-[var(--radius-sm)] border border-[color-mix(in_srgb,var(--warning)_50%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-3 py-2 text-sm font-semibold text-text">
                     {leader
-                      ? `Time is up. Bidding is closed. Press Sold to give ${p.fullName} to ${leader.name}, or Reset timer to reopen bidding.`
-                      : `Time is up with no bids. Press Unsold, or Reset timer to give owners more time.`}
+                      ? `Time is up, and owners can still bid (each bid restarts the timer). Press Sold when you are ready to give ${p.fullName} to ${leader.name}.`
+                      : `Time is up with no bids. Owners can still bid. Press Unsold when you are ready to move on.`}
                   </p>
                 ) : null}
                 {leader ? <p className="-mt-3 text-xs text-muted">Unsold is available only while nobody has bid. Use Undo last bid first if needed.</p> : null}

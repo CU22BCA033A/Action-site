@@ -199,6 +199,8 @@ const en = {
     },
   },
   live: {
+    resizeTeams: "Drag to resize the teams panel. Arrow keys change the width, Enter resets it.",
+    resizeActivity: "Drag to resize the activity panel. Arrow keys change the width, Enter resets it.",
     showTeamsPanel: "Show teams panel",
     hideTeamsPanel: "Hide teams panel",
     showActivityPanel: "Show live activity panel",
@@ -469,7 +471,6 @@ const en = {
     noPlayer: "Waiting for the next player.",
     notOpen: "Bidding opens when the admin starts this player.",
     paused: "Bidding is paused.",
-    timeUp: "Time is up for this player.",
     roleFull: "You have reached the limit for {role}.",
     noSlab: "No bid increment is set for this price. Ask the admin.",
     lastBids: "Latest bids",
@@ -709,6 +710,9 @@ const en = {
   },
   time: {
     secondsLeft: "{s} seconds left",
+    onPlayer: "On player",
+    onPlayerFor: "{t} on this player",
+    overtime: "Time is up. Bidding is still open.",
     timeUp: "Time up",
     noTimer: "No timer",
   },
