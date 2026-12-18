@@ -79,12 +79,17 @@ test("owner bids from a phone, the room updates, the admin sells, the room shows
     expect(r.ok).toBe(true);
   }
 
-  // 5. The room shows the sale: price, buyer and a sale card in live activity.
-  await expect(page.getByText("Sold for")).toBeVisible();
+  // 5. After the sale the floor clears and waits for the next player, with the
+  // result in one line, and the sale card appears in live activity.
+  const soldLine = new RegExp(`${player.fullName} sold to ${team.name} for ${player.basePrice}`);
+  await expect(page.getByRole("heading", { name: "Waiting for the next player" })).toBeVisible();
+  await expect(page.getByText(soldLine).first()).toBeVisible();
   await expect(page.getByRole("heading", { level: 4, name: player.fullName })).toBeVisible();
 
-  // 6. The phone console stops offering a bid on the finished lot.
-  await expect(owner.getByRole("button", { name: /waiting for the next player/i })).toBeDisabled();
+  // 6. The phone console clears too: no bid button on the finished lot.
+  await expect(owner.getByRole("heading", { name: "Waiting for the next player" })).toBeVisible();
+  await expect(owner.getByText(soldLine).filter({ visible: true }).first()).toBeVisible();
+  await expect(owner.getByRole("button", { name: /^bid /i })).toHaveCount(0);
   await phone.close();
 });
 

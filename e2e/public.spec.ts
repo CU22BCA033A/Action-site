@@ -29,6 +29,8 @@ test.describe("public pages", () => {
       await expect(page).toHaveTitle(/\S/);
       const description = await page.locator('meta[name="description"]').getAttribute("content");
       expect(description?.trim().length ?? 0, `${path} description`).toBeGreaterThan(20);
+      // Let page-load entrance animations finish: contrast is measured on the settled page.
+      await page.waitForFunction(() => document.getAnimations().every((an) => an.playState !== "running" || (an.effect?.getTiming().iterations ?? 1) === Infinity), null, { timeout: 10_000 }).catch(() => {});
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`), path).toEqual([]);
     });

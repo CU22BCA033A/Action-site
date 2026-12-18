@@ -837,3 +837,104 @@
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
 }
+
+/* Corner-bracket frame (from the portfolio-site design): four gold L-shaped
+   corners over a panel, like a heads-up display. Decorative only. */
+.hud-brackets { position: relative; }
+.hud-brackets::before,
+.hud-brackets::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1.5px solid color-mix(in srgb, var(--accent-edge) 75%, transparent);
+  z-index: 1;
+}
+.hud-brackets::before {
+  clip-path: polygon(0 0, 22px 0, 22px 1.5px, 1.5px 1.5px, 1.5px 22px, 0 22px, 0 0, 100% 0, 100% 22px, calc(100% - 1.5px) 22px, calc(100% - 1.5px) 1.5px, calc(100% - 22px) 1.5px, calc(100% - 22px) 0, 100% 0);
+}
+.hud-brackets::after {
+  clip-path: polygon(0 100%, 0 calc(100% - 22px), 1.5px calc(100% - 22px), 1.5px calc(100% - 1.5px), 22px calc(100% - 1.5px), 22px 100%, 100% 100%, calc(100% - 22px) 100%, calc(100% - 22px) calc(100% - 1.5px), calc(100% - 1.5px) calc(100% - 1.5px), calc(100% - 1.5px) calc(100% - 22px), 100% calc(100% - 22px), 100% 100%);
+}
+
+/* ---------------------------------------------------------------------------
+   Effects from the owner's portfolio-site design, in the auction colours.
+   ------------------------------------------------------------------------- */
+
+/* A glow that travels around a button's edge. Drawn inside the border box so
+   it works with the shine sweep (which clips to the button). */
+@property --ring-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.btn-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--ring-angle), transparent 0 62%, #fff3c4 72%, var(--accent) 80%, var(--royal-light) 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: ring-spin-angle 3.6s linear infinite;
+  pointer-events: none;
+}
+.btn-ring-royal::before {
+  background: conic-gradient(from var(--ring-angle), transparent 0 62%, #fff3c4 72%, var(--gold-from) 80%, var(--accent) 88%, transparent 96%);
+}
+@keyframes ring-spin-angle {
+  to { --ring-angle: 360deg; }
+}
+
+/* Letter-spaced section label with a fading dash on each side. */
+.eyebrow-dashes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.eyebrow-dashes::before,
+.eyebrow-dashes::after {
+  content: "";
+  width: 2.2rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.eyebrow-dashes::after {
+  transform: scaleX(-1);
+}
+
+/* Faint dot grid behind a section. */
+.dot-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Frosted glass panel. */
+.glass {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 5%, transparent), color-mix(in srgb, var(--text) 1.5%, transparent));
+  border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+/* Ambient background: slow drifting glows (stars are drawn by AmbientBackground). */
+.ambient-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(120px);
+  animation: ambient-float 12s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes ambient-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -24px, 0); }
+}

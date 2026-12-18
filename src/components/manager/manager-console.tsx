@@ -8,7 +8,8 @@ import { PlayerAvatar, TeamMark } from "@/components/auction/identity";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ConnectionBanner, ConnectionIndicator, roleInfo, teamById } from "@/components/live/bits";
-import { PlayerSpotlight } from "@/components/live/player-spotlight";
+import { OwnerPlayerCard } from "./owner-player-card";
+import { OwnerRoom } from "./owner-room";
 import { useCountdown, useLiveAuction } from "@/components/live/use-live-auction";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -154,10 +155,50 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
   const needs = roleNeeds(a.roleMinimums, me.roleCounts);
   const rulesChanged = a.settingsVersion > seenSettings;
 
+  const bidLabel =
+    pending !== null
+      ? t("manager.placing", { amount: formatPoints(pending) })
+      : lotFinished
+        ? t("live.waitingTitle")
+        : t("manager.bid", { amount: formatPoints(block.kind === "ok" ? block.amount : f.nextBidAmount ?? p?.basePrice ?? 0), unit });
+  /** The green PLACE BID button, as in the owner's reference room. */
+  const bidButton = (room: boolean) => (
+    <button
+      type="button"
+      onClick={placeBid}
+      disabled={block.kind !== "ok" || pending !== null}
+      aria-describedby={reason ? (room ? "bid-reason-room" : "bid-reason") : undefined}
+      className={`num btn-shine flex w-full items-center justify-center gap-3 border border-[#0f7a3e] bg-[linear-gradient(180deg,#2bd06f_0%,#16b85a_50%,#0f9a49_100%)] px-4 font-extrabold uppercase tracking-[0.04em] text-[#04230f] shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_12px_30px_-10px_rgb(22_184_90/0.7)] transition-[transform,filter] hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:bg-none disabled:bg-surface-3 disabled:text-muted disabled:shadow-none ${room ? "min-h-[4.5rem] rounded-[1.25rem] text-xl @[36rem]:min-h-[5.5rem] @[36rem]:text-2xl" : "min-h-16 rounded-full text-xl disabled:text-base sm:text-2xl sm:disabled:text-lg"}`}
+    >
+      <Gavel className="size-7 shrink-0" aria-hidden="true" />
+      <span>{bidLabel}</span>
+    </button>
+  );
+  const bidControl = (
+    <>
+      {bidButton(false)}
+      {reason ? (
+        <p id="bid-reason" className="mt-2 text-center text-sm font-semibold text-muted">
+          {reason}
+        </p>
+      ) : null}
+    </>
+  );
+  const roomBid = (
+    <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+      {bidButton(true)}
+      {reason ? (
+        <p id="bid-reason-room" className="text-center text-sm font-semibold text-muted">
+          {reason}
+        </p>
+      ) : null}
+    </div>
+  );
+
   return (
-    <div className="flex min-h-dvh flex-col pb-44">
+    <div className="flex min-h-dvh flex-col pb-10 lg:h-dvh lg:pb-0">
       <header className="sticky top-0 z-30 border-b border-line bg-[color-mix(in_srgb,var(--surface)_100%,transparent)]">
-        <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-2.5 lg:max-w-none lg:px-6">
           <TeamMark team={me} size={44} className="rounded-[var(--radius-sm)] border-2 border-[color-mix(in_srgb,var(--accent)_40%,transparent)]" />
           <div className="min-w-0 flex-1">
             <p className="display truncate text-base font-bold uppercase">{me.name}</p>
@@ -172,7 +213,21 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
       <ConnectionBanner state={connection} />
       {a.rehearsal ? <p className="border-b border-paused bg-info-surface px-4 py-2 text-center text-sm font-semibold">{t("common.rehearsalNote")}</p> : null}
 
-      <main id="main" className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-4">
+      {/* One bid-feedback line shared by the phone and the large-screen layouts. */}
+      <p aria-live="polite" className={`mx-auto min-h-6 w-full max-w-xl px-4 pt-2 text-center text-sm font-semibold lg:max-w-none ${feedback?.kind === "error" ? "text-danger" : "text-remaining"}`}>
+        {feedback?.text}
+      </p>
+      <OwnerRoom
+        snapshot={snapshot}
+        timerLeft={left}
+        bid={roomBid}
+        below={
+          <>
+            <RtmPanel snapshot={snapshot} meId={me.id} busy={pending !== null} onAction={rtm} />
+          </>
+        }
+      />
+      <main id="main" className="mx-auto flex w-full max-w-xl flex-col gap-3 px-4 py-3 lg:hidden">
         <h1 className="sr-only">{t("manager.metaTitle")}</h1>
         {rulesChanged ? (
           <div role="status" className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] p-3 text-sm">
@@ -183,20 +238,20 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
           </div>
         ) : null}
 
-        <section aria-label={t("manager.purseLeft")} className="grid grid-cols-2 gap-3">
+        <section aria-label={t("manager.purseLeft")} className="grid grid-cols-2 gap-2">
           <Stat label={t("manager.purseLeft")} value={formatPoints(me.purseLeft)} tone="text-remaining" />
           <Stat label={t("manager.maxBid")} value={formatPoints(me.maxBid)} tone="text-accent-text" />
         </section>
-        <p className="num -mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        <p className="num -mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
           <span>{t("auction.squadOf", { n: me.squadCount, max: a.squadMax })}</span>
           {a.maxOverseas > 0 ? <span>{t("manager.overseas")} {me.overseasCount}/{a.maxOverseas}</span> : null}
           {a.rtmEnabled ? <span>{t("manager.cardsLeft", { label: a.rtmLabel, n: me.rtmCardsLeft })}</span> : null}
           {needs.length ? <span className="font-semibold text-accent-text">{needs.map((n) => t("manager.roleNeed", { role: roleInfo(snapshot, n.role).label, n: n.need })).join(", ")}</span> : null}
         </p>
 
-        {p ? (
+        {p && f.phase !== "sold" && f.phase !== "unsold" ? (
           <div aria-live="polite">
-            <PlayerSpotlight snapshot={snapshot} timerLeft={left} />
+            <OwnerPlayerCard snapshot={snapshot} timerLeft={left} action={bidControl} />
             {f.leadingTeamId === me.id && f.phase === "live" ? (
               <p className="mt-3 rounded-full border border-sold bg-[color-mix(in_srgb,var(--sold)_18%,transparent)] px-4 py-2 text-center font-bold text-remaining">{t("manager.youLead")}</p>
             ) : null}
@@ -208,14 +263,18 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
             </span>
             <h2 className="text-xl">{t("live.waitingTitle")}</h2>
             <p className="text-sm text-muted">{t("manager.noPlayer")}</p>
+            {p && f.phase === "sold" && teamById(snapshot, f.lastResultTeamId) ? (
+              <p className="rounded-full border border-line-strong bg-surface-2 px-4 py-2 text-sm">
+                {t("live.announceSold", { player: p.fullName, team: teamById(snapshot, f.lastResultTeamId)!.name, price: formatPoints(f.lastResultPrice), unit })}
+              </p>
+            ) : p && f.phase === "unsold" ? (
+              <p className="rounded-full border border-line-strong bg-surface-2 px-4 py-2 text-sm">{t("live.announceUnsold", { player: p.fullName })}</p>
+            ) : null}
           </section>
         )}
 
         <RtmPanel snapshot={snapshot} meId={me.id} busy={pending !== null} onAction={rtm} />
 
-        <p aria-live="polite" className={`min-h-6 text-center text-sm font-semibold ${feedback?.kind === "error" ? "text-danger" : "text-remaining"}`}>
-          {feedback?.text}
-        </p>
 
         <details className="card group">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -254,32 +313,6 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[color-mix(in_srgb,var(--surface)_100%,transparent)] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-        <div className="mx-auto max-w-xl">
-          <button
-            type="button"
-            onClick={placeBid}
-            disabled={block.kind !== "ok" || pending !== null}
-            aria-describedby={reason ? "bid-reason" : undefined}
-            className="num flex min-h-20 w-full items-center justify-center gap-3 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--gold-dark)_70%,transparent)] bg-[linear-gradient(180deg,var(--gold-from),var(--gold-to))] px-4 text-2xl font-bold uppercase text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_10px_30px_-8px_var(--glow-gold)] transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:bg-none disabled:bg-surface-3 disabled:text-base disabled:text-muted disabled:shadow-none sm:text-3xl sm:disabled:text-xl"
-          >
-            <Gavel className="size-7 shrink-0" aria-hidden="true" />
-            <span>
-              {pending !== null
-                ? t("manager.placing", { amount: formatPoints(pending) })
-                : lotFinished
-                  ? t("live.waitingTitle")
-                  : t("manager.bid", { amount: formatPoints(block.kind === "ok" ? block.amount : f.nextBidAmount ?? p?.basePrice ?? 0), unit })}
-            </span>
-          </button>
-          {reason ? (
-            <p id="bid-reason" className="mt-2 text-center text-sm font-semibold text-muted">
-              {reason}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
       <ConfirmDialog
         open={leaveOpen}
         onClose={() => setLeaveOpen(false)}
@@ -299,9 +332,9 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
 
 function Stat({ label, value, sub, tone = "text-text" }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
-    <div className="card px-4 py-3 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
-      <p className={`display mt-1 text-2xl font-bold sm:text-3xl ${tone}`}>{value}</p>
+    <div className="card px-3 py-2">
+      <p className="truncate text-xs text-muted">{label}</p>
+      <p className={`num whitespace-nowrap text-xl font-bold leading-tight ${tone}`}>{value}</p>
       {sub ? <p className="text-xs text-faint">{sub}</p> : null}
     </div>
   );

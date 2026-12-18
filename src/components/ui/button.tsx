@@ -38,7 +38,10 @@ const sizes: Record<Size, string> = {
 
 export function buttonClass(variant: Variant = "secondary", size: Size = "md", extra = "") {
   const gleam = variant === "primary" && size === "xl" ? " btn-gleam" : "";
-  return `${base} ${variants[variant]} ${sizes[size]}${gleam} ${extra}`.trim();
+  // The travelling glow around the edge, from the portfolio-site design: on the
+  // big gold and royal calls to action only, so admin screens stay calm.
+  const ring = (variant === "primary" || variant === "royal") && (size === "lg" || size === "xl") ? (variant === "royal" ? " btn-ring btn-ring-royal" : " btn-ring") : "";
+  return `${base} ${variants[variant]} ${sizes[size]}${gleam}${ring} ${extra}`.trim();
 }
 
 /** Icons tip slightly on hover, like a gavel about to strike. */

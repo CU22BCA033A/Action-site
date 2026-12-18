@@ -268,23 +268,33 @@ export function FloorPanel() {
   const buyer = teamById(snapshot, f.lastResultTeamId);
   const rtmTeam = teamById(snapshot, f.rtmTeamId);
   const left = useCountdown(f.phase === "live" ? f.timerEndsAt : null, serverNow);
-  const shownTeam = f.phase === "sold" ? buyer : leader;
+  // After a sale (or unsold), the floor clears and waits for the next player;
+  // the SOLD moment animation plays first. The admin console still shows the
+  // finished player so a sale can be undone.
+  const finished = f.phase === "sold" || f.phase === "unsold";
+  const shownTeam = finished ? null : leader;
 
   const header = (
     <ColumnHeader className="hidden gap-6 lg:flex">
       <p className="flex items-baseline gap-2">
         <span className={label}>{t("live.basePrice")}:</span>
-        <span className="num text-xl font-extrabold">{p ? formatPoints(p.basePrice) : "-"}</span>
-        {p ? <span className="text-sm font-semibold text-muted">{unit}</span> : null}
+        <span className="num text-xl font-extrabold">{p && !finished ? formatPoints(p.basePrice) : "-"}</span>
+        {p && !finished ? <span className="text-sm font-semibold text-muted">{unit}</span> : null}
       </p>
       <p className="ml-auto flex min-w-0 items-center gap-2 border-l border-line pl-6">
-        <span className={label}>{f.phase === "sold" ? t("live.boughtBy") : t("live.bidder")}:</span>
+        <span className={label}>{t("live.bidder")}:</span>
         <span className={`truncate ${shownTeam ? "text-base font-extrabold" : "text-sm font-semibold text-muted"}`}>{shownTeam ? shownTeam.name : t("live.noBidsYet")}</span>
       </p>
     </ColumnHeader>
   );
 
-  if (!p) {
+  if (!p || finished) {
+    const lastResult =
+      p && f.phase === "sold" && buyer
+        ? t("live.announceSold", { player: p.fullName, team: buyer.name, price: formatPoints(f.lastResultPrice), unit })
+        : p && f.phase === "unsold"
+          ? t("live.announceUnsold", { player: p.fullName })
+          : null;
     return (
       <>
         {header}
@@ -295,6 +305,12 @@ export function FloorPanel() {
             </span>
             <h2 className="text-3xl">{t("live.waitingTitle")}</h2>
             <p className="max-w-sm text-muted">{snapshot.auction.status === "completed" ? t("live.completedBody") : t("live.waitingBody")}</p>
+            {lastResult ? (
+              <p className="mt-2 inline-flex max-w-full items-center gap-2 rounded-full border border-line-strong bg-surface-2 px-4 py-2 text-sm">
+                {f.phase === "sold" && buyer ? <TeamMark team={buyer} size={22} className="rounded-full" /> : null}
+                <span className="min-w-0 truncate">{lastResult}</span>
+              </p>
+            ) : null}
           </section>
         </div>
       </>
@@ -336,7 +352,7 @@ function useAgo(snapshot: Snapshot) {
 }
 
 /** Live activity: a timeline of bids on the player on the floor, then a card for each recent sale. */
-function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClose?: () => void }) {
+export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClose?: () => void }) {
   const { t } = useI18n();
   const ago = useAgo(snapshot);
   const unit = snapshot.auction.pointsUnitLabel;

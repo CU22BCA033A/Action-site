@@ -41,9 +41,10 @@ export default async function HomePage() {
     <>
       <section className="relative isolate overflow-hidden border-b border-line">
         <div className="hero-aurora" aria-hidden="true" />
+        <div className="dot-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" aria-hidden="true" />
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="text-center lg:text-left">
-            {sportNames.length ? <p className="rise eyebrow">{sportNames.join(" · ")}</p> : null}
+            {sportNames.length ? <p className="rise eyebrow-dashes">{sportNames.join(" · ")}</p> : null}
             <h1 className="mt-5 text-[clamp(2.25rem,5.2vw,4rem)] font-bold leading-[1.04] tracking-[-0.04em]">
               <span className="rise block text-text" style={{ ["--d" as string]: "80ms" }}>{t("home.titleTop")}</span>
               <span className="rise block pb-1 text-gold-live" style={{ ["--d" as string]: "200ms" }}>{t("home.titleBottom")}</span>
@@ -61,7 +62,7 @@ export default async function HomePage() {
           </div>
 
           {snapshot ? (
-            <div className="rise card-gold frame-gold overflow-hidden" style={{ ["--d" as string]: "300ms" }}>
+            <div className="rise card-gold hud-brackets overflow-hidden" style={{ ["--d" as string]: "300ms" }}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-muted">{snapshot.auction.sportName}</p>

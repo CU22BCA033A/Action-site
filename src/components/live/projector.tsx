@@ -4,7 +4,7 @@ import { Gavel, Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
-import { formatStat } from "@/lib/format";
+import { formatPoints, formatStat } from "@/lib/format";
 import { ConnectionIndicator, PhaseBadge, Price, roleInfo, teamById } from "./bits";
 import { useLive } from "./live-provider";
 import { playSold, readSound, useSaleSound } from "./sale-sound";
@@ -76,8 +76,8 @@ export function ProjectorScreen() {
       </header>
 
       <main className="grid flex-1 grid-cols-[minmax(0,1fr)] gap-6 p-3 sm:p-6 xl:grid-cols-[minmax(0,1fr)_26rem] xl:p-10">
-        {p ? (
-          <section className={`flex flex-col overflow-hidden ${f.phase === "live" ? "card-gold pulse-gold" : "card"} ${f.phase === "sold" ? "!border-sold" : ""}`} aria-live="polite">
+        {p && f.phase !== "sold" && f.phase !== "unsold" ? (
+          <section className={`flex flex-col overflow-hidden ${f.phase === "live" ? "card-gold pulse-gold" : "card"}`} aria-live="polite">
             <div className="flex items-center justify-between border-b border-line px-8 py-4">
               <div className="flex items-center gap-3">
                 <PhaseBadge phase={f.phase} hasPlayer />
@@ -111,21 +111,21 @@ export function ProjectorScreen() {
             </div>
             <div className="grid gap-px border-t border-line bg-line lg:grid-cols-2">
               <div className="bg-surface px-8 py-6">
-                <p className="text-lg font-semibold uppercase tracking-wider text-muted">{f.phase === "sold" ? t("live.soldFor") : leader ? t("live.currentBid") : t("live.basePrice")}</p>
+                <p className="text-lg font-semibold uppercase tracking-wider text-muted">{leader ? t("live.currentBid") : t("live.basePrice")}</p>
                 <p className="flex items-baseline gap-3">
-                  <Price value={f.phase === "sold" ? f.lastResultPrice : f.currentPrice} className={`text-[clamp(5rem,9vw,9rem)] font-bold leading-none ${f.phase === "sold" ? "text-remaining" : "text-gold"}`} />
+                  <Price value={f.currentPrice} className="text-[clamp(5rem,9vw,9rem)] font-bold leading-none text-gold" />
                   <span className="text-2xl text-muted">{unit}</span>
                 </p>
               </div>
               <div className="flex flex-col justify-center bg-surface px-8 py-6">
-                <p className="text-lg font-semibold uppercase tracking-wider text-muted">{f.phase === "sold" ? t("live.boughtBy") : t("live.leadingTeam")}</p>
-                {(f.phase === "sold" ? buyer : leader) ? (
+                <p className="text-lg font-semibold uppercase tracking-wider text-muted">{t("live.leadingTeam")}</p>
+                {leader ? (
                   <div className="mt-3 flex items-center gap-4">
-                    <TeamMark team={(f.phase === "sold" ? buyer : leader)!} size={88} className="rounded-[var(--radius-md)] border-2 border-[color-mix(in_srgb,var(--accent)_50%,transparent)]" />
-                    <span className="display text-4xl font-bold uppercase">{(f.phase === "sold" ? buyer : leader)!.name}</span>
+                    <TeamMark team={leader!} size={88} className="rounded-[var(--radius-md)] border-2 border-[color-mix(in_srgb,var(--accent)_50%,transparent)]" />
+                    <span className="display text-4xl font-bold uppercase">{leader!.name}</span>
                   </div>
                 ) : (
-                  <p className="mt-3 text-2xl text-muted">{f.phase === "unsold" ? t("live.noBuyer") : t("live.noBidsYet")}</p>
+                  <p className="mt-3 text-2xl text-muted">{t("live.noBidsYet")}</p>
                 )}
               </div>
             </div>
@@ -135,6 +135,14 @@ export function ProjectorScreen() {
             <Gavel className="size-24 text-accent-text" aria-hidden="true" />
             <h2 className="text-3xl sm:text-5xl">{t("live.waitingTitle")}</h2>
             <p className="text-lg text-muted sm:text-2xl">{t("live.waitingBody")}</p>
+            {p && f.phase === "sold" && buyer ? (
+              <p className="inline-flex items-center gap-3 rounded-full border border-line-strong bg-surface-2 px-5 py-2.5 text-lg sm:text-xl">
+                <TeamMark team={buyer} size={36} className="rounded-full" />
+                {t("live.announceSold", { player: p.fullName, team: buyer.name, price: formatPoints(f.lastResultPrice), unit: a.pointsUnitLabel })}
+              </p>
+            ) : p && f.phase === "unsold" ? (
+              <p className="rounded-full border border-line-strong bg-surface-2 px-5 py-2.5 text-lg sm:text-xl">{t("live.announceUnsold", { player: p.fullName })}</p>
+            ) : null}
           </section>
         )}
 

@@ -82,7 +82,8 @@ test("the admin can preview a draft auction's screens and publish it in one tap 
 
     // One tap on Publish now opens the screens for viewers.
     await page.getByRole("button", { name: "Publish now" }).click();
-    await expect(page.getByText("Published. Everyone with the link can open this page now.")).toBeVisible();
+    // Once published the page reloads as a normal page, so the preview bar goes away.
+    await expect(page.getByText(/Draft: only you \(the admin\) can see this page/)).toHaveCount(0, { timeout: 20_000 });
     const viewer = await page.context().browser()!.newPage();
     for (const path of screens(room.slug)) {
       const res = await viewer.goto(path);
