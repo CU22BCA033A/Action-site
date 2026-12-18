@@ -16,27 +16,44 @@ function subscribeTheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
+/**
+ * Switches theme with the portfolio site's circular reveal (View Transitions
+ * API) spreading from the toggle. The choice is saved in a first-party cookie
+ * that the server reads, so the next page load never flashes.
+ */
+export function toggleTheme(from?: HTMLElement | null) {
+  const root = document.documentElement;
+  const next: Theme = readTheme() === "light" ? "dark" : "light";
+  const apply = () => {
+    root.setAttribute("data-theme", next);
+    document.cookie = `theme=${next}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+  };
+  if (from) {
+    const r = from.getBoundingClientRect();
+    root.style.setProperty("--reveal-x", `${r.left + r.width / 2}px`);
+    root.style.setProperty("--reveal-y", `${r.top + r.height / 2}px`);
+  }
+  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (d.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) d.startViewTransition(apply);
+  else apply();
+}
+
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const t = useT();
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => null);
 
-  function toggle() {
-    const next: Theme = theme === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", next);
-    // A first-party preference cookie, read on the server so the page never flashes.
-    document.cookie = `theme=${next}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
-  }
 
   const label = theme === "light" ? t("theme.toDark") : t("theme.toLight");
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={(e) => toggleTheme(e.currentTarget)}
       aria-label={label}
       title={label}
-      className={`inline-flex size-11 items-center justify-center rounded-[var(--radius-sm)] border border-transparent text-muted hover:border-line-strong hover:text-text ${className}`}
+      className={`relative inline-flex size-11 items-center justify-center overflow-hidden rounded-md border border-line text-muted hover:text-text ${className}`}
     >
-      {theme === "light" ? <Moon className="size-5" aria-hidden="true" /> : <Sun className="size-5" aria-hidden="true" />}
+      <Sun className={`absolute size-4 transition-all duration-500 ${theme === "light" ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`} aria-hidden="true" />
+      <Moon className={`absolute size-4 transition-all duration-500 ${theme === "light" ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`} aria-hidden="true" />
     </button>
   );
 }

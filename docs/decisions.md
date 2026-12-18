@@ -185,3 +185,16 @@ After trying softly rounded rectangles, the owner preferred the earlier buttons 
 ## Team owners get the room; the floor clears after a sale
 Following the owner's screenshots of the reference room: on a computer or tablet a team owner now sees the same three-column room as viewers (auction teams, the player card, live activity) with a large green PLACE BID button inside the player card, where viewers see "Spectator view (read only)". On a phone the owner gets a compact card (photo, name, role, base price, stats, current bid and the bid button) that fits on one screen without scrolling. The room's stats show small capital labels and each number in its own colour, as in the reference.
 After a sale or unsold, the live room, projector and team consoles clear the floor and show "Waiting for the next player" with the last result in one line (the SOLD animation plays first). The admin console still shows the finished player so a sale can be undone. A new player cannot be brought up while one is still being bid on (the engine already refused that with "Finish the current player first").
+
+## 2026-12-18: The portfolio site is now the design source
+
+The owner asked for the auction site to use the same look, effects and buttons as their portfolio site (CU22BCA033A/my-site). This replaces the earlier gold and royal-blue style and lifts the old bans on cursor effects and scroll animation.
+
+- Colours come from the portfolio tokens (ink, indigo, violet, teal, mist, haze) mapped onto the existing CSS variables, so every screen changes at once. Green for sold and red for live stay, because they carry meaning in the room.
+- Fonts are Michroma, Sora and Oxanium, self-hosted like the rest. Michroma has no Kannada or Devanagari glyphs, so lettered buttons and eyebrows switch to Sora at a readable size in those languages.
+- Theme choice stays in the existing first-party cookie rather than localStorage: the server reads it, so there is never a flash. The circular reveal uses the View Transitions API from the toggle's position.
+- Effects are written without GSAP and without Lenis: IntersectionObserver plus CSS transitions for reveals, requestAnimationFrame for counters. Only OGL (Unlicense) is added, for the hero light rays.
+- The preloader is in the server HTML so content never flashes before it, and an inline nonce script hides it before paint for returning visitors, reduced motion and automated browsers (navigator.webdriver), so tests and Lighthouse never wait on it. It never takes clicks, and a CSS failsafe removes it after five seconds.
+- Scramble text keeps the real words in the DOM and plays glyphs on an aria-hidden layer, so screen readers, search and tests always read the true text. Non-Latin text is not scrambled.
+- Counting stats only count real numbers from the database (public auctions, teams, players sold, points spent).
+- The effects live on the public pages (SiteChrome). The admin console, team console and live room get the new colours, fonts and buttons but not the cursor or preloader, so working screens stay calm.

@@ -16,18 +16,18 @@ export default async function OpengraphImage() {
     readFile(join(files, "plus-jakarta-sans-latin-800-normal.woff")),
     readFile(join(files, "plus-jakarta-sans-latin-600-normal.woff")),
   ]);
-  const logo = `data:image/svg+xml;base64,${Buffer.from(logoSvg("#FFBF00", "#0B1220")).toString("base64")}`;
+  const logo = `data:image/svg+xml;base64,${Buffer.from(logoSvg()).toString("base64")}`;
   const brand = (siteConfig.brandName || "Player auction").toUpperCase();
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: "72px 88px", background: "linear-gradient(180deg, #0b111e, #05080f)", color: "#fff9e6", fontFamily: "Jakarta" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
           <img src={logo} width={112} height={112} alt="" />
-          <div style={{ fontFamily: "JakartaBold", fontSize: 92, color: "#ffbf00", letterSpacing: 4 }}>{brand}</div>
+          <div style={{ fontFamily: "JakartaBold", fontSize: 92, color: "#6d6ff2", letterSpacing: 4 }}>{brand}</div>
         </div>
         <div style={{ marginTop: 40, fontSize: 52, lineHeight: 1.2 }}>Live player auctions for local leagues</div>
         <div style={{ marginTop: 24, fontSize: 34, color: "#9aa5be" }}>Team owners bid from their phones. Everyone watches live.</div>
-        <div style={{ marginTop: 56, height: 6, width: 220, background: "#ffbf00" }} />
+        <div style={{ marginTop: 56, height: 6, width: 220, background: "#6d6ff2" }} />
       </div>
     ),
     {

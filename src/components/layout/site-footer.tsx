@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@config";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
+import { FooterWordmark } from "@/components/fx/footer-wordmark";
 import { getT } from "@/lib/i18n/server";
 import { CookieSettingsLink } from "./cookie-consent";
 
@@ -31,22 +32,22 @@ export async function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-auto border-t border-line bg-bg-sunken/80">
+    <footer className="relative mt-auto overflow-hidden border-t border-line [--text-faint:var(--text-muted)] [background:var(--footer-bg)]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr_1.4fr]">
         <div className="flex flex-col gap-4">
           <Link href="/" className="inline-flex w-fit items-center gap-2.5" aria-label={siteConfig.brandName ? `${siteConfig.brandName}, ${t("nav.home")}` : t("nav.home")}>
             <LogoMark className="size-9" />
-            {siteConfig.brandName ? <Wordmark brand={siteConfig.brandName} className="text-2xl" /> : null}
+            {siteConfig.brandName ? <Wordmark brand={siteConfig.brandName} className="text-sm" /> : null}
           </Link>
           <p className="max-w-xs text-sm leading-relaxed text-muted">{t("footer.virtualPoints")}</p>
         </div>
 
         <nav aria-label={t("footer.product")}>
-          <h2 className="mb-4 font-sans text-sm font-semibold text-text">{t("footer.product")}</h2>
+          <h2 className="mb-4 font-display text-[0.62rem] tracking-[0.2em] text-text">{t("footer.product")}</h2>
           <ul className="flex flex-col gap-2.5 text-sm">
             {product.map((l) => (
               <li key={l.href}>
-                <Link className="text-muted transition-colors hover:text-text focus-visible:text-text" href={l.href}>
+                <Link className="text-muted transition-colors hover:text-teal focus-visible:text-teal" href={l.href}>
                   {l.label}
                 </Link>
               </li>
@@ -55,11 +56,11 @@ export async function SiteFooter() {
         </nav>
 
         <nav aria-label={t("footer.legal")}>
-          <h2 className="mb-4 font-sans text-sm font-semibold text-text">{t("footer.legal")}</h2>
+          <h2 className="mb-4 font-display text-[0.62rem] tracking-[0.2em] text-text">{t("footer.legal")}</h2>
           <ul className="flex flex-col gap-2.5 text-sm">
             {legal.map((l) => (
               <li key={l.href}>
-                <Link className="text-muted transition-colors hover:text-text focus-visible:text-text" href={l.href}>
+                <Link className="text-muted transition-colors hover:text-teal focus-visible:text-teal" href={l.href}>
                   {l.label}
                 </Link>
               </li>
@@ -72,7 +73,7 @@ export async function SiteFooter() {
 
         {hasDetails ? (
         <div>
-          <h2 className="mb-4 font-sans text-sm font-semibold text-text">{t("footer.company")}</h2>
+          <h2 className="mb-4 font-display text-[0.62rem] tracking-[0.2em] text-text">{t("footer.company")}</h2>
           <dl className="flex flex-col gap-3 text-sm">
             {siteConfig.legalEntityName ? (
               <div>
@@ -126,6 +127,7 @@ export async function SiteFooter() {
         </div>
         ) : null}
       </div>
+      <FooterWordmark brand={siteConfig.brandName} />
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-faint sm:px-6">
           <p>{t("footer.rights", { year, entity })}</p>

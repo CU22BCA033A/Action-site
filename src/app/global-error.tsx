@@ -9,7 +9,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           <h1 style={{ fontSize: "1.75rem" }}>The page did not load</h1>
           <p style={{ color: "#8f9bb6" }}>The server ran into a problem. Try again in a moment.</p>
           <p style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
-            <button type="button" onClick={reset} style={{ minHeight: 44, padding: "0 1.25rem", background: "#ffbf00", color: "#0b1220", border: 0, borderRadius: 6, fontWeight: 700, cursor: "pointer" }}>
+            <button type="button" onClick={reset} style={{ minHeight: 44, padding: "0 1.25rem", background: "#6d6ff2", color: "#06060c", border: 0, borderRadius: 6, fontWeight: 700, cursor: "pointer" }}>
               Try again
             </button>
             {/* Plain link on purpose: the router may be what failed. */}

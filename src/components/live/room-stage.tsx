@@ -55,7 +55,7 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
   const total = a.bidTimerSeconds ?? 0;
   const timerShown = live && timerLeft !== null && total > 0;
   // Accent for the photo frame and card glow: the bidding team's colour, gold before any bid, green once sold.
-  const glow = sold ? "#22c55e" : /^#[0-9a-f]{6}$/i.test(shownTeam?.primaryColor ?? "") ? shownTeam!.primaryColor : "#ffbf00";
+  const glow = sold ? "#22c55e" : /^#[0-9a-f]{6}$/i.test(shownTeam?.primaryColor ?? "") ? shownTeam!.primaryColor : "#6d6ff2";
   const barPct = timerShown ? Math.max(0, Math.min(100, ((timerLeft ?? 0) / total) * 100)) : sold ? 100 : 0;
 
   return (
@@ -117,7 +117,7 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
               </li>
             ) : null}
             {p.category ? <li className="rounded-full border border-line-strong px-3 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-muted">{p.category}</li> : null}
-            <li className="rounded-full border border-[#ffbf00]/35 bg-[#ffbf00]/10 px-3 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-[#ffd34d]">
+            <li className="rounded-full border border-[#3ee6c8]/35 bg-[#3ee6c8]/10 px-3 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-teal">
               {t("live.basePrice")} {formatPoints(p.basePrice)}
             </li>
           </ul>

@@ -9,8 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const fonts = [
-  { name: "Sora", use: "Headings", licence: "SIL Open Font License 1.1", file: "/licenses/sora-OFL.txt" },
-  { name: "Plus Jakarta Sans", use: "Text, prices and timers", licence: "SIL Open Font License 1.1", file: "/licenses/plus-jakarta-sans-OFL.txt" },
+  { name: "Michroma", use: "Headings and labels", licence: "SIL Open Font License 1.1", file: "/licenses/michroma-OFL.txt" },
+  { name: "Sora", use: "Text", licence: "SIL Open Font License 1.1", file: "/licenses/sora-OFL.txt" },
+  { name: "Oxanium", use: "Prices, timers and numbers", licence: "SIL Open Font License 1.1", file: "/licenses/oxanium-OFL.txt" },
+  { name: "Plus Jakarta Sans", use: "Share cards and preview images", licence: "SIL Open Font License 1.1", file: "/licenses/plus-jakarta-sans-OFL.txt" },
   { name: "Noto Sans Devanagari", use: "Hindi text", licence: "SIL Open Font License 1.1", file: "/licenses/noto-sans-devanagari-OFL.txt" },
   { name: "Noto Sans Kannada", use: "Kannada text", licence: "SIL Open Font License 1.1", file: "/licenses/noto-sans-kannada-OFL.txt" },
 ];
@@ -52,6 +54,7 @@ export default async function LicensesPage() {
           <ul className="mt-2 divide-y divide-line border-y border-line">
             <Row name="Lucide" use="Interface icons" licence="ISC License" file="/licenses/lucide-ISC.txt" view={t("pages.licenses.view")} />
             <Row name="heic-to (libheif)" use="Opens iPhone HEIC photos in your browser before upload" licence="GNU LGPL 3.0" file="/licenses/heic-to-LGPL-3.0.txt" view={t("pages.licenses.view")} />
+            <Row name="OGL" use="Light rays behind the home page heading" licence="Unlicense" file="/licenses/ogl-Unlicense.txt" view={t("pages.licenses.view")} />
           </ul>
         </section>
         <section>

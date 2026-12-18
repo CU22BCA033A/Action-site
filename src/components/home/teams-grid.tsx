@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { TeamMark } from "@/components/auction/identity";
+import { ScrambleText } from "@/components/fx/scramble-text";
+import { TiltCard } from "@/components/fx/tilt-card";
 import { formatPoints } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import type { PublicTeam } from "@/lib/live/types";
@@ -12,16 +14,17 @@ export async function TeamsGrid({ teams, slug, unit }: { teams: PublicTeam[]; sl
     <section className="border-b border-line" aria-labelledby="teams-grid-title">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="teams-grid-title" className="text-2xl sm:text-3xl">{t("home.teamStats")}</h2>
+          <ScrambleText as="h2" id="teams-grid-title" text={t("home.teamStats")} className="text-xl sm:text-2xl" />
           <Link href={`/auctions/${slug}/teams`} className="text-sm font-semibold text-accent-text transition-colors hover:text-text">
             {t("live.tab.teams")}
           </Link>
         </div>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-reveal className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {teams.map((team) => {
             const spentPct = team.purseTotal > 0 ? Math.min(100, Math.round((team.purseSpent / team.purseTotal) * 100)) : 0;
             return (
-              <li key={team.id} className="card flex flex-col gap-4 p-4">
+              <li key={team.id}>
+                <TiltCard className="card flex h-full flex-col gap-4 p-4">
                 <div className="flex items-center gap-3">
                   <TeamMark team={team} size={44} className="rounded-[var(--radius-sm)]" />
                   <div className="min-w-0">
@@ -40,6 +43,7 @@ export async function TeamsGrid({ teams, slug, unit }: { teams: PublicTeam[]; sl
                     <div className="h-full rounded-full bg-accent" style={{ width: `${spentPct}%` }} />
                   </div>
                 </div>
+                </TiltCard>
               </li>
             );
           })}

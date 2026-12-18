@@ -135,7 +135,7 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
                     <PlayerAvatar name={p.fullName} photoPath={p.photoPath} size={44} className="rounded-[var(--radius-sm)]" />
                     <div className="min-w-0">
                       <p className="truncate font-semibold">
-                        <span className="num mr-2 inline-flex min-w-9 justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] px-2 py-0.5 text-xs font-bold text-accent-text" title="Player number">
+                        <span className="num relative mr-2 inline-flex min-w-9 justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] px-2 py-0.5 text-xs font-bold text-accent-text" title="Player number">
                           <span className="sr-only">Player number </span>
                           {p.lotNo}
                         </span>

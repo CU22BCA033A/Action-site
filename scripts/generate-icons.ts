@@ -7,9 +7,9 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { logoSvg } from "../src/components/brand/logo";
 
-const ACCENT = "#FFBF00";
-const INK = "#0B1220";
-const BG = "#080C16";
+const ACCENT = "#6d6ff2";
+const INK = "#07070d";
+const BG = "#06060c";
 const pub = join(process.cwd(), "public");
 mkdirSync(join(pub, "brand"), { recursive: true });
 
@@ -23,7 +23,7 @@ function padded(size: number, padRatio: number) {
 
 /** The gold tile fills the icon; small sizes stay legible. */
 async function png(size: number) {
-  return sharp(Buffer.from(logoSvg(ACCENT, INK)), { density: 72 * (size / 32) * 2 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
+  return sharp(Buffer.from(logoSvg(ACCENT, INK)), { density: 72 * (size / 64) * 2 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 }
 
 /** Opaque square for platforms that add their own mask (Android, iOS). */

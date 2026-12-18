@@ -1,125 +1,147 @@
 @import "tailwindcss";
 
 /*
-  Design tokens, matched to the original CPL auction site: deep navy
-  background with a vertical fade, gold as the main accent, royal blue as
-  the second, warm off-white text, 8px corners, a shadow and gold glow only on
-  the live spotlight. Gradients are limited to the page background, the gold wordmark
-  text and the gold/royal call-to-action buttons.
+  Design tokens, from the owner's portfolio site (CU22BCA033A/my-site):
+  near-black ink, indigo accent (#6d6ff2) with violet and teal, mist and haze
+  text, and a light theme that re-maps the same tokens. Green stays for sold
+  and red for live, because those carry meaning in the auction room.
 */
 
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* CPL palette: deep navy, gold, royal blue, warm off-white text. */
-  --bg: #08080a;
-  --bg-sunken: #050506;
-  --bg-top: #0a0f26;
-  --bg-bottom: #08080a;
-  --surface: #101014;
-  --surface-2: #16161c;
-  --surface-3: #1e1e26;
-  --line: #25252e;
-  --line-strong: #3a3a46;
+  --fg-rgb: 255 255 255;
+  --accent-rgb: 109 111 242;
+  --star-rgb: 210 220 255;
+  --bg: #06060c;
+  --bg-sunken: #040409;
+  --bg-top: #0a0a18;
+  --bg-bottom: #06060c;
+  --surface: #0e0e1a;
+  --surface-2: #16162a;
+  --surface-3: #1e1e36;
+  --line: #1f1f33;
+  --line-strong: #3a3a58;
   --silver-from: #ffffff;
-  --silver-to: #b8b8c4;
-  --text: #f7f4ee;
-  --text-muted: #b2aea6;
-  --text-faint: #928e86;
-  --accent: #f5a524;
-  --accent-hover: #ffbf4d;
-  --accent-press: #dc8a12;
-  --accent-ink: #1a0d00;
-  --accent-text: #f8b648;
-  --accent-edge: #e8962a;
-  --gold-from: #ffdc85;
-  --gold-to: #ee7a14;
-  --gold-dark: #8f4c08;
-  --royal: #2f5be0;
-  --royal-light: #7b9bff;
-  --royal-dark: #1b3597;
-  --royal-ink: #ffffff;
-  --glow-gold: rgb(255 191 0 / 0.18);
-  --glow-royal: rgb(65 105 225 / 0.22);
-  --card-shadow: 0 4px 30px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --silver-to: #c8d4ea;
+  --text: #ffffff;
+  --text-muted: #c8d4ea;
+  --text-faint: #9596b5;
+  --accent: #6d6ff2;
+  --accent-hover: #8385f5;
+  --accent-press: #5557e0;
+  --accent-ink: #06060c;
+  --accent-text: #a3a5ff;
+  --accent-edge: #6d6ff2;
+  --accent-2: #8f7bff;
+  --teal: #3ee6c8;
+  --violet: #b04dff;
+  --gold-from: #a9b1ff;
+  --gold-to: #3ee6c8;
+  --gold-dark: #3a3c9e;
+  --royal: #8f7bff;
+  --royal-light: #b9a8ff;
+  --royal-dark: #5a3fd6;
+  --royal-ink: #06060c;
+  --glow-gold: rgb(109 111 242 / 0.2);
+  --glow-royal: rgb(62 230 200 / 0.16);
+  --card-shadow: none;
   --spent: #f87171;
   --remaining: #22c55e;
   --live: #f87171;
   --live-ink: #ffffff;
   --sold: #16a349;
   --sold-ink: #ffffff;
-  --paused: #7b97ea;
-  --paused-ink: #050a1a;
-  --unsold: #8f9bb6;
-  --info: #7b97ea;
+  --paused: #8f7bff;
+  --paused-ink: #06060c;
+  --unsold: #9596b5;
+  --info: #8f9bff;
   --warning: #f59e0b;
   --danger: #f05252;
   --danger-surface: #2a1218;
   --success-surface: #0c2a1b;
-  --info-surface: #121c3a;
-  --focus: #ffd966;
-  --overlay: rgb(0 0 0 / 0.85);
-  --bg-glow: rgb(245 140 30 / 0.11);
-  --bg-glow-royal: rgb(47 91 224 / 0.24);
-  --aurora-royal: rgb(47 91 224 / 0.55);
-  --aurora-orange: rgb(245 140 30 / 0.4);
-  --edge-light: rgb(255 244 220 / 0.04);
+  --info-surface: #15153a;
+  --focus: #3ee6c8;
+  --overlay: rgb(0 0 0 / 0.8);
+  --bg-glow: rgb(62 230 200 / 0.06);
+  --bg-glow-royal: rgb(109 111 242 / 0.14);
+  --edge-light: rgb(255 255 255 / 0.04);
+  --footer-bg: linear-gradient(160deg, #1b2033 0%, #2b3550 45%, #3b2a55 100%);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f4ef;
-  --bg-sunken: #ece9e1;
-  --surface: #ffffff;
-  --surface-2: #f8f6f1;
-  --surface-3: #efece4;
-  --line: #e2ded3;
-  --line-strong: #8c877b;
-  --text: #121218;
-  --text-muted: #46443f;
-  --text-faint: #5c5a53;
-  --accent: #f5a524;
-  --accent-hover: #ffbf4d;
-  --accent-press: #dc8a12;
-  --accent-ink: #1a0d00;
-  --accent-text: #8a4600;
-  --accent-edge: #b86a0e;
+  --fg-rgb: 12 13 28;
+  --accent-rgb: 85 87 224;
+  --star-rgb: 85 87 224;
+  --bg: #f3f4fa;
+  --bg-sunken: #e9ebf5;
+  --bg-top: #f6f7fc;
+  --bg-bottom: #f3f4fa;
+  --surface: #fbfbfe;
+  --surface-2: #eef0f8;
+  --surface-3: #e3e6f2;
+  --line: #dcdfee;
+  --line-strong: #8a8fb0;
+  --silver-from: #2c3150;
+  --silver-to: #0c0d1c;
+  --text: #0c0d1c;
+  --text-muted: #2c3150;
+  --text-faint: #5c6183;
+  --accent: #5557e0;
+  --accent-hover: #6a6cf0;
+  --accent-press: #4446c9;
+  --accent-ink: #ffffff;
+  --accent-text: #4144c4;
+  --accent-edge: #5557e0;
+  --accent-2: #6a50ee;
+  --teal: #0a9580;
+  --violet: #8a2be2;
+  --gold-from: #5557e0;
+  --gold-to: #0a8a77;
+  --gold-dark: #2f319a;
+  --royal: #6a50ee;
+  --royal-light: #6a50ee;
+  --royal-dark: #4a32c4;
+  --royal-ink: #ffffff;
+  --glow-gold: rgb(85 87 224 / 0.16);
+  --glow-royal: rgb(10 149 128 / 0.14);
+  --card-shadow: none;
   --spent: #c0262d;
   --remaining: #0f7a3e;
   --live: #9f1c22;
   --live-ink: #ffffff;
   --sold: #0f7a3e;
   --sold-ink: #ffffff;
-  --paused: #1d5fb8;
+  --paused: #4a32c4;
   --paused-ink: #ffffff;
-  --unsold: #5a6478;
-  --info: #1d5fb8;
+  --unsold: #5a6080;
+  --info: #3d40c0;
+  --warning: #9a5b00;
   --danger: #b3261e;
   --danger-surface: #fbe9e9;
   --success-surface: #e5f5ec;
-  --info-surface: #e6efff;
-  --focus: #1d5fb8;
-  --overlay: rgb(23 19 12 / 0.55);
-  --bg-glow: rgb(245 165 36 / 0.16);
-  --bg-glow-royal: rgb(35 70 184 / 0.12);
-  --aurora-royal: rgb(35 70 184 / 0.22);
-  --aurora-orange: rgb(245 140 30 / 0.22);
+  --info-surface: #e8e9fb;
+  --focus: #4144c4;
+  --overlay: rgb(12 13 28 / 0.5);
+  --bg-glow: rgb(10 149 128 / 0.08);
+  --bg-glow-royal: rgb(85 87 224 / 0.1);
   --edge-light: rgb(255 255 255 / 0.8);
-  --bg-top: #fbfaf6;
-  --bg-bottom: #f1eee6;
-  --gold-from: #ffd27a;
-  --gold-to: #ee7a14;
-  --gold-dark: #7a5600;
-  --silver-from: #2a2a36;
-  --silver-to: #121218;
-  --royal: #2346b8;
-  --royal-light: #2346b8;
-  --royal-dark: #233f94;
-  --royal-ink: #ffffff;
-  --glow-gold: rgb(255 191 0 / 0.16);
-  --glow-royal: rgb(44 79 184 / 0.14);
-  --card-shadow: 0 2px 14px rgb(11 18 34 / 0.08);
-  --warning: #9a5b00;
+  --footer-bg: linear-gradient(160deg, #dfe3f3 0%, #d6dcf2 45%, #e4d9f3 100%);
+}
+
+/* Theme switch: circular reveal from the toggle, via the View Transitions API. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0% at var(--reveal-x, 92%) var(--reveal-y, 4%)); }
+  to { clip-path: circle(150% at var(--reveal-x, 92%) var(--reveal-y, 4%)); }
 }
 
 @theme inline {
@@ -160,6 +182,12 @@
   --color-royal-ink: var(--royal-ink);
   --color-gold-dark: var(--gold-dark);
   --color-warning: var(--warning);
+  --color-teal: var(--teal);
+  --color-violet: var(--violet);
+  --color-accent-2: var(--accent-2);
+  --color-mist: var(--text-muted);
+  --color-haze: var(--text-faint);
+  --color-ink: var(--bg);
 
   --font-display: var(--font-display-face), var(--font-body-face), var(--font-kannada-face), var(--font-devanagari-face), system-ui, sans-serif;
   --font-sans: var(--font-body-face), var(--font-kannada-face), var(--font-devanagari-face), system-ui, sans-serif;
@@ -241,24 +269,36 @@
   :lang(hi) body {
     line-height: 1.7;
   }
-  h1, h2, h3, h4 {
+  /* Michroma headings, uppercase and lightly tracked, as on the portfolio site.
+     Michroma has one weight, so headings never fake a bold. Smaller headings
+     inside panels use Sora. */
+  h1, h2 {
     font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-    overflow-wrap: normal;
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    overflow-wrap: break-word;
     word-break: normal;
+  }
+  h3, h4 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
   }
   :lang(kn) :is(h1, h2, h3, h4),
   :lang(hi) :is(h1, h2, h3, h4) {
-    line-height: 1.3;
+    line-height: 1.4;
+    letter-spacing: 0;
   }
   a {
     color: inherit;
   }
   ::selection {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: rgb(var(--accent-rgb) / 0.45);
+    color: var(--text);
   }
   :focus-visible {
     outline: 2px solid var(--focus);
@@ -281,17 +321,17 @@
 @layer utilities {
   /* CPL cards: a translucent navy panel with a soft drop and a top highlight. */
   /* Flat panels with a hairline edge and a faint top highlight. */
+  /* Panels: the portfolio site's glass look without backdrop blur (cheap to
+     scroll): a faint top-lit fill over the surface and a hairline edge. */
   .card {
-    background: var(--surface);
+    background: linear-gradient(180deg, rgb(var(--fg-rgb) / 0.035), rgb(var(--fg-rgb) / 0.01)), var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    box-shadow: inset 0 1px 0 var(--edge-light);
   }
   .card-gold {
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--accent-edge) 38%, var(--line));
+    background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.07), rgb(var(--fg-rgb) / 0.01)), var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent-edge) 40%, var(--line));
     border-radius: var(--radius-md);
-    box-shadow: inset 0 1px 0 var(--edge-light);
   }
   /* A second gold hairline inside a panel, like a framed certificate. */
   .frame-gold {
@@ -310,15 +350,16 @@
   .glow-royal {
     box-shadow: 0 0 20px var(--glow-royal), 0 0 40px var(--glow-royal);
   }
-  .text-gold {
-    background-image: linear-gradient(135deg, var(--gold-from), var(--gold-to));
+  /* The portfolio site's text-gradient: indigo to periwinkle to teal. */
+  .text-gold,
+  .text-gradient {
+    background-image: linear-gradient(90deg, var(--accent), #a9b1ff 55%, var(--teal));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  :root[data-theme="light"] .text-gold {
-    background-image: none;
-    color: var(--accent-text);
+  :root[data-theme="light"] :is(.text-gold, .text-gradient) {
+    background-image: linear-gradient(90deg, #4144c4, #5a3fd6 55%, #087565);
   }
   /* Silver half of the AuctionX wordmark, as in the owner's logo. Wordmark only. */
   .text-silver {
@@ -329,24 +370,36 @@
   }
   .wordmark {
     font-family: var(--font-display);
-    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
   }
   /* Small uppercase label above a heading, led by a short gold rule. */
+  /* Letter-spaced label with a fading dash on each side (portfolio site). */
   .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
+    gap: 1rem;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    letter-spacing: 0.4em;
     text-transform: uppercase;
-    color: var(--accent-text);
+    color: var(--text-muted);
   }
-  .eyebrow::before {
+  .eyebrow::before,
+  .eyebrow::after {
     content: "";
-    width: 1.5rem;
-    height: 2px;
-    background: currentColor;
+    flex: none;
+    width: 2.2rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--fg-rgb) / 0.5));
+  }
+  .eyebrow::after {
+    transform: scaleX(-1);
+  }
+  :lang(kn) .eyebrow,
+  :lang(hi) .eyebrow {
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
   }
   /* Quiet top highlight that gives panels depth without a drop shadow. */
   .panel-edge {
@@ -374,7 +427,8 @@
   }
   .display {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    font-weight: 400;
+    letter-spacing: 0.03em;
   }
   .link {
     text-decoration-line: underline;
@@ -533,10 +587,9 @@
 }
 
 /* Scrollbar from the original site. */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--surface); }
-::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgb(var(--accent-rgb) / 0.5); border-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -601,61 +654,31 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Slow drifting light behind the hero, in royal blue and orange. */
+/* Soft light behind the hero: static gradients, no blur filter, so scrolling
+   never repaints it. */
 .hero-aurora {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
-}
-.hero-aurora::before,
-.hero-aurora::after {
-  content: "";
-  position: absolute;
-  width: 46rem;
-  height: 46rem;
-  border-radius: 50%;
-  filter: blur(64px);
-  opacity: 0.55;
-  will-change: transform;
-  animation: aurora 22s ease-in-out infinite alternate;
-}
-.hero-aurora::before {
-  left: -14rem;
-  top: -18rem;
-  background: radial-gradient(circle, var(--aurora-royal), transparent 65%);
-}
-.hero-aurora::after {
-  right: -16rem;
-  top: -10rem;
-  background: radial-gradient(circle, var(--aurora-orange), transparent 65%);
-  animation-duration: 28s;
-  animation-direction: alternate-reverse;
-}
-@keyframes aurora {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(6rem, 3rem, 0) scale(1.15); }
+  background:
+    radial-gradient(40rem 26rem at 10% 20%, rgb(var(--accent-rgb) / 0.14), transparent 70%),
+    radial-gradient(34rem 24rem at 95% 10%, rgb(176 77 255 / 0.1), transparent 70%);
 }
 
-/* Gradient headline text: gold to orange, slowly shifting. */
+/* Headline gradient text (the portfolio site's text-gradient). */
 .text-gold-live {
-  background-image: linear-gradient(100deg, var(--gold-from) 0%, var(--accent) 35%, var(--gold-to) 60%, var(--gold-from) 100%);
-  background-size: 220% 100%;
+  background-image: linear-gradient(90deg, var(--accent), #a9b1ff 55%, var(--teal));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gold-flow 7s ease-in-out infinite alternate;
-}
-@keyframes gold-flow {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
 }
 :root[data-theme="light"] .text-gold-live {
-  background-image: linear-gradient(100deg, #b45309, #8a4600 50%, #c2410c);
+  background-image: linear-gradient(90deg, #4144c4, #5a3fd6 55%, #087565);
 }
 @media (forced-colors: active) {
-  .text-gold-live { background-image: none; color: CanvasText; }
+  .text-gold-live, .text-gradient { background-image: none; color: CanvasText; }
 }
 
 /* 3D medallion scene. */
@@ -672,8 +695,7 @@
   position: absolute;
   inset: 14%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(245 165 36 / 0.35), rgb(47 91 224 / 0.18) 45%, transparent 70%);
-  filter: blur(30px);
+  background: radial-gradient(circle, rgb(109 111 242 / 0.35), rgb(62 230 200 / 0.12) 45%, transparent 70%);
   transform: translateZ(-120px);
   animation: halo 6s ease-in-out infinite alternate;
 }
@@ -704,7 +726,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: linear-gradient(90deg, #7a3a05, #d9831c 30%, #ffd27a 50%, #d9831c 70%, #7a3a05);
+  background: linear-gradient(90deg, #2a1f6b, #5557e0 30%, #a9b1ff 50%, #5557e0 70%, #2a1f6b);
   transform: translateZ(var(--z));
 }
 .hero-scene__face {
@@ -713,11 +735,11 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #fff1c2 0%, #ffcf66 22%, #f5a524 50%, #c8650f 88%, #8f4c08 100%);
+  background: radial-gradient(circle at 34% 28%, #e4e6ff 0%, #a9b1ff 22%, #6d6ff2 50%, #4b3fc4 80%, #2a1f6b 100%);
   box-shadow:
-    inset 0 0 0 0.55rem rgb(143 76 8 / 0.45),
-    inset 0 0 0 0.7rem rgb(255 230 160 / 0.7),
-    inset 0 -1.2rem 2.4rem rgb(90 40 0 / 0.35);
+    inset 0 0 0 0.55rem rgb(42 31 107 / 0.45),
+    inset 0 0 0 0.7rem rgb(169 177 255 / 0.6),
+    inset 0 -1.2rem 2.4rem rgb(20 10 60 / 0.4);
   backface-visibility: hidden;
 }
 .hero-scene__face--front { transform: translateZ(7.5px); }
@@ -725,8 +747,8 @@
 .hero-scene__glyph {
   width: 46%;
   height: 46%;
-  color: #3a1d00;
-  filter: drop-shadow(0 1px 0 rgb(255 240 200 / 0.7));
+  color: #0e0b33;
+  filter: drop-shadow(0 1px 0 rgb(228 230 255 / 0.6));
 }
 .hero-scene__orbit {
   position: absolute;
@@ -740,9 +762,9 @@
   border-radius: 50%;
   animation: ring-spin 18s linear infinite;
 }
-.hero-scene__ring--gold { border: 1.5px solid rgb(245 165 36 / 0.55); }
+.hero-scene__ring--gold { border: 1.5px solid rgb(109 111 242 / 0.6); }
 .hero-scene__ring--royal {
-  border: 1.5px dashed rgb(123 155 255 / 0.5);
+  border: 1.5px dashed rgb(62 230 200 / 0.5);
   animation-duration: 26s;
   animation-direction: reverse;
 }
@@ -755,8 +777,8 @@
   height: 10px;
   margin: -5px 0 0 -5px;
   border-radius: 50%;
-  background: #7b9bff;
-  box-shadow: 0 0 12px #7b9bff;
+  background: #3ee6c8;
+  box-shadow: 0 0 12px #3ee6c8;
 }
 .hero-scene__chip-anchor {
   position: absolute;
@@ -773,7 +795,7 @@
   height: 3.2rem;
   border-radius: 50%;
   background: rgb(16 16 20 / 0.92);
-  border: 1px solid rgb(245 165 36 / 0.6);
+  border: 1px solid rgb(109 111 242 / 0.6);
   box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.08);
   /* Undo the ring's spin and the orbit's tilt so each icon faces the viewer. */
   animation: chip-face 18s linear infinite;
@@ -848,7 +870,7 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  border: 1.5px solid color-mix(in srgb, var(--accent-edge) 75%, transparent);
+  border: 1.5px solid rgb(var(--fg-rgb) / 0.35);
   z-index: 1;
 }
 .hud-brackets::before {
@@ -923,18 +945,151 @@
 .glass {
   background: linear-gradient(180deg, color-mix(in srgb, var(--text) 5%, transparent), color-mix(in srgb, var(--text) 1.5%, transparent));
   border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
-  backdrop-filter: blur(14px);
 }
 
-/* Ambient background: slow drifting glows (stars are drawn by AmbientBackground). */
-.ambient-glow {
+
+/* ---------------------------------------------------------------------------
+   Portfolio-site effects (CU22BCA033A/my-site), owner request 2026-12-18.
+   Everything here stops under prefers-reduced-motion (global rule above).
+   ------------------------------------------------------------------------- */
+
+/* Primary button: a light that travels around the edge (my-site .btn-glow). */
+.btn-glow { position: relative; isolation: isolate; }
+.btn-glow::before {
+  content: "";
   position: absolute;
-  border-radius: 9999px;
-  filter: blur(120px);
-  animation: ambient-float 12s ease-in-out infinite;
-  will-change: transform;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  z-index: -1;
+  background: conic-gradient(from var(--angle, 0deg), transparent 0 70%, var(--accent) 80%, var(--teal) 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: spin-angle 4s linear infinite;
+  pointer-events: none;
 }
-@keyframes ambient-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -24px, 0); }
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes spin-angle { to { --angle: 360deg; } }
+@media (forced-colors: active) {
+  .btn-glow { border: 1px solid ButtonText; }
 }
+
+/* Button lettering: Michroma, small and widely tracked. Kannada and Hindi
+   have no Michroma glyphs, so they get a readable size and normal spacing. */
+.btn-face {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+:lang(kn) .btn-face,
+:lang(hi) .btn-face {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 0.875rem;
+}
+
+/* HUD frame: small square corner nodes (my-site HudPanel). */
+.hud { position: relative; }
+.hud > .hud-c {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: rgb(var(--fg-rgb) / 0.55);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* Outlined display text (footer wordmark). */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--fg-rgb) / 0.35);
+}
+
+/* Marquees: transform-only, so they stay on the compositor. */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee var(--marquee-speed, 40s) linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.footer-marquee { animation: marquee 36s linear infinite; will-change: transform; }
+@keyframes twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .footer-marquee { animation: none !important; }
+}
+
+/* Scroll reveal: children fade and rise once when the block enters the
+   viewport. Only armed once JavaScript runs (html.fx), never under reduced
+   motion, and no blur filter so it stays cheap. */
+@media (prefers-reduced-motion: no-preference) {
+  html.fx [data-reveal] > * {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  html.fx [data-reveal].is-in > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Scramble text: the real words stay in the page (for screen readers, search
+   and copy); a decorative layer shows the scrambling glyphs on top. */
+.scramble { position: relative; }
+span.scramble { display: inline-block; }
+.scramble[data-active] > .scramble-real { opacity: 0; }
+.scramble > .scramble-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
+/* Tilt card spotlight. */
+.tilt { transition: transform 0.3s ease-out; will-change: transform; }
+.tilt-spot {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgb(var(--fg-rgb) / 0.08), transparent 60%);
+}
+.tilt:hover > .tilt-spot { opacity: 1; }
+
+/* Custom cursor (fine pointers only). The native cursor is hidden only after
+   the custom one has drawn, and form fields keep the text caret. */
+@media (pointer: fine) {
+  html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role="button"], html.has-cursor summary, html.has-cursor label { cursor: none; }
+}
+
+/* Failsafe: the intro overlay can never block the page if JavaScript stops. */
+@keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }
+.pl-root { animation: pl-failsafe 0.3s 5s forwards; }
+@keyframes pl-draw { to { stroke-dashoffset: 0; } }
+@keyframes pl-fade-in { to { opacity: 1; } }
+@keyframes pl-split-up { to { transform: translateY(-100%); } }
+@keyframes pl-split-down { to { transform: translateY(100%); } }
+@keyframes pl-out { to { opacity: 0; transform: scale(1.15); } }
+@keyframes pl-name { from { opacity: 0; letter-spacing: 0.2em; } to { opacity: 1; letter-spacing: 0.6em; } }
+.pl-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-draw 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.pl-path:nth-child(3) { animation-delay: 0.2s; }
+.pl-path:nth-child(4) { animation-delay: 0.4s; }
+.pl-fill { opacity: 0; animation: pl-fade-in 0.4s 1.4s forwards; }
+.pl-name { opacity: 0; animation: pl-name 0.7s 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.pl-top { animation: pl-split-up 0.8s 2.1s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+.pl-bottom { animation: pl-split-down 0.8s 2.1s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+.pl-center { animation: pl-out 0.5s 2s forwards; }
+@keyframes pl-tile { 0%, 100% { opacity: 0; } 50% { opacity: var(--o, 0.4); } }
+.pl-tile { opacity: 0; animation: pl-tile 0.3s var(--t, 0s) 3; }
+html.no-intro .pl-root { display: none; }
+@media (prefers-reduced-motion: reduce) { .pl-root { display: none; } }
+@media print { .pl-root { display: none; } html.fx [data-reveal] > * { opacity: 1 !important; transform: none !important; } }
+
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.float-y { animation: float-y 6s ease-in-out infinite; }
