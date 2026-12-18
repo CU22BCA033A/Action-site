@@ -46,6 +46,9 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
   // Unsold waits for the timer: the engine refuses it while time is left (migration 0006).
   const timerRunning = (f.phase === "live" && left !== null && left > 0) || (f.phase === "paused" && (f.pausedRemainingMs ?? 0) > 0);
   const auctionRunning = f.auctionStatus === "live";
+  // After a sale or unsold the floor clears and waits for the next player,
+  // the same as every other screen. The result stays in the results list.
+  const finished = f.phase === "sold" || f.phase === "unsold";
   const floorBusy = f.phase === "live" || f.phase === "paused" || f.phase === "rtm_pending";
   const unsoldCount = snapshot.counts.unsold;
   const v = f.version;
@@ -134,8 +137,8 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
           </div>
 
           {/* Player on the floor */}
-          <div className={`overflow-hidden ${f.phase === "live" ? "card-gold pulse-gold" : "card"} ${f.phase === "sold" ? "!border-sold" : ""}`}>
-            {p ? (
+          <div className={`overflow-hidden ${f.phase === "live" ? "card-gold pulse-gold" : "card"}`}>
+            {p && !finished ? (
               <>
                 <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
                   <PhaseBadge phase={f.phase} hasPlayer />
@@ -200,8 +203,16 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
                 <span className="inline-flex size-20 items-center justify-center rounded-full bg-surface-3 text-muted">
                   <Gavel className="size-9" aria-hidden="true" />
                 </span>
-                <p className="display text-xl font-bold">No player on the floor</p>
+                <p className="display text-xl font-bold">{finished ? "Waiting for the next player" : "No player on the floor"}</p>
                 <p className="max-w-sm text-sm text-muted">Pick any player from the list and press Auction. You choose who comes next; there is no fixed order.</p>
+                {p && finished ? (
+                  <p className="mt-1 inline-flex max-w-full items-center gap-2 rounded-full border border-line-strong bg-surface-2 px-4 py-2 text-sm">
+                    {f.phase === "sold" && soldTeam ? <TeamMark team={soldTeam} size={22} className="rounded-full" /> : null}
+                    <span className="min-w-0 truncate">
+                      Last: {p.fullName} {f.phase === "sold" && soldTeam ? `sold to ${soldTeam.name} for ${formatPoints(f.lastResultPrice)} ${unit}` : "unsold"}
+                    </span>
+                  </p>
+                ) : null}
               </div>
             )}
           </div>

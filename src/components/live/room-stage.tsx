@@ -13,7 +13,8 @@ import { Price, roleInfo, teamById } from "./bits";
 
 const LABEL = "text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-faint";
 /** Each stat in its own colour, as in the owner's reference room. */
-const STAT_TONES = ["text-text", "text-[#f5b83d]", "text-[#22d3ee]", "text-[#c084fc]"];
+/** Stat colours from the reference room: white, amber, orange, purple. */
+export const STAT_TONES = ["text-text", "text-[#f5b83d]", "text-[#f97316]", "text-[#c084fc]"];
 
 /** Round countdown: a green ring, amber under 10 seconds, red under 5. */
 function TimerRing({ left }: { left: number }) {
@@ -61,7 +62,7 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
   return (
     <article
       aria-labelledby="stage-name"
-      className="@container hud-brackets relative flex flex-col overflow-hidden rounded-[2rem] border border-line bg-surface xl:min-h-0 xl:flex-1"
+      className="@container relative flex flex-col overflow-hidden rounded-[2rem] border border-line bg-surface xl:min-h-0 xl:flex-1"
       style={{ backgroundImage: `radial-gradient(90% 70% at 18% 0%, ${glow}26, transparent 62%), radial-gradient(70% 60% at 100% 100%, ${glow}12, transparent 60%)` }}
     >
       {/* Phones have no room header row, so base price and bidder sit here. */}
@@ -82,13 +83,13 @@ export function RoomStage({ snapshot, timerLeft, action }: { snapshot: Snapshot;
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-6 py-8 xl:min-h-0 xl:flex-1 xl:items-stretch @[36rem]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] @[36rem]:px-8 @[42rem]:grid-cols-[minmax(0,19.5rem)_minmax(0,1fr)] @[48rem]:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] @[52rem]:gap-12 @[52rem]:px-12 @[52rem]:py-12 @[60rem]:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] @[52rem]:py-10">
         {/* Photo in a frame lit in the colour of the team that is bidding (gold before any bid, green once sold). */}
-        <div className="relative mx-auto w-full max-w-[22rem] @[36rem]:max-w-none xl:flex xl:h-full xl:max-h-[30rem] xl:self-center 2xl:max-h-[34rem]">
+        <div className="relative mx-auto w-full max-w-[22rem] self-center @[36rem]:max-w-none xl:max-w-[min(100%,calc((100dvh-20rem)*0.8))]">
           <div
-            className="rounded-[2rem] p-[3px] xl:flex xl:w-full xl:flex-col"
+            className="rounded-[2rem] p-[3px]"
             style={{ background: `linear-gradient(160deg, ${glow}, ${glow}33 38%, var(--line-strong) 60%, ${glow}66)`, boxShadow: `0 24px 60px -24px ${glow}88` }}
           >
-            <div className="relative overflow-hidden rounded-[calc(2rem-3px)] xl:flex-1" style={{ background: `radial-gradient(85% 65% at 50% 100%, ${glow}55, #161616 70%)` }}>
-              <PlayerPhoto name={p.fullName} photoPath={p.photoPath} priority sizes="(min-width: 1536px) 400px, (min-width: 768px) 340px, 90vw" className="!aspect-[4/5] !rounded-none !bg-transparent xl:!aspect-auto xl:absolute xl:inset-0 xl:h-full" />
+            <div className="relative overflow-hidden rounded-[calc(2rem-3px)]" style={{ background: `radial-gradient(85% 65% at 50% 100%, ${glow}55, #161616 70%)` }}>
+              <PlayerPhoto name={p.fullName} photoPath={p.photoPath} priority sizes="(min-width: 1536px) 400px, (min-width: 768px) 340px, 90vw" className="!aspect-[4/5] !rounded-none !bg-transparent" />
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(180deg,transparent,rgb(0_0_0/0.75))]" />
               <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
                 <span className="num rounded-full border border-white/15 bg-black/55 px-3 py-1 text-sm font-extrabold text-white">#{p.lotNo}</span>

@@ -40,7 +40,7 @@ test("owner bids from a phone, the room updates, the admin sells, the room shows
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 
   // 2. One tap places exactly the next valid bid: the base price.
-  const bid = owner.getByRole("button", { name: new RegExp(`Bid ${player.basePrice}\\b`) });
+  const bid = owner.getByRole("button", { name: new RegExp(`Place bid: ${player.basePrice}\\b`) });
   await expect(bid).toBeEnabled();
   await bid.click();
   await expect(owner.getByText(new RegExp(`Your bid of ${player.basePrice}`))).toBeVisible();
@@ -89,7 +89,7 @@ test("owner bids from a phone, the room updates, the admin sells, the room shows
   // 6. The phone console clears too: no bid button on the finished lot.
   await expect(owner.getByRole("heading", { name: "Waiting for the next player" })).toBeVisible();
   await expect(owner.getByText(soldLine).filter({ visible: true }).first()).toBeVisible();
-  await expect(owner.getByRole("button", { name: /^bid /i })).toHaveCount(0);
+  await expect(owner.getByRole("button", { name: /^place bid/i })).toHaveCount(0);
   await phone.close();
 });
 

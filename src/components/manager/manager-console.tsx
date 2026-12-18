@@ -196,7 +196,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col pb-10 lg:h-dvh lg:pb-0">
+    <div className="room-type flex min-h-dvh flex-col pb-10 lg:h-dvh lg:pb-0">
       <header className="sticky top-0 z-30 border-b border-line bg-[color-mix(in_srgb,var(--surface)_100%,transparent)]">
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-2.5 lg:max-w-none lg:px-6">
           <TeamMark team={me} size={44} className="rounded-[var(--radius-sm)] border-2 border-[color-mix(in_srgb,var(--accent)_40%,transparent)]" />

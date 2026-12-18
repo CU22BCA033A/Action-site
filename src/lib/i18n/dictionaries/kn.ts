@@ -102,6 +102,9 @@ const kn: Dictionary = {
     paletteAction: "ಕ್ರಿಯೆ",
     paletteTheme: "ತಿಳಿ ಅಥವಾ ಗಾಢ ಥೀಮ್ ಬದಲಿಸಿ",
     skipIntro: "ಲೋಡ್ ಆಗುತ್ತಿದೆ",
+    introOnce: "ಒಮ್ಮೆ",
+    introTwice: "ಎರಡು ಸಲ",
+    introSold: "ಮಾರಾಟ!",
   },
   lang: {
     label: "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ",

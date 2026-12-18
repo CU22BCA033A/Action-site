@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-const TILES = Array.from({ length: 48 }, (_, i) => ({ o: ((i * 37) % 50) / 100, t: ((i * 53) % 96) / 100 }));
-const PATHS = ["M32 3 57 17.5v29L32 61 7 46.5v-29L32 3Z", "M32 16 45 23.5v17L32 48 19 40.5v-17L32 16Z", "M32 16v32M19 23.5l26 17M45 23.5l-26 17"];
+import { useT } from "@/components/i18n/i18n-provider";
+import { BLOCK, GAVEL_HANDLE, GAVEL_HEAD, GAVEL_T, INNER, OUTER } from "@/components/brand/logo";
 
 /**
- * First-visit intro from the portfolio site: a counter runs to 100, tiles
- * flicker, the hex mark draws itself, then the curtain splits away. Shown
- * once per browser session. It is in the server HTML so the page never
- * flashes first; an inline script in the root layout hides it before paint
- * for returning visitors, reduced motion and automated browsers. It never
- * takes clicks, and a CSS failsafe removes it even without JavaScript.
+ * First-visit intro, themed on the auction itself: the hexagon draws, then
+ * the gavel from the logo strikes its block three times ("Going once",
+ * "Going twice", "Sold!") while a bid counter climbs, and the curtain splits
+ * away. Shown once per browser session. It is in the server HTML so the page
+ * never flashes first; an inline script in the root layout hides it before
+ * paint for returning visitors, reduced motion and automated browsers. It
+ * never takes clicks, and a CSS failsafe removes it even without JavaScript.
  */
 export function Preloader({ brand }: { brand: string }) {
+  const t = useT();
   const [gone, setGone] = useState(false);
   const count = useRef<HTMLSpanElement>(null);
 
@@ -31,13 +32,13 @@ export function Preloader({ brand }: { brand: string }) {
     const start = performance.now();
     let raf = 0;
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / 1900);
-      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const p = Math.min(1, (now - start) / 2050);
+      const eased = 1 - Math.pow(1 - p, 3);
       if (count.current) count.current.textContent = String(Math.round(eased * 100)).padStart(2, "0");
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const done = window.setTimeout(() => setGone(true), 3000);
+    const done = window.setTimeout(() => setGone(true), 3200);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(done);
@@ -49,30 +50,40 @@ export function Preloader({ brand }: { brand: string }) {
     <div className="pl-root pointer-events-none fixed inset-0 z-[100]" aria-hidden="true">
       <div className="pl-top absolute inset-x-0 top-0 h-1/2 bg-bg" />
       <div className="pl-bottom absolute inset-x-0 bottom-0 h-1/2 bg-bg" />
-      <div className="absolute left-0 top-0 grid h-full w-[8vw] grid-cols-2 opacity-60">
-        {TILES.map((tile, i) => (
-          <span key={i} className="pl-tile border border-[rgb(var(--fg-rgb)/0.05)] bg-[rgb(var(--accent-rgb)/0.2)]" style={{ ["--o" as string]: tile.o, ["--t" as string]: `${tile.t}s` }} />
-        ))}
-      </div>
       <span ref={count} className="pl-center num absolute left-6 top-4 text-5xl font-normal tracking-wider text-[rgb(var(--fg-rgb)/0.9)] md:text-7xl">
         00
       </span>
-      <div className="pl-center absolute inset-0 flex flex-col items-center justify-center gap-10">
-        <div className="absolute size-[40vmin] rounded-full bg-[radial-gradient(circle,rgb(var(--accent-rgb)/0.22),transparent_70%)]" />
-        <svg viewBox="0 0 64 64" className="relative size-[34vmin]">
+      <div className="pl-center absolute inset-0 flex flex-col items-center justify-center gap-8">
+        <div className="absolute size-[44vmin] rounded-full bg-[radial-gradient(circle,rgb(var(--accent-rgb)/0.22),transparent_70%)]" />
+        <svg viewBox="0 0 64 64" className="relative size-[34vmin] overflow-visible">
           <defs>
             <linearGradient id="pl-g" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#b04dff" />
               <stop offset=".55" stopColor="#6d6ff2" />
               <stop offset="1" stopColor="#3ee6c8" />
             </linearGradient>
+            <linearGradient id="pl-m" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="1" stopColor="#c8d4ea" />
+            </linearGradient>
           </defs>
-          <path className="pl-fill" d={PATHS[0]} fill="url(#pl-g)" fillOpacity=".12" />
-          {PATHS.map((d) => (
-            <path key={d} className="pl-path" d={d} fill="none" stroke="url(#pl-g)" strokeWidth=".6" pathLength={1} />
+          <path className="pl-fill" d={OUTER} fill="url(#pl-g)" />
+          <path className="pl-fill" d={INNER} style={{ fill: "var(--bg)" }} />
+          <path className="pl-path" d={OUTER} fill="none" stroke="url(#pl-g)" strokeWidth=".8" pathLength={1} />
+          {[0, 1, 2].map((i) => (
+            <circle key={i} className={`pl-wave pl-wave-${i}`} cx="31.5" cy="46.8" r="6" fill="none" stroke="#3ee6c8" strokeWidth=".8" />
           ))}
+          <path className="pl-block" d={BLOCK} fill="url(#pl-g)" />
+          <g className="pl-gavel">
+            <g transform={GAVEL_T} fill="url(#pl-m)" dangerouslySetInnerHTML={{ __html: GAVEL_HEAD + GAVEL_HANDLE }} />
+          </g>
         </svg>
-        {brand ? <span className="pl-name relative font-display text-xs uppercase text-muted">{brand}</span> : null}
+        <div className="relative grid h-8 place-items-center">
+          <span className="pl-call pl-call-0 col-start-1 row-start-1 font-display text-sm uppercase tracking-[0.3em] text-muted">{t("fx.introOnce")}</span>
+          <span className="pl-call pl-call-1 col-start-1 row-start-1 font-display text-sm uppercase tracking-[0.3em] text-muted">{t("fx.introTwice")}</span>
+          <span className="pl-sold col-start-1 row-start-1 font-display text-xl uppercase tracking-[0.3em] text-sold">{t("fx.introSold")}</span>
+        </div>
+        {brand ? <span className="pl-name relative font-display text-xs uppercase text-faint">{brand}</span> : null}
       </div>
     </div>
   );

@@ -3,7 +3,8 @@
 import { Timer } from "lucide-react";
 import type { ReactNode } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
-import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
+import { PlayerPhoto, RoleChip, TeamMark } from "@/components/auction/identity";
+import { STAT_TONES } from "@/components/live/room-stage";
 import { formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
 import { Price, roleInfo, teamById } from "../live/bits";
@@ -35,8 +36,8 @@ export function OwnerPlayerCard({ snapshot, timerLeft, action }: { snapshot: Sna
       className={`hud-brackets relative overflow-hidden rounded-[var(--radius-md)] border bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] ${sold ? "border-sold" : unsold ? "border-unsold" : live ? "border-[color-mix(in_srgb,var(--accent-edge)_55%,transparent)]" : "border-line"}`}
     >
       <div className="flex gap-3.5 p-3.5">
-        <div className="relative shrink-0">
-          <PlayerAvatar name={p.fullName} photoPath={p.photoPath} size={104} priority className="rounded-[var(--radius-sm)] border border-line" />
+        <div className="relative w-[6.5rem] shrink-0">
+          <PlayerPhoto name={p.fullName} photoPath={p.photoPath} sizes="104px" priority className="!aspect-[4/5] border border-line" />
           <span className="num absolute -left-1.5 -top-1.5 inline-flex min-w-7 items-center justify-center rounded-full bg-[linear-gradient(180deg,var(--gold-from),var(--gold-to))] px-1.5 py-0.5 text-xs font-bold text-accent-ink">
             <span className="sr-only">{t("auction.playerNo")} </span>
             {p.lotNo}
@@ -82,7 +83,7 @@ export function OwnerPlayerCard({ snapshot, timerLeft, action }: { snapshot: Sna
           {stats.map((s, i) => (
             <div key={s.key} className={`flex flex-col items-center px-1 py-2 text-center ${i ? "border-l border-line" : ""}`}>
               <dt className="order-2 max-w-full truncate text-[0.6875rem] text-muted">{s.label}</dt>
-              <dd className="num order-1 text-lg font-semibold leading-tight">{formatStat(p.stats[s.key]) || "0"}</dd>
+              <dd className={`num order-1 text-lg font-semibold leading-tight ${STAT_TONES[i % STAT_TONES.length]}`}>{formatStat(p.stats[s.key]) || "0"}</dd>
             </div>
           ))}
         </dl>

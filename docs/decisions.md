@@ -202,3 +202,19 @@ The owner asked for the auction site to use the same look, effects and buttons a
 ## 2026-12-18: When the timer runs out, the admin decides
 
 Owner's choice. At zero the engine refuses new bids ("Time is up for this player") but the player stays on the floor: nothing is sold or marked unsold automatically, and no new player can be started until the admin presses Sold or Unsold (or Reset timer to reopen bidding). The admin console shows a time-up prompt naming the next step.
+
+## 2026-12-18: The auction room follows the reference, not the portfolio type
+
+The owner asked again for the room to look exactly like their crickauction.in screenshots. The live view, team console and projector carry a `.room-type` scope: neutral black surfaces in the dark theme and heavy mixed-case Sora for names, prices and buttons (Michroma stays on the public pages). Team rows on the left get a colour bar and a wash in the team's own colour; sold cards in Live activity are washed in the buying team's colours. After a sale or unsold, every screen, the admin console included, clears to "Waiting for the next player"; the result stays in Recent sales and the results list.
+
+## 2026-12-18: Logo and role icons
+
+The mark keeps the portfolio site's hexagon and puts a gavel striking its block inside, so it reads as an auction site at favicon size. Role icons were redrawn in one style (gradient fills, dark outline, highlight): willow bat, seamed ball with motion lines, bat and ball for all-rounders, keeper's glove.
+
+## Auction intro and 4:5 player photos
+
+The first-visit intro is now about the auction: the logo's gavel strikes its block three times while "Going once", "Going twice" and a green "Sold!" appear, then the curtain opens. It reuses the logo's own shapes (exported from `logo.tsx`) so the intro and the mark always match. It runs about 3.2 seconds, once per browser session, and is still skipped for returning visitors, reduced motion and automated browsers, with the CSS failsafe kept.
+
+Player photos on the stage, the owner's phone card and the sold cards are always 4:5, at every width. On large screens the stage photo's width is capped from the viewport height so the 4:5 card still fits without scrolling.
+
+The owner's bid button reads "Place bid: {amount} {unit}", as in the reference room. Stat values use the reference colours in order: white, amber, orange, purple (`STAT_TONES` in `room-stage.tsx`, shared with the owner's phone card).

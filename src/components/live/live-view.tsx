@@ -7,8 +7,9 @@ import { useI18n } from "@/components/i18n/i18n-provider";
 import { LogoMark } from "@/components/brand/logo";
 import { PlayerPhoto, TeamMark } from "@/components/auction/identity";
 import { RoleIcon } from "@/components/auction/role-icon";
+import type { ComponentProps } from "react";
 import { formatPoints } from "@/lib/format";
-import type { Snapshot } from "@/lib/live/types";
+import type { PublicTeam, Snapshot } from "@/lib/live/types";
 import { ConnectionBanner, Price, roleInfo, teamById } from "./bits";
 import { useLive } from "./live-provider";
 import { RoomStage } from "./room-stage";
@@ -76,7 +77,7 @@ export function LiveView() {
     if (readSound()) playSold();
   });
   return (
-    <div className="flex min-h-dvh flex-col bg-bg xl:h-dvh">
+    <div className="room-type flex min-h-dvh flex-col bg-bg xl:h-dvh">
       <a href="#room" className="sr-only-focusable fixed left-3 top-3 z-[70] rounded-[var(--radius-sm)] border-2 border-focus bg-surface px-4 py-3 font-semibold">
         {t("common.skipToContent")}
       </a>
@@ -256,7 +257,12 @@ function ColumnHeader({ children, className = "" }: { children: React.ReactNode;
   return <div className={`flex h-[4.25rem] shrink-0 items-center border-b border-line px-6 ${className}`}>{children}</div>;
 }
 
-const label = "text-xs font-medium text-muted";
+const label = "room-label";
+
+/** A team's own colour, or the room accent when it is missing or malformed. */
+function teamColour(c: string | undefined | null) {
+  return c && /^#[0-9a-f]{6}$/i.test(c) ? c : "#6d6ff2";
+}
 
 export function FloorPanel() {
   const { snapshot, serverNow } = useLive();
@@ -360,7 +366,7 @@ export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClos
   return (
     <section aria-labelledby="activity-title" className="flex max-h-[48rem] min-h-0 flex-col lg:max-h-none xl:h-full">
       <ColumnHeader className="px-0">
-        <h2 id="activity-title" className="flex h-full items-center gap-2.5 border-b-2 border-text px-8 font-sans text-sm font-semibold">
+        <h2 id="activity-title" className="flex h-full items-center gap-2.5 border-b-2 border-text px-8 text-[0.8125rem] font-extrabold uppercase !tracking-[0.12em]">
           <History className="size-4" aria-hidden="true" />
           {t("live.activity")}
         </h2>
@@ -376,7 +382,7 @@ export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClos
               const team = teamById(snapshot, b.teamId);
               return (
                 <li key={b.id} className="relative pb-5 pl-6">
-                  <span aria-hidden="true" className={`absolute -left-[5px] top-1.5 size-2.5 rounded-full border-2 border-bg ${i === 0 ? "bg-accent" : "bg-line-strong"}`} />
+                  <span aria-hidden="true" className="absolute -left-[5px] top-1.5 size-2.5 rounded-full border-2 border-bg" style={{ background: i === 0 ? teamColour(team?.primaryColor) : "var(--line-strong)" }} />
                   <p className={`text-[0.95rem] ${i === 0 ? "font-bold text-text" : "text-muted"}`}>
                     {t("live.bidEvent", { team: team?.name ?? "", amount: formatPoints(b.amount), unit })}
                   </p>
@@ -397,25 +403,16 @@ export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClos
               const role = roleInfo(snapshot, s.roleKey);
               return (
                 <li key={s.auctionPlayerId}>
-                  <article className="overflow-hidden rounded-[1.75rem] border border-line bg-[radial-gradient(120%_70%_at_50%_100%,color-mix(in_srgb,var(--accent)_16%,transparent),transparent_70%),linear-gradient(180deg,var(--surface),var(--bg))]">
-                    <div className="flex items-start justify-between gap-3 p-5">
-                      {team ? <TeamMark team={team} size={44} className="rounded-[0.9rem]" /> : <span />}
-                      <p className="min-w-0 text-right leading-snug">
-                        <span className="block truncate text-xs text-muted">{snapshot.auction.name}</span>
-                        <span className="block text-xs text-muted">{t("live.boughtBy")}</span>
-                        <span className="block truncate text-sm font-semibold">{team?.name}</span>
-                      </p>
-                    </div>
-                    <div className="mx-auto w-36">
-                      <PlayerPhoto name={s.fullName} photoPath={s.photoPath} sizes="144px" className="!aspect-[4/5] !rounded-[1rem]" />
-                    </div>
-                    <h4 className="mt-4 px-5 text-center text-[1.375rem] font-bold leading-tight">{s.fullName}</h4>
-                    <p className="mt-2 flex items-center justify-center gap-1.5 px-5 text-center text-xs font-medium text-muted">{role.icon ? <RoleIcon icon={role.icon} className="size-4" /> : null}{role.label}</p>
-                    <p className="mx-6 mt-5 flex items-baseline justify-center gap-2 rounded-t-[1.25rem] border border-b-0 border-line-strong bg-surface py-3">
-                      <Price value={s.price} tick={false} className="text-[1.375rem] font-extrabold" />
-                      <span className="text-sm font-bold text-muted">{unit}</span>
-                    </p>
-                  </article>
+                  <SoldCard
+                    auctionName={snapshot.auction.name}
+                    team={team}
+                    name={s.fullName}
+                    photoPath={s.photoPath}
+                    roleLabel={role.label}
+                    roleIcon={role.icon}
+                    price={s.price}
+                    unit={unit}
+                  />
                   <a
                     href={`/api/auctions/${snapshot.auction.slug}/card/${s.auctionPlayerId}`}
                     download
@@ -444,7 +441,7 @@ export function TeamsRail({ snapshot, onClose }: { snapshot: Snapshot; onClose?:
   return (
     <section aria-labelledby="teams-title" className="flex max-h-[48rem] min-h-0 flex-col lg:h-full lg:max-h-none">
       <ColumnHeader>
-        <h2 id="teams-title" className="font-sans text-sm font-semibold text-text">{t("live.auctionTeams")}</h2>
+        <h2 id="teams-title" className="text-[0.8125rem] font-extrabold uppercase !tracking-[0.12em] text-muted">{t("live.auctionTeams")}</h2>
         {onClose ? <PanelClose label={t("live.hideTeamsPanel")} onClose={onClose} /> : null}
       </ColumnHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 scrollbar-thin">
@@ -453,8 +450,15 @@ export function TeamsRail({ snapshot, onClose }: { snapshot: Snapshot; onClose?:
           {snapshot.teams.map((team, i) => {
             const isOpen = open === team.id;
             const roles = Object.entries(team.roleCounts).filter(([, n]) => n > 0);
+            const c = teamColour(team.primaryColor);
+            const leading = leadingId === team.id;
             return (
-              <li key={team.id} className={`rounded-[1rem] border-b border-line last:border-b-0 ${isOpen ? "border-b-transparent bg-surface" : ""} ${leadingId === team.id ? "bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]" : ""}`}>
+              <li
+                key={team.id}
+                className="relative mb-1.5 overflow-hidden rounded-[1rem] border border-line"
+                style={{ background: `linear-gradient(100deg, ${c}${leading ? "40" : isOpen ? "30" : "1f"}, transparent 70%)`, borderColor: leading ? `${c}aa` : undefined }}
+              >
+                <span aria-hidden="true" className="absolute inset-y-2 left-0 w-1 rounded-r-full" style={{ background: c }} />
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -465,19 +469,25 @@ export function TeamsRail({ snapshot, onClose }: { snapshot: Snapshot; onClose?:
                   {/* The visible text forms the button's name (WCAG 2.5.3); the hidden prefix says what it does. */}
                   <span className="sr-only">{t("live.teamDetails")} </span>
                   <span className="num w-5 shrink-0 text-center text-sm font-semibold text-faint">{i + 1}</span>
-                  <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[0.8rem] border border-line bg-surface-2">
+                  <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[0.8rem] border bg-surface-2" style={{ borderColor: `${c}66` }}>
                     <TeamMark team={team} size={32} className="rounded-[0.55rem]" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.95rem] font-bold leading-tight">{team.name}</span>
                     <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted">
-                      <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${team.ownerDisplayName ? "bg-remaining" : "bg-line-strong"}`} />
-                      <span className="truncate">{team.ownerDisplayName || t("live.available")}</span>
+                      {team.ownerDisplayName ? (
+                        <>
+                          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-remaining" />
+                          <span className="truncate">{team.ownerDisplayName}</span>
+                        </>
+                      ) : (
+                        <span className="truncate text-[0.625rem] font-extrabold uppercase tracking-[0.14em] text-faint">{t("live.available")}</span>
+                      )}
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
                     <span className="num block text-[0.95rem] font-extrabold">{formatPoints(team.purseLeft)}</span>
-                    <span className="num mt-0.5 block text-[0.7rem] font-semibold text-faint">
+                    <span className="num mt-0.5 block text-[0.7rem] font-semibold" style={{ color: `color-mix(in srgb, ${c} 55%, var(--text-muted))` }}>
                       {team.squadCount}/{a.squadMax}
                     </span>
                   </span>
@@ -517,16 +527,75 @@ export function TeamsRail({ snapshot, onClose }: { snapshot: Snapshot; onClose?:
           })}
         </ol>
       </div>
-      <dl className="flex shrink-0 flex-wrap gap-x-5 gap-y-1 border-t border-line px-6 py-3 text-xs font-semibold">
+      <dl className="flex shrink-0 flex-wrap gap-x-5 gap-y-1 border-t border-line px-6 py-3 text-[0.6875rem] font-extrabold uppercase tracking-[0.1em]">
         <div className="flex gap-1.5">
           <dt className="text-faint">{t("live.totalSpent")}:</dt>
-          <dd className="num text-spent">{formatPoints(snapshot.totals.spent)}</dd>
+          <dd className="num text-[#f59e0b]">{formatPoints(snapshot.totals.spent)}</dd>
         </div>
         <div className="flex gap-1.5">
           <dt className="text-faint">{t("live.remaining")}:</dt>
           <dd className="num text-remaining">{formatPoints(snapshot.totals.remaining)}</dd>
         </div>
+        <div className="flex gap-1.5">
+          <dt className="text-faint">{t("phase.sold")}:</dt>
+          <dd className="num text-[#22d3ee]">{snapshot.counts.sold}</dd>
+        </div>
       </dl>
     </section>
+  );
+}
+
+/**
+ * A sold player's card, washed in the buying team's colours as in the
+ * reference room: team colour glow from below, a dot grid, the team named
+ * top right, the player in heavy capitals and the price on a tab.
+ */
+function SoldCard({ auctionName, team, name, photoPath, roleLabel, roleIcon, price, unit }: {
+  auctionName: string;
+  team: PublicTeam | undefined;
+  name: string;
+  photoPath: string | null;
+  roleLabel: string;
+  roleIcon?: ComponentProps<typeof RoleIcon>["icon"];
+  price: number;
+  unit: string;
+}) {
+  const { t } = useI18n();
+  const c = teamColour(team?.primaryColor);
+  const c2 = teamColour(team?.secondaryColor ?? team?.primaryColor);
+  return (
+    <article
+      className="relative overflow-hidden rounded-[1.75rem] border"
+      style={{
+        borderColor: `${c}66`,
+        background: `radial-gradient(120% 75% at 50% 100%, ${c}b3, transparent 72%), radial-gradient(80% 50% at 100% 0%, ${c2}40, transparent 70%), linear-gradient(180deg, color-mix(in srgb, ${c} 22%, #0b0b0b), #0b0b0b 65%)`,
+      }}
+    >
+      <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
+      <div className="relative flex items-start justify-between gap-3 p-5">
+        {team ? (
+          <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-[1rem] border bg-black/40" style={{ borderColor: `${c}88` }}>
+            <TeamMark team={team} size={40} className="rounded-[0.7rem]" />
+          </span>
+        ) : <span />}
+        <p className="min-w-0 text-right uppercase leading-snug">
+          <span className="block truncate text-[0.625rem] font-extrabold tracking-[0.3em]" style={{ color: `color-mix(in srgb, ${c2} 60%, #ffffff)` }}>{auctionName}</span>
+          <span className="block text-[0.625rem] font-extrabold tracking-[0.3em] text-white/75">{t("live.boughtBy")}</span>
+          <span className="block truncate text-[0.8125rem] font-extrabold tracking-[0.16em] text-white">{team?.name}</span>
+        </p>
+      </div>
+      <div className="relative mx-auto w-40">
+        <PlayerPhoto name={name} photoPath={photoPath} sizes="160px" className="!aspect-[4/5] !rounded-[1rem] !bg-black/30" />
+      </div>
+      <h4 className="relative mt-4 px-5 text-center !text-[1.625rem] uppercase leading-[1.05] !tracking-[-0.01em] text-white">{name}</h4>
+      <p className="relative mt-2 flex items-center justify-center gap-1.5 px-5 text-center text-[0.6875rem] font-extrabold uppercase tracking-[0.24em] text-white/75">
+        {roleIcon ? <RoleIcon icon={roleIcon} className="size-4" /> : null}
+        {roleLabel}
+      </p>
+      <p className="relative mx-6 mt-5 flex items-baseline justify-center gap-2 rounded-t-[1.25rem] border border-b-0 border-white/15 bg-black/55 py-3 text-white">
+        <Price value={price} tick={false} className="text-[1.5rem] font-extrabold" />
+        <span className="text-sm font-bold text-white/70">{unit}</span>
+      </p>
+    </article>
   );
 }

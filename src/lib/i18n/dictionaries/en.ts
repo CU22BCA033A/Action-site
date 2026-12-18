@@ -104,6 +104,9 @@ const en = {
     paletteAction: "Action",
     paletteTheme: "Switch light or dark theme",
     skipIntro: "Loading",
+    introOnce: "Going once",
+    introTwice: "Going twice",
+    introSold: "Sold!",
   },
   lang: {
     label: "Choose language",
@@ -458,7 +461,7 @@ const en = {
     roleNeeds: "Roles still needed",
     roleNeed: "{role}: {n} more",
     allRolesMet: "All required roles are filled.",
-    bid: "Bid {amount} {unit}",
+    bid: "Place bid: {amount} {unit}",
     placing: "Placing bid of {amount}",
     placed: "Your bid of {amount} {unit} is in.",
     youLead: "You lead",
