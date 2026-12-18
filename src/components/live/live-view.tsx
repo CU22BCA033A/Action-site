@@ -579,6 +579,10 @@ function SoldCard({ auctionName, team, name, photoPath, roleLabel, roleIcon, pri
       }}
     >
       <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
+      {/* Tournament name across the top. */}
+      <p className="relative border-b px-5 py-2.5 text-center text-[0.8125rem] font-black uppercase leading-tight tracking-[0.18em] text-white" style={{ borderColor: `${c}55`, background: `linear-gradient(90deg, transparent, ${c}55, transparent)` }}>
+        {auctionName}
+      </p>
       <div className="relative flex items-start justify-between gap-3 p-5">
         {team ? (
           <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-[1rem] border bg-black/40" style={{ borderColor: `${c}88` }}>
@@ -586,7 +590,6 @@ function SoldCard({ auctionName, team, name, photoPath, roleLabel, roleIcon, pri
           </span>
         ) : <span />}
         <p className="min-w-0 text-right uppercase leading-snug">
-          <span className="block truncate text-[0.625rem] font-extrabold tracking-[0.3em]" style={{ color: `color-mix(in srgb, ${c2} 60%, #ffffff)` }}>{auctionName}</span>
           <span className="block text-[0.625rem] font-extrabold tracking-[0.3em] text-white/75">{t("live.boughtBy")}</span>
           <span className="block truncate text-[0.8125rem] font-extrabold tracking-[0.16em] text-white">{team?.name}</span>
         </p>

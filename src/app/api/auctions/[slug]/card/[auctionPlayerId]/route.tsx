@@ -72,6 +72,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10, display: "flex", backgroundImage: `linear-gradient(90deg, ${c1}, ${c2})` }} />
 
         <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "64px 72px 56px" }}>
+          {/* Tournament name across the top */}
+          <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", marginBottom: 34 }}>
+            <div style={{ fontSize: 50, fontWeight: 800, letterSpacing: 4, textTransform: "uppercase", textAlign: "center", lineHeight: 1.05 }}>{s.auction.name}</div>
+            <div style={{ marginTop: 14, width: 220, height: 6, borderRadius: 6, display: "flex", backgroundImage: `linear-gradient(90deg, ${c1}, ${c2})` }} />
+          </div>
           <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ width: 128, height: 128, borderRadius: 32, display: "flex", alignItems: "center", justifyContent: "center", background: logo ? "rgba(0,0,0,0.35)" : c1, border: `3px solid ${c2}`, fontSize: 36, fontWeight: 800, color: "#ffffff" }}>
               {logo ? (
@@ -82,17 +87,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
               )}
             </div>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", textAlign: "right", maxWidth: 720 }}>
-              <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: 8, color: "rgba(255,255,255,0.75)", textTransform: "uppercase" }}>{s.auction.name}</div>
-              <div style={{ marginTop: 10, fontSize: 22, fontWeight: 600, letterSpacing: 8, color: "rgba(255,255,255,0.6)", textTransform: "uppercase" }}>Bought by</div>
+              <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: 8, color: "rgba(255,255,255,0.6)", textTransform: "uppercase" }}>Bought by</div>
               <div style={{ marginTop: 6, fontSize: 40, fontWeight: 800, letterSpacing: 3, textTransform: "uppercase" }}>{team?.name ?? ""}</div>
             </div>
           </div>
 
-          <div style={{ marginTop: 44, display: "flex", position: "relative", padding: 6, borderRadius: 46, backgroundImage: `linear-gradient(160deg, ${c1}, ${c2})`, boxShadow: `0 40px 90px ${c1}99` }}>
-            <div style={{ width: 420, height: 525, borderRadius: 40, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", backgroundImage: `radial-gradient(85% 65% at 50% 100%, ${c1}aa, #121212 78%)` }}>
+          <div style={{ marginTop: 30, display: "flex", position: "relative", padding: 6, borderRadius: 46, backgroundImage: `linear-gradient(160deg, ${c1}, ${c2})`, boxShadow: `0 40px 90px ${c1}99` }}>
+            <div style={{ width: 380, height: 475, borderRadius: 40, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", backgroundImage: `radial-gradient(85% 65% at 50% 100%, ${c1}aa, #121212 78%)` }}>
               {photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photo} width={420} height={560} alt="" style={{ objectFit: "cover" }} />
+                <img src={photo} width={380} height={507} alt="" style={{ objectFit: "cover" }} />
               ) : (
                 <div style={{ fontSize: 150, fontWeight: 800, color: "rgba(255,255,255,0.3)" }}>{initials}</div>
               )}
@@ -100,7 +104,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
             <div style={{ position: "absolute", top: 34, right: -46, display: "flex", padding: "10px 28px", borderRadius: 18, border: "4px solid #22c55e", background: "rgba(0,0,0,0.7)", color: "#4ade80", fontSize: 40, fontWeight: 800, letterSpacing: 6, transform: "rotate(12deg)" }}>SOLD</div>
           </div>
 
-          <div style={{ marginTop: 40, fontSize: 88, fontWeight: 800, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", lineHeight: 1 }}>{p.fullName}</div>
+          <div style={{ marginTop: 34, fontSize: 80, fontWeight: 800, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", lineHeight: 1 }}>{p.fullName}</div>
           <div style={{ marginTop: 18, width: 140, height: 8, borderRadius: 8, display: "flex", backgroundImage: `linear-gradient(90deg, ${c1}, ${c2})` }} />
           <div style={{ marginTop: 18, fontSize: 26, fontWeight: 600, letterSpacing: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase" }}>{role}</div>
 

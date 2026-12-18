@@ -92,8 +92,8 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
 
       {/* Broadcast strip: the AuctionX emblem, the auction and the lot. */}
       <div className="flex items-center gap-3 px-5 pt-3 @[32rem]:px-7 @[52rem]:px-9">
-        <LogoMark className="size-7" />
-        <p className="min-w-0 truncate text-[0.6875rem] font-extrabold uppercase tracking-[0.16em] text-muted">{a.name}</p>
+        <LogoMark className="size-8" />
+        <p className="min-w-0 truncate text-sm font-black uppercase tracking-[0.14em] text-white @[48rem]:text-base">{a.name}</p>
         <span className="ml-auto h-px min-w-6 flex-1" style={{ background: `linear-gradient(90deg, ${c1}66, transparent)` }} aria-hidden="true" />
         <p className="num shrink-0 text-xs font-extrabold uppercase tracking-[0.14em]" style={{ color: c1 === "#6d6ff2" ? "#a5a6ff" : undefined }}>
           {t("live.lot", { n: p.lotNo })}
