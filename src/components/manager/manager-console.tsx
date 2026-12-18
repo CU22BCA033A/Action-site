@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitorCount } from "@/components/layout/visitor-count";
 import { ChevronDown, Gavel, LogOut, Radio, Tv } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -202,6 +203,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
             <p className="display truncate text-base font-bold uppercase">{me.name}</p>
             <p className="truncate text-xs text-muted">{a.name}</p>
           </div>
+          <VisitorCount />
           <ConnectionIndicator state={connection} compact />
           <Button variant="ghost" size="sm" onClick={() => setLeaveOpen(true)} icon={<LogOut className="size-4" aria-hidden="true" />} aria-label={t("common.leaveAuction")}>
             <span className="sr-only">{t("common.leaveAuction")}</span>

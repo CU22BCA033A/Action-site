@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitorCount } from "@/components/layout/visitor-count";
 import { Gavel, Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
@@ -45,6 +46,7 @@ export function ProjectorScreen() {
           <p className="text-sm font-semibold uppercase tracking-widest text-muted">{a.sportName}</p>
           <h1 className="truncate pb-1 text-3xl font-black uppercase text-gold xl:text-4xl">{a.name}</h1>
         </div>
+        <VisitorCount className="h-11 px-4 text-base" />
         <dl className="card flex divide-x divide-line">
           <div className="px-6 py-2 text-center">
             <dt className="text-sm font-semibold uppercase tracking-wider text-muted">{t("live.totalSpent")}</dt>

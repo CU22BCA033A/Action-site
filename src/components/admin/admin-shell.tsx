@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitorCount } from "@/components/layout/visitor-count";
 import { FileWarning, Gauge, Inbox, LogOut, Menu, Trophy, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -72,6 +73,9 @@ export function AdminShell({ children, counts }: { children: ReactNode; counts: 
           <LogoMark className="size-8" />
           <span className="display text-lg font-bold uppercase">Admin</span>
         </Link>
+        <div className="border-b border-line px-4 py-3">
+          <VisitorCount />
+        </div>
         <nav aria-label="Admin" className="flex-1 overflow-y-auto p-3">
           {links}
         </nav>
@@ -83,6 +87,7 @@ export function AdminShell({ children, counts }: { children: ReactNode; counts: 
             <Menu className="size-5" aria-hidden="true" />
           </button>
           <span className="display font-bold uppercase">Admin</span>
+          <VisitorCount className="ml-auto" />
         </header>
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
           {children}

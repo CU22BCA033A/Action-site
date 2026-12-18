@@ -9,8 +9,8 @@ import { getSnapshot } from "@/lib/live/engine";
 import { mediaUrl } from "@/lib/media";
 
 /**
- * "Save player card": a 1080x1350 PNG of a sold player in the style of the
- * sale cards on the live page. Public data only; 404 for unsold players.
+ * "Save player card": a 1080x1350 PNG of a sold player, graded in the buying
+ * team's colours like the live stage card. Public data only; 404 for unsold players.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string; auctionPlayerId: string }> }) {
   const { slug, auctionPlayerId } = await params;
@@ -24,49 +24,96 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const role = s.auction.sportConfig.roles.find((r) => r.key === p.roleKey)?.label ?? p.roleKey;
 
   const fonts = join(process.cwd(), "src", "assets", "card");
-  const [black, semi] = await Promise.all([readFile(join(fonts, "plus-jakarta-sans-latin-800-normal.woff")), readFile(join(fonts, "plus-jakarta-sans-latin-600-normal.woff"))]);
+  const [black, semi, emblemPng] = await Promise.all([
+    readFile(join(fonts, "plus-jakarta-sans-latin-800-normal.woff")),
+    readFile(join(fonts, "plus-jakarta-sans-latin-600-normal.woff")),
+    readFile(join(process.cwd(), "src", "assets", "brand", "emblem-256.png")),
+  ]);
+  const emblem = `data:image/png;base64,${emblemPng.toString("base64")}`;
 
-  // Photos are stored as WebP; the renderer needs PNG, so convert here.
-  let photo: string | null = null;
-  const url = mediaUrl(p.photoPath);
-  if (url) {
+  // Photos and logos are stored as WebP; the renderer needs PNG, so convert here.
+  const toPng = async (path: string | null | undefined, w: number, h: number, fit: "cover" | "contain") => {
+    const url = mediaUrl(path);
+    if (!url) return null;
     try {
       const raw = url.startsWith("/") ? await readFile(join(process.cwd(), "public", url)) : Buffer.from(await (await fetch(url)).arrayBuffer());
-      const png = await sharp(raw).resize(600, 800, { fit: "cover", position: "top" }).png().toBuffer();
-      photo = `data:image/png;base64,${png.toString("base64")}`;
+      const png = await sharp(raw).resize(w, h, { fit, position: "top", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+      return `data:image/png;base64,${png.toString("base64")}`;
     } catch {
-      photo = null;
+      return null;
     }
-  }
+  };
+  const [photo, logo] = await Promise.all([toPng(p.photoPath, 600, 800, "cover"), toPng(team?.logoPath, 240, 240, "contain")]);
   const initials = p.fullName.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const unit = s.auction.pointsUnitLabel;
+  // Graded in the buying team's colours, like the live stage card.
+  const hex = (v: string | undefined | null) => (v && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
+  const c1 = hex(team?.primaryColor) ?? "#6d6ff2";
+  const c2 = hex(team?.secondaryColor) ?? c1;
+  const stripes = Array.from({ length: 26 }, (_, i) => i);
 
   const image = new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", background: "radial-gradient(120% 60% at 50% 100%, rgba(255,191,0,0.22), rgba(10,10,10,0) 70%), #0a0a0a", color: "#fafafa", fontFamily: "Jakarta", padding: "64px 72px" }}>
-        <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div style={{ width: 110, height: 110, borderRadius: 28, background: team?.primaryColor ?? "#1f1f1f", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34, fontWeight: 800, color: "#ffffff" }}>{team?.shortName ?? ""}</div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", textAlign: "right" }}>
-            <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: 8, color: "#60a5fa", textTransform: "uppercase" }}>{s.auction.name}</div>
-            <div style={{ marginTop: 8, fontSize: 24, fontWeight: 600, letterSpacing: 8, color: "#a3a3a3", textTransform: "uppercase" }}>Bought by</div>
-            <div style={{ marginTop: 6, fontSize: 34, fontWeight: 800, letterSpacing: 5, textTransform: "uppercase" }}>{team?.name ?? ""}</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", overflow: "hidden", background: "#08080b", color: "#fafafa", fontFamily: "Jakarta" }}>
+        {/* Team colour grade */}
+        <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex", backgroundImage: `linear-gradient(150deg, ${c1}cc 0%, ${c1}40 34%, rgba(8,8,11,0) 62%)` }} />
+        <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex", backgroundImage: `radial-gradient(70% 50% at 100% 100%, ${c2}80, rgba(8,8,11,0) 70%)` }} />
+        {/* Jersey stripes, fading out towards the centre */}
+        <div style={{ position: "absolute", top: -400, left: -300, width: 1200, height: 1200, display: "flex", transform: "rotate(25deg)", opacity: 0.16 }}>
+          {stripes.map((i) => (
+            <div key={i} style={{ width: 4, height: "100%", marginRight: 26, background: `linear-gradient(180deg, ${c2}, rgba(0,0,0,0) 80%)` }} />
+          ))}
+        </div>
+        {/* Team logo watermark */}
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logo} width={720} height={720} alt="" style={{ position: "absolute", right: -200, top: 360, opacity: 0.1, transform: "rotate(-10deg)" }} />
+        ) : null}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10, display: "flex", backgroundImage: `linear-gradient(90deg, ${c1}, ${c2})` }} />
+
+        <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "64px 72px 56px" }}>
+          <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ width: 128, height: 128, borderRadius: 32, display: "flex", alignItems: "center", justifyContent: "center", background: logo ? "rgba(0,0,0,0.35)" : c1, border: `3px solid ${c2}`, fontSize: 36, fontWeight: 800, color: "#ffffff" }}>
+              {logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logo} width={100} height={100} alt="" />
+              ) : (
+                (team?.shortName ?? "")
+              )}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", textAlign: "right", maxWidth: 720 }}>
+              <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: 8, color: "rgba(255,255,255,0.75)", textTransform: "uppercase" }}>{s.auction.name}</div>
+              <div style={{ marginTop: 10, fontSize: 22, fontWeight: 600, letterSpacing: 8, color: "rgba(255,255,255,0.6)", textTransform: "uppercase" }}>Bought by</div>
+              <div style={{ marginTop: 6, fontSize: 40, fontWeight: 800, letterSpacing: 3, textTransform: "uppercase" }}>{team?.name ?? ""}</div>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 44, display: "flex", position: "relative", padding: 6, borderRadius: 46, backgroundImage: `linear-gradient(160deg, ${c1}, ${c2})`, boxShadow: `0 40px 90px ${c1}99` }}>
+            <div style={{ width: 420, height: 525, borderRadius: 40, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", backgroundImage: `radial-gradient(85% 65% at 50% 100%, ${c1}aa, #121212 78%)` }}>
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photo} width={420} height={560} alt="" style={{ objectFit: "cover" }} />
+              ) : (
+                <div style={{ fontSize: 150, fontWeight: 800, color: "rgba(255,255,255,0.3)" }}>{initials}</div>
+              )}
+            </div>
+            <div style={{ position: "absolute", top: 34, right: -46, display: "flex", padding: "10px 28px", borderRadius: 18, border: "4px solid #22c55e", background: "rgba(0,0,0,0.7)", color: "#4ade80", fontSize: 40, fontWeight: 800, letterSpacing: 6, transform: "rotate(12deg)" }}>SOLD</div>
+          </div>
+
+          <div style={{ marginTop: 40, fontSize: 88, fontWeight: 800, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", lineHeight: 1 }}>{p.fullName}</div>
+          <div style={{ marginTop: 18, width: 140, height: 8, borderRadius: 8, display: "flex", backgroundImage: `linear-gradient(90deg, ${c1}, ${c2})` }} />
+          <div style={{ marginTop: 18, fontSize: 26, fontWeight: 600, letterSpacing: 10, color: "rgba(255,255,255,0.7)", textTransform: "uppercase" }}>{role}</div>
+
+          <div style={{ marginTop: "auto", display: "flex", alignItems: "baseline", justifyContent: "center", gap: 16, padding: "24px 84px", borderRadius: 36, border: `2px solid ${c2}`, backgroundImage: `linear-gradient(135deg, ${c1}cc, ${c2}66)` }}>
+            <div style={{ fontSize: 80, fontWeight: 800 }}>{formatPoints(p.soldPrice)}</div>
+            <div style={{ fontSize: 32, fontWeight: 600, color: "rgba(255,255,255,0.8)" }}>{unit}</div>
+          </div>
+          <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 14 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={emblem} width={44} height={44} alt="" style={{ borderRadius: 10 }} />
+            <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: 6, color: "rgba(255,255,255,0.7)", textTransform: "uppercase" }}>{siteConfig.brandName || ""}</div>
           </div>
         </div>
-        <div style={{ marginTop: 40, width: 420, height: 560, borderRadius: 40, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "#1a1a1a", border: "2px solid #2f2f2f" }}>
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} width={420} height={560} alt="" style={{ objectFit: "cover" }} />
-          ) : (
-            <div style={{ fontSize: 140, fontWeight: 800, color: "#3a3a3a" }}>{initials}</div>
-          )}
-        </div>
-        <div style={{ marginTop: 44, fontSize: 92, fontWeight: 800, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", lineHeight: 1 }}>{p.fullName}</div>
-        <div style={{ marginTop: 18, fontSize: 26, fontWeight: 600, letterSpacing: 10, color: "#a3a3a3", textTransform: "uppercase" }}>{role}</div>
-        <div style={{ marginTop: "auto", display: "flex", alignItems: "baseline", justifyContent: "center", gap: 16, padding: "26px 80px", borderRadius: 36, border: "2px solid #2f2f2f", background: "#111111" }}>
-          <div style={{ fontSize: 76, fontWeight: 800 }}>{formatPoints(p.soldPrice)}</div>
-          <div style={{ fontSize: 32, fontWeight: 600, color: "#a3a3a3" }}>{unit}</div>
-        </div>
-        <div style={{ marginTop: 28, fontSize: 22, fontWeight: 600, letterSpacing: 6, color: "#8a8a8a", textTransform: "uppercase" }}>{siteConfig.brandName || ""}</div>
       </div>
     ),
     {

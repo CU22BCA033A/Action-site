@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 
 /**
  * Adjustable side-panel widths for the auction room. Each viewer drags the
@@ -17,8 +17,8 @@ const EVENT = "room-panel-widths";
 export const PANEL_MIN = 272;
 export const PANEL_MAX = 640;
 const STEP = 16;
-/** Default widths in px (19.5rem on laptops), used to report the value before any resize. */
-const DEFAULT: Record<PanelSide, number> = { teams: 312, activity: 312 };
+/** Default width before the first measurement (19.5rem). The CSS default is clamp(19.5rem, 20.75vw, 26rem). */
+const DEFAULT_PX = 312;
 let memory = "";
 
 function read(): string {
@@ -80,7 +80,16 @@ export function PanelResizeHandle({ side, label, value, onChange, className = ""
   const drag = useRef<{ x: number; w: number } | null>(null);
   // The teams panel sits on the left, so dragging right widens it; the activity panel is the opposite.
   const dir = side === "teams" ? 1 : -1;
-  const current = () => value ?? ref.current?.parentElement?.getBoundingClientRect().width ?? 320;
+  const current = () => value ?? ref.current?.parentElement?.getBoundingClientRect().width ?? DEFAULT_PX;
+  // The real width of the panel, so assistive tech hears the right value before any resize.
+  const [measured, setMeasured] = useState(DEFAULT_PX);
+  useEffect(() => {
+    const panel = ref.current?.parentElement;
+    if (!panel || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setMeasured(panel.getBoundingClientRect().width));
+    ro.observe(panel);
+    return () => ro.disconnect();
+  }, []);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -120,7 +129,7 @@ export function PanelResizeHandle({ side, label, value, onChange, className = ""
       aria-label={label}
       aria-valuemin={PANEL_MIN}
       aria-valuemax={PANEL_MAX}
-      aria-valuenow={Math.round(value ?? DEFAULT[side])}
+      aria-valuenow={Math.round(value ?? measured)}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

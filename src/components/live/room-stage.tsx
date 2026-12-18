@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { PlayerPhoto, TeamMark } from "@/components/auction/identity";
 import { LogoMark } from "@/components/brand/logo";
-import { mediaUrl } from "@/lib/media";
 import { RoleIcon } from "@/components/auction/role-icon";
 import { formatClock, formatPoints, formatStat } from "@/lib/format";
 import type { Snapshot } from "@/lib/live/types";
@@ -76,7 +75,6 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
   const hex = (v: string | undefined | null) => (v && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
   const c1 = hex(shownTeam?.primaryColor) ?? "#6d6ff2";
   const c2 = hex(shownTeam?.secondaryColor) ?? (shownTeam ? c1 : "#8b5cf6");
-  const teamLogo = shownTeam ? mediaUrl(shownTeam.logoPath) : null;
   const barPct = timerShown ? Math.max(0, Math.min(100, ((timerLeft ?? 0) / total) * 100)) : sold ? 100 : 0;
 
   return (
@@ -85,18 +83,10 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
       className="@container relative isolate flex flex-col mx-auto w-full max-w-[56rem] overflow-hidden rounded-[2rem] border bg-surface lg:shrink-0"
       style={{ borderColor: `${c1}55`, boxShadow: `0 30px 80px -40px ${c1}aa, 0 0 0 1px ${c2}1f inset` }}
     >
-      {/* Team colour grade, jersey stripes and a large watermark: the team's logo, or the AuctionX emblem before any bid. Re-keyed so a new leader fades in. */}
+      {/* Team colour grade and jersey stripes. Re-keyed so a new leader fades in. */}
       <div key={shownTeam?.id ?? "none"} aria-hidden="true" className="stage-tint pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(125deg, ${c1}59 0%, ${c1}1f 34%, transparent 60%), radial-gradient(75% 70% at 100% 100%, ${c2}4d, transparent 62%)` }} />
         <div className="absolute inset-0 [mask-image:linear-gradient(115deg,black,transparent_55%)]" style={{ backgroundImage: `repeating-linear-gradient(115deg, ${c2}14 0 2px, transparent 2px 16px)` }} />
-        <div className="absolute -right-16 top-1/2 size-[24rem] -translate-y-1/2 rotate-[-10deg] opacity-[0.1] @[42rem]:-right-10 @[42rem]:size-[28rem]">
-          {teamLogo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a decorative watermark of an uploaded team logo.
-            <img src={teamLogo} alt="" className="size-full object-contain" />
-          ) : (
-            <LogoMark large className="size-full !rounded-full" />
-          )}
-        </div>
         <div className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${c1}, ${c2}, transparent)` }} />
       </div>
 
@@ -127,9 +117,9 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 px-5 py-6 @[32rem]:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @[32rem]:px-7 @[42rem]:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] @[42rem]:gap-8 @[48rem]:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] @[52rem]:px-9 [@media(min-height:820px)]:py-8">
         {/* Photo in a frame lit in the colour of the team that is bidding (gold before any bid, green once sold). */}
-        <div className="relative mx-auto w-full max-w-[18rem] self-center @[32rem]:max-w-none lg:max-w-[min(100%,calc((100dvh-22rem)*0.8))]">
+        <div className="relative mx-auto w-full max-w-[18rem] self-center @[32rem]:max-w-none">
           <div
-            className="rounded-[2rem] p-[3px]"
+            className="mx-auto rounded-[2rem] p-[3px] lg:max-w-[min(100%,calc((100dvh-26rem)*0.8))]"
             style={{ background: `linear-gradient(160deg, ${c1}, ${c1}33 38%, ${c2}55 62%, ${c2})`, boxShadow: `0 24px 60px -24px ${c1}aa` }}
           >
             <div className="relative overflow-hidden rounded-[calc(2rem-3px)]" style={{ background: `radial-gradient(85% 65% at 50% 100%, ${c1}66, ${c2}22 55%, #121212 78%)` }}>

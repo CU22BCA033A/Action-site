@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitorCount } from "@/components/layout/visitor-count";
 import { BarChart3, ChevronDown, Download, Eye, History, Home, ListOrdered, PanelLeft, PanelRight, Projector, Radio, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
@@ -113,9 +114,9 @@ export function LiveView() {
 
 /** Column widths for the open panels; the player card takes the rest. */
 function gridFor(p: Panels) {
-  if (p.teams && p.activity) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[min(var(--teams-w,26rem),32vw)_minmax(0,1fr)_min(var(--activity-w,28rem),32vw)]";
-  if (p.teams) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] 2xl:grid-cols-[min(var(--teams-w,26rem),32vw)_minmax(0,1fr)]";
-  if (p.activity) return "lg:grid-cols-[minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[minmax(0,1fr)_min(var(--activity-w,28rem),32vw)]";
+  if (p.teams && p.activity) return "lg:grid-cols-[min(var(--teams-w,clamp(19.5rem,20.75vw,26rem)),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,clamp(19.5rem,20.75vw,26rem)),32vw)_minmax(0,1fr)_min(var(--activity-w,clamp(19.5rem,20.75vw,26rem)),32vw)]";
+  if (p.teams) return "lg:grid-cols-[min(var(--teams-w,clamp(19.5rem,20.75vw,26rem)),32vw)_minmax(0,1fr)]";
+  if (p.activity) return "lg:grid-cols-[minmax(0,1fr)_min(var(--activity-w,clamp(19.5rem,20.75vw,26rem)),32vw)]";
   return "";
 }
 
@@ -179,6 +180,7 @@ function RoomTopBar({ panels, onToggle }: { panels: Panels; onToggle: (k: keyof 
           <span className="sr-only">: {t("common.rehearsalNote")}</span>
         </span>
       ) : null}
+      <VisitorCount />
       <span aria-hidden="true" className="hidden h-6 w-px bg-line sm:block" />
       <button
         type="button"
@@ -383,7 +385,7 @@ export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClos
           <p className="px-8 py-3 text-sm text-muted">{t("live.noBidsYet")}</p>
         ) : (
           <ol className="relative mx-8 mt-4 border-l border-line pb-2">
-            {bids.map((b, i) => {
+            {bids.slice(0, 3).map((b, i) => {
               const team = teamById(snapshot, b.teamId);
               return (
                 <li key={b.id} className="relative pb-5 pl-6">
@@ -403,7 +405,7 @@ export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClos
           <p className="px-8 py-3 text-sm text-muted">{t("live.noSales")}</p>
         ) : (
           <ol className="flex flex-col gap-6 p-6">
-            {snapshot.recentSales.slice(0, 12).map((s) => {
+            {snapshot.recentSales.slice(0, 3).map((s) => {
               const team = teamById(snapshot, s.teamId);
               const role = roleInfo(snapshot, s.roleKey);
               return (

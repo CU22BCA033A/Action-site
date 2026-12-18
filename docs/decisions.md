@@ -259,3 +259,11 @@ The intro was rebuilt around it: a blue and a red beam streak in and cross into 
 - Live = tabs, total = browsers. Each tab has a random id held only in memory (`app.site_presence`, HMAC only); the browser's localStorage id still feeds the total. A tab sends a `leave` beacon on pagehide so closing it drops the count at once; a tab restored from the back/forward cache beats again.
 - Background tabs keep beating (browsers slow them to about once a minute), so the live window is 90 s.
 - The per-address limit is 1200 heartbeats a minute, because a whole college on one Wi-Fi shares an address.
+
+## 2026-12-18: Room defaults follow the screen, 3 latest activity items, counter everywhere
+
+- Side panels open at clamp(19.5rem, 20.75vw, 26rem): the owner's preferred look (about 316px on a 1522px-wide screen) on every screen, never narrower than the laptop width. The photo height cap moved onto the photo frame, because the container-query `max-w-none` overrode it on wide stages.
+- Live activity shows only the latest 3 bids for the player and the latest 3 sales.
+- The visitor count is shown in the live room bar, the team console, admin and the projector, as well as the site header.
+- The stage card no longer has a logo watermark (owner request); the team colour grade and stripes stay.
+- The downloadable player card is graded in the buying team's colours, with the team logo, a SOLD tag and the price box in team colours. Satori ignores `inset`, so the layers use explicit top/left/width/height.
