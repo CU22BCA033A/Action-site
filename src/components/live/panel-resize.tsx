@@ -5,8 +5,8 @@ import { useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, t
 /**
  * Adjustable side-panel widths for the auction room. Each viewer drags the
  * edge of the teams or activity panel (or focuses it and uses the arrow
- * keys) to the width they want. The widths are a per-device convenience kept
- * in localStorage; with storage blocked they last for this visit.
+ * keys) to the width they want. Every visit opens at the default layout;
+ * an adjusted width lasts for that browser tab (sessionStorage) only.
  */
 
 export type PanelSide = "teams" | "activity";
@@ -23,7 +23,7 @@ let memory = "";
 
 function read(): string {
   try {
-    return window.localStorage.getItem(KEY) ?? memory;
+    return window.sessionStorage.getItem(KEY) ?? memory;
   } catch {
     return memory;
   }
@@ -55,7 +55,7 @@ export function usePanelWidths() {
     else next[side] = clamp(px);
     memory = JSON.stringify(next);
     try {
-      window.localStorage.setItem(KEY, memory);
+      window.sessionStorage.setItem(KEY, memory);
     } catch {
       /* storage blocked: memory keeps it for this visit */
     }

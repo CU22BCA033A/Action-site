@@ -29,7 +29,7 @@ export function OwnerRoom({ snapshot, timerLeft, lotSeconds = null, bid, below }
   const label = "text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-faint";
 
   return (
-    <div style={widths.style} className="hidden min-h-0 flex-1 lg:grid lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[min(var(--teams-w,24.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,29rem),32vw)]">
+    <div style={widths.style} className="hidden min-h-0 flex-1 lg:grid lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[min(var(--teams-w,26rem),32vw)_minmax(0,1fr)_min(var(--activity-w,28rem),32vw)]">
       <div className="relative min-h-0 min-w-0 border-r border-line">
         <TeamsRail snapshot={snapshot} />
         <PanelResizeHandle side="teams" label={t("live.resizeTeams")} value={widths.widths.teams} onChange={(px) => widths.set("teams", px)} className="lg:block" />

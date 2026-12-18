@@ -113,9 +113,9 @@ export function LiveView() {
 
 /** Column widths for the open panels; the player card takes the rest. */
 function gridFor(p: Panels) {
-  if (p.teams && p.activity) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[min(var(--teams-w,24.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,29rem),32vw)]";
-  if (p.teams) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] 2xl:grid-cols-[min(var(--teams-w,24.5rem),32vw)_minmax(0,1fr)]";
-  if (p.activity) return "lg:grid-cols-[minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[minmax(0,1fr)_min(var(--activity-w,29rem),32vw)]";
+  if (p.teams && p.activity) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] xl:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[min(var(--teams-w,26rem),32vw)_minmax(0,1fr)_min(var(--activity-w,28rem),32vw)]";
+  if (p.teams) return "lg:grid-cols-[min(var(--teams-w,19.5rem),32vw)_minmax(0,1fr)] 2xl:grid-cols-[min(var(--teams-w,26rem),32vw)_minmax(0,1fr)]";
+  if (p.activity) return "lg:grid-cols-[minmax(0,1fr)_min(var(--activity-w,19.5rem),32vw)] 2xl:grid-cols-[minmax(0,1fr)_min(var(--activity-w,28rem),32vw)]";
   return "";
 }
 

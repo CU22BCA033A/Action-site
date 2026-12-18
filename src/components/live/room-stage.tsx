@@ -27,10 +27,10 @@ function TimerRing({ left, elapsed }: { left: number | null; elapsed: number | n
       <div
         role="timer"
         aria-label={t("time.onPlayerFor", { t: clock })}
-        className="flex size-[4rem] shrink-0 flex-col items-center justify-center rounded-full border-2 @[48rem]:size-[5rem] border-[#6d6ff2] bg-[#6d6ff2]/10 leading-none text-[#a5a6ff]"
+        className="flex size-[3.5rem] shrink-0 flex-col items-center justify-center rounded-full border-2 @[48rem]:size-[4rem] border-[#6d6ff2] bg-[#6d6ff2]/10 leading-none text-[#a5a6ff]"
       >
-        <span aria-hidden="true" className={`num font-extrabold ${clock.length > 5 ? "text-[0.8rem] @[48rem]:text-[0.95rem]" : "text-[1.05rem] @[48rem]:text-[1.25rem]"}`}>{clock}</span>
-        <span aria-hidden="true" className="mt-1 max-w-[4rem] truncate text-[0.5rem] font-extrabold uppercase tracking-[0.1em]">{t("time.onPlayer")}</span>
+        <span aria-hidden="true" className={`num font-extrabold ${clock.length > 5 ? "text-[0.7rem] @[48rem]:text-[0.8rem]" : "text-[0.95rem] @[48rem]:text-[1.05rem]"}`}>{clock}</span>
+        <span aria-hidden="true" className="mt-0.5 max-w-[3.25rem] truncate text-[0.45rem] font-extrabold uppercase tracking-[0.1em]">{t("time.onPlayer")}</span>
       </div>
     );
   }
@@ -39,10 +39,10 @@ function TimerRing({ left, elapsed }: { left: number | null; elapsed: number | n
     <div
       role="timer"
       aria-label={left === 0 ? t("time.timeUp") : t("time.secondsLeft", { s: left })}
-      className={`flex size-[4rem] shrink-0 flex-col items-center justify-center rounded-full border-2 @[48rem]:size-[5rem] leading-none ${tone}`}
+      className={`flex size-[3.5rem] shrink-0 flex-col items-center justify-center rounded-full border-2 @[48rem]:size-[4rem] leading-none ${tone}`}
     >
-      <span aria-hidden="true" className="num text-[1.25rem] font-extrabold @[48rem]:text-[1.5rem]">{left}</span>
-      <span aria-hidden="true" className="mt-1 text-[0.55rem] font-extrabold uppercase tracking-[0.14em]">sec</span>
+      <span aria-hidden="true" className="num text-[1.125rem] font-extrabold @[48rem]:text-[1.25rem]">{left}</span>
+      <span aria-hidden="true" className="mt-0.5 text-[0.5rem] font-extrabold uppercase tracking-[0.14em]">sec</span>
     </div>
   );
 }
@@ -143,39 +143,39 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
           </h2>
 
           {stats.length ? (
-            <dl className="mt-5 grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-line bg-surface-2 py-1 @[46rem]:grid-cols-4">
+            <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-[1rem] border border-line bg-surface-2 @[46rem]:grid-cols-4">
               {stats.map((s, i) => (
-                <div key={s.key} className={`relative flex flex-col items-center px-2 py-3 text-center [@media(min-height:820px)]:py-4 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line @[46rem]:border-t-0" : ""} ${i === 2 ? "@[46rem]:border-l" : ""}`}>
-                  <dt className="order-1 max-w-full truncate text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-faint">{s.label}</dt>
-                  <dd className={`num order-2 mt-2 whitespace-nowrap text-[1.5rem] font-bold leading-none ${STAT_TONES[i % STAT_TONES.length]}`}>{formatStat(p.stats[s.key]) || "0"}</dd>
+                <div key={s.key} className={`relative flex flex-col items-center px-2 py-2.5 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line @[46rem]:border-t-0" : ""} ${i === 2 ? "@[46rem]:border-l" : ""}`}>
+                  <dt className="order-1 max-w-full truncate text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-faint">{s.label}</dt>
+                  <dd className={`num order-2 mt-1.5 whitespace-nowrap text-[1.25rem] font-bold leading-none ${STAT_TONES[i % STAT_TONES.length]}`}>{formatStat(p.stats[s.key]) || "0"}</dd>
                 </div>
               ))}
             </dl>
           ) : null}
 
           <div
-            className="mt-5 flex items-center justify-between gap-3 rounded-[1.5rem] border px-5 py-4 @[52rem]:px-6 [@media(min-height:820px)]:py-5"
+            className="mt-4 flex items-center justify-between gap-3 rounded-[1.125rem] border px-4 py-3 @[52rem]:px-5"
             style={{ borderColor: `${glow}55`, background: `linear-gradient(135deg, ${glow}26, ${glow}08 55%, transparent)` }}
           >
             <div className="min-w-0">
               <p className={LABEL}>{sold ? t("live.soldFor") : t("live.currentBid")}</p>
               {sold || leader ? (
-                <div className="mt-2 flex flex-wrap items-center gap-3">
+                <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                   <p className={`flex items-baseline gap-2 whitespace-nowrap ${sold ? "text-[#22c55e]" : "text-text"}`}>
-                    <Price value={sold ? f.lastResultPrice : f.currentPrice} className="text-[2.125rem] font-extrabold leading-none tracking-[-0.02em] @[52rem]:text-[2.5rem]" />
-                    <span className="text-xl font-extrabold">{unit}</span>
+                    <Price value={sold ? f.lastResultPrice : f.currentPrice} className="text-[1.625rem] font-extrabold leading-none tracking-[-0.02em] @[52rem]:text-[1.875rem]" />
+                    <span className="text-base font-extrabold">{unit}</span>
                   </p>
                   {shownTeam ? (
-                    <span className="inline-flex items-center gap-2 rounded-[0.75rem] border border-line-strong bg-surface-2 py-1.5 pl-1.5 pr-3 text-[0.8125rem] font-extrabold">
-                      <TeamMark team={shownTeam} size={26} className="rounded-[0.5rem]" />
+                    <span className="inline-flex items-center gap-2 rounded-[0.625rem] border border-line-strong bg-surface-2 py-1 pl-1 pr-2.5 text-xs font-extrabold">
+                      <TeamMark team={shownTeam} size={20} className="rounded-[0.375rem]" />
                       {shownTeam.shortName}
                     </span>
                   ) : null}
                 </div>
               ) : (
-                <p className="mt-2 flex items-baseline gap-2 whitespace-nowrap">
-                  <span className="num text-[2.125rem] font-extrabold leading-none tracking-[-0.02em]">{unsold ? "-" : "0"}</span>
-                  <span className="text-xl font-extrabold">{unsold ? t("phase.unsold") : unit}</span>
+                <p className="mt-1.5 flex items-baseline gap-2 whitespace-nowrap">
+                  <span className="num text-[1.625rem] font-extrabold leading-none tracking-[-0.02em]">{unsold ? "-" : "0"}</span>
+                  <span className="text-base font-extrabold">{unsold ? t("phase.unsold") : unit}</span>
                 </p>
               )}
             </div>
