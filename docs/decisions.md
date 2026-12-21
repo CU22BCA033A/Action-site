@@ -267,3 +267,8 @@ The intro was rebuilt around it: a blue and a red beam streak in and cross into 
 - The visitor count is shown in the live room bar, the team console, admin and the projector, as well as the site header.
 - The stage card no longer has a logo watermark (owner request); the team colour grade and stripes stay.
 - The downloadable player card is graded in the buying team's colours, with the team logo, a SOLD tag and the price box in team colours. Satori ignores `inset`, so the layers use explicit top/left/width/height.
+
+## 2026-12-21: Every sale in Recent sales; larger team logo on the download card
+
+- Recent sales lists every sold player again (owner request). Migration 0013 raises the snapshot's sales list from 12 to 300 (newest first); "Bids for this player" stays at the latest 3.
+- The downloaded card's team logo badge is larger (170px) and the watermark stronger. Logo and photo fetches now check the HTTP status, time out after 8 s and log a short error without the URL. The card is served with `no-store`, so a download is never an older design.

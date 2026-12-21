@@ -405,7 +405,7 @@ export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClos
           <p className="px-8 py-3 text-sm text-muted">{t("live.noSales")}</p>
         ) : (
           <ol className="flex flex-col gap-6 p-6">
-            {snapshot.recentSales.slice(0, 3).map((s) => {
+            {snapshot.recentSales.map((s) => {
               const team = teamById(snapshot, s.teamId);
               const role = roleInfo(snapshot, s.roleKey);
               return (

@@ -36,14 +36,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     const url = mediaUrl(path);
     if (!url) return null;
     try {
-      const raw = url.startsWith("/") ? await readFile(join(process.cwd(), "public", url)) : Buffer.from(await (await fetch(url)).arrayBuffer());
+      let raw: Buffer;
+      if (url.startsWith("/")) raw = await readFile(join(process.cwd(), "public", url));
+      else {
+        const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        raw = Buffer.from(await res.arrayBuffer());
+      }
       const png = await sharp(raw).resize(w, h, { fit, position: "top", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
       return `data:image/png;base64,${png.toString("base64")}`;
-    } catch {
+    } catch (err) {
+      // Logged without the URL; the card still renders without this image.
+      console.error(`player card: could not load ${fit === "contain" ? "team logo" : "player photo"}:`, err instanceof Error ? err.message : err);
       return null;
     }
   };
-  const [photo, logo] = await Promise.all([toPng(p.photoPath, 600, 800, "cover"), toPng(team?.logoPath, 240, 240, "contain")]);
+  const [photo, logo] = await Promise.all([toPng(p.photoPath, 600, 800, "cover"), toPng(team?.logoPath, 320, 320, "contain")]);
   const initials = p.fullName.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const unit = s.auction.pointsUnitLabel;
   // Graded in the buying team's colours, like the live stage card.
@@ -67,7 +75,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
         {/* Team logo watermark */}
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} width={720} height={720} alt="" style={{ position: "absolute", right: -200, top: 360, opacity: 0.1, transform: "rotate(-10deg)" }} />
+          <img src={logo} width={720} height={720} alt="" style={{ position: "absolute", right: -200, top: 360, opacity: 0.14, transform: "rotate(-10deg)" }} />
         ) : null}
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10, display: "flex", backgroundImage: `linear-gradient(90deg, ${c1}, ${c2})` }} />
 
@@ -78,10 +86,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
             <div style={{ marginTop: 14, width: 220, height: 6, borderRadius: 6, display: "flex", backgroundImage: `linear-gradient(90deg, ${c1}, ${c2})` }} />
           </div>
           <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ width: 128, height: 128, borderRadius: 32, display: "flex", alignItems: "center", justifyContent: "center", background: logo ? "rgba(0,0,0,0.35)" : c1, border: `3px solid ${c2}`, fontSize: 36, fontWeight: 800, color: "#ffffff" }}>
+            <div style={{ width: 170, height: 170, borderRadius: 40, display: "flex", alignItems: "center", justifyContent: "center", background: logo ? "rgba(0,0,0,0.4)" : c1, border: `4px solid ${c2}`, boxShadow: `0 20px 50px ${c1}88`, fontSize: 44, fontWeight: 800, color: "#ffffff" }}>
               {logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logo} width={100} height={100} alt="" />
+                <img src={logo} width={140} height={140} alt="" />
               ) : (
                 (team?.shortName ?? "")
               )}
@@ -132,7 +140,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const safe = p.fullName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "player";
   const headers = new Headers(image.headers);
   headers.set("Content-Disposition", `attachment; filename="${safe}-card.png"`);
-  headers.set("Cache-Control", "public, max-age=60");
+  headers.set("Cache-Control", "no-store");
   void req;
   return new Response(image.body, { status: 200, headers });
 }
