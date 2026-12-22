@@ -200,6 +200,8 @@ const en = {
     },
   },
   live: {
+    playerList: "Player list",
+    playerListError: "Could not load the players. Try again.",
     resizeTeams: "Drag to resize the teams panel. Arrow keys change the width, Enter resets it.",
     resizeActivity: "Drag to resize the activity panel. Arrow keys change the width, Enter resets it.",
     showTeamsPanel: "Show teams panel",
@@ -297,6 +299,9 @@ const en = {
     overseasCount: "{n} of {max} overseas",
     rtmCards: "{label} cards left: {n}",
     viewSquad: "View squad",
+    downloadPdf: "Download PDF",
+    squadImage: "Squad image",
+    squadPdf: "Squad PDF",
     playersTitle: "Players in {name}",
     playersIntro: "Every player in this auction, in player-number order. Filter by role, status or category.",
     searchPlayers: "Search by name or player number",

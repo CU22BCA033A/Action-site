@@ -272,3 +272,12 @@ The intro was rebuilt around it: a blue and a red beam streak in and cross into 
 
 - Recent sales lists every sold player again (owner request). Migration 0013 raises the snapshot's sales list from 12 to 300 (newest first); "Bids for this player" stays at the latest 3.
 - The downloaded card's team logo badge is larger (170px) and the watermark stronger. Logo and photo fetches now check the HTTP status, time out after 8 s and log a short error without the URL. The card is served with `no-store`, so a download is never an older design.
+
+## Revoke a sale, sale corrections from the player list, exports, pointer ring
+
+- **Revoke** reuses `app.correct_sale(..., 'return')` (migration 0014). It now also voids the player's earlier bids (`void_reason = 'sale_revoked'`), so when the player goes back on the floor the bid history and next-bid maths start clean. The team gets the points back in the same transaction. The admin re-auctions the player from the console as usual. No new path updates bids or the floor directly.
+- The correction dialog (price, team, revoke; reason required) is one shared hook, `useSaleCorrection`, used by both the Results tab and every sold or retained row of the admin player list.
+- **Player list in the room**: spectators and team owners open the full list in a dialog (`PlayerListButton`), fed by `GET /api/auctions/[slug]/players`. The data is public-safe and the same as the public players page. It loads when opened, so the live room does not pay for it up front.
+- **PDF exports** use `@react-pdf/renderer` (MIT, renders on the server, no paid service). Squads PDF: a cover, then one page per team in its colours (`?team=` gives one team). Results PDF: the sold list. Photos and logos go through sharp to PNG (react-pdf cannot read WebP); a picture that fails to load is skipped, so the export never fails. A full-page SVG background makes react-pdf push the content onto a new page, so the cover uses a plain background colour.
+- **Squad image** (`/api/auctions/[slug]/squad-image/[teamId]`): a 1080-wide PNG for social media made with `next/og`. The height grows with the squad, and it uses the team's colours, logo and player tiles.
+- **Cursor**: the custom dot and the hidden system cursor felt laggy. The system cursor now always stays visible and only a light ring follows it (transform only, faster easing, no blend mode, hover lookup only when the target changes). Tilt cards batch pointer moves to one update per frame and read their size once per hover.

@@ -19,7 +19,7 @@ export default async function PlayersPage({ params }: { params: Promise<{ id: st
         retentionsEnabled: a.retentionsEnabled,
         playerTypes: a.playerTypes,
         useNationality: a.useNationality,
-        teams: teams.map((t) => ({ id: t.id, name: t.name, shortName: t.shortName })),
+        teams: teams.map((t) => ({ id: t.id, name: t.name, shortName: t.shortName, purseTotal: t.purseTotal, purseSpent: t.purseSpent })),
       }}
     />
   );

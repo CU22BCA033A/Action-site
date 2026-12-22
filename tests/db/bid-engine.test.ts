@@ -363,6 +363,9 @@ describe("corrections and purse", () => {
     expect((await call(sql, "correct_sale", [auctionId, ap, "return", null, null, "test", "redo"])).ok).toBe(true);
     expect((await sql`select purse_spent from app.teams where id = ${t2}`)[0]!.purse_spent).toBe(0);
     expect((await sql`select status from app.auction_players where id = ${ap}`)[0]!.status).toBe("pool");
+    // Revoking cancels the old sale's bids, so a fresh auction of the player starts clean.
+    expect((await sql`select count(*)::int n from app.bids where auction_player_id = ${ap} and not voided`)[0]!.n).toBe(0);
+    expect((await sql`select count(*)::int n from app.bids where auction_player_id = ${ap} and void_reason = 'sale_revoked'`)[0]!.n).toBeGreaterThan(0);
   });
 
   it("never sets a purse below the points already spent", async () => {

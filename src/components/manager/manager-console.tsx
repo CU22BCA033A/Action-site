@@ -1,6 +1,7 @@
 "use client";
 
 import { VisitorCount } from "@/components/layout/visitor-count";
+import { PlayerListButton } from "@/components/live/player-list-dialog";
 import { ChevronDown, Gavel, LogOut, Radio, Tv } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -203,6 +204,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
             <p className="display truncate text-base font-bold uppercase">{me.name}</p>
             <p className="truncate text-xs text-muted">{a.name}</p>
           </div>
+          <PlayerListButton snapshot={snapshot} compact className="inline-flex size-10 shrink-0 items-center justify-center rounded-[0.7rem] border border-line bg-surface text-muted hover:border-line-strong hover:text-text sm:w-auto sm:gap-2 sm:px-3 sm:[&>span]:not-sr-only sm:[&>span]:text-sm sm:[&>span]:font-bold" />
           <VisitorCount />
           <ConnectionIndicator state={connection} compact />
           <Button variant="ghost" size="sm" onClick={() => setLeaveOpen(true)} icon={<LogOut className="size-4" aria-hidden="true" />} aria-label={t("common.leaveAuction")}>

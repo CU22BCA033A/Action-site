@@ -198,6 +198,8 @@ const kn: Dictionary = {
     },
   },
   live: {
+    playerList: "ಆಟಗಾರರ ಪಟ್ಟಿ",
+    playerListError: "ಆಟಗಾರರನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     resizeTeams: "ತಂಡಗಳ ಫಲಕದ ಅಗಲ ಬದಲಿಸಲು ಎಳೆಯಿರಿ. ಬಾಣದ ಕೀಲಿಗಳು ಅಗಲ ಬದಲಿಸುತ್ತವೆ, Enter ಮೊದಲಿನಂತೆ ಮಾಡುತ್ತದೆ.",
     resizeActivity: "ಚಟುವಟಿಕೆ ಫಲಕದ ಅಗಲ ಬದಲಿಸಲು ಎಳೆಯಿರಿ. ಬಾಣದ ಕೀಲಿಗಳು ಅಗಲ ಬದಲಿಸುತ್ತವೆ, Enter ಮೊದಲಿನಂತೆ ಮಾಡುತ್ತದೆ.",
     showTeamsPanel: "ತಂಡಗಳ ಫಲಕ ತೋರಿಸಿ",
@@ -295,6 +297,9 @@ const kn: Dictionary = {
     overseasCount: "{max} ರಲ್ಲಿ {n} ವಿದೇಶಿ",
     rtmCards: "ಉಳಿದ {label} ಕಾರ್ಡ್‌ಗಳು: {n}",
     viewSquad: "ತಂಡ ನೋಡಿ",
+    downloadPdf: "PDF ಡೌನ್‌ಲೋಡ್",
+    squadImage: "ತಂಡದ ಚಿತ್ರ",
+    squadPdf: "ತಂಡದ PDF",
     playersTitle: "{name} ನ ಆಟಗಾರರು",
     playersIntro: "ಈ ಹರಾಜಿನ ಎಲ್ಲ ಆಟಗಾರರು, ಆಟಗಾರರ ಸಂಖ್ಯೆಯ ಕ್ರಮದಲ್ಲಿ. ಪಾತ್ರ, ಸ್ಥಿತಿ ಅಥವಾ ವರ್ಗದ ಮೂಲಕ ಆರಿಸಿ.",
     searchPlayers: "ಹೆಸರು ಅಥವಾ ಆಟಗಾರರ ಸಂಖ್ಯೆಯ ಮೂಲಕ ಹುಡುಕಿ",

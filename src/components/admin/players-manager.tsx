@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, FileUp, Lock, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
+import { Camera, FileUp, Lock, Pencil, Plus, Search, Trash2, Undo2, Upload } from "lucide-react";
 import { shrinkFileInput, shrinkImage } from "@/lib/client/shrink-image";
 import { useMemo, useState } from "react";
 import { PlayerAvatar, RoleChip } from "@/components/auction/identity";
@@ -16,6 +16,7 @@ import { formatPoints } from "@/lib/format";
 import type { SportConfig } from "@/lib/sports/config";
 import { slugify } from "./new-auction-form";
 import { PlayerTypeFields } from "./player-type-fields";
+import { useSaleCorrection } from "./sale-correction";
 import { useAdminAction } from "./use-admin-action";
 
 type Ctx = {
@@ -28,7 +29,7 @@ type Ctx = {
   retentionsEnabled: boolean;
   playerTypes: string[];
   useNationality: boolean;
-  teams: Pick<AdminTeam, "id" | "name" | "shortName">[];
+  teams: Pick<AdminTeam, "id" | "name" | "shortName" | "purseTotal" | "purseSpent">[];
 };
 
 export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: Ctx }) {
@@ -44,6 +45,8 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
   const roles = ctx.config.roles;
   const sets = useMemo(() => [...new Set(players.map((p) => p.setName))], [players]);
   const teamName = (id: string | null) => ctx.teams.find((t) => t.id === id)?.name ?? "";
+  // After a sale: edit the price, move the team, or revoke the sale, right from the list.
+  const correction = useSaleCorrection({ auctionId: ctx.auctionId, unit: ctx.unit, teams: ctx.teams });
 
   const filtered = players.filter((p) => {
     const term = q.trim().toLowerCase();
@@ -166,6 +169,13 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
                           Retain
                         </Button>
                       ) : null}
+                      {p.status === "sold" || p.status === "retained" ? (
+                        <>
+                          <Button size="sm" variant="secondary" onClick={() => correction.open(p, "price")} aria-label={`Change the price for ${p.fullName}`}>Edit price</Button>
+                          <Button size="sm" variant="secondary" onClick={() => correction.open(p, "move")} aria-label={`Move ${p.fullName} to another team`}>Change team</Button>
+                          <Button size="sm" variant="danger" onClick={() => correction.open(p, "return")} icon={<Undo2 className="size-4" aria-hidden="true" />} aria-label={`Revoke the sale of ${p.fullName}`}>Revoke</Button>
+                        </>
+                      ) : null}
                       <Button size="sm" onClick={() => setEditing(p)} icon={<Pencil className="size-4" aria-hidden="true" />} aria-label={`Edit ${p.fullName}`}>
                         Edit
                       </Button>
@@ -199,6 +209,7 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
       {dialog === "bulkSet" || dialog === "bulkPrice" || dialog === "bulkDelete" ? (
         <BulkDialog kind={dialog} ids={[...selected]} ctx={ctx} sets={sets} onClose={(done) => { setDialog(null); if (done) { setSelected(new Set()); } }} />
       ) : null}
+      {correction.dialog}
       {retaining ? <RetainDialog player={retaining} ctx={ctx} onClose={() => { setRetaining(null); }} /> : null}
     </div>
   );

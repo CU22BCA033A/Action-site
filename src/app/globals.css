@@ -1099,11 +1099,7 @@ span.scramble { display: inline-block; }
 }
 .tilt:hover > .tilt-spot { opacity: 1; }
 
-/* Custom cursor (fine pointers only). The native cursor is hidden only after
-   the custom one has drawn, and form fields keep the text caret. */
-@media (pointer: fine) {
-  html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role="button"], html.has-cursor summary, html.has-cursor label { cursor: none; }
-}
+/* Pointer ring: the system cursor always stays visible (see fx/cursor.tsx). */
 
 /* Failsafe: the intro overlay can never block the page if JavaScript stops. */
 @keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }

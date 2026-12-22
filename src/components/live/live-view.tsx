@@ -1,6 +1,7 @@
 "use client";
 
 import { VisitorCount } from "@/components/layout/visitor-count";
+import { PlayerListButton } from "./player-list-dialog";
 import { BarChart3, ChevronDown, Download, Eye, History, Home, ListOrdered, PanelLeft, PanelRight, Projector, Radio, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
@@ -181,6 +182,7 @@ function RoomTopBar({ panels, onToggle }: { panels: Panels; onToggle: (k: keyof 
         </span>
       ) : null}
       <VisitorCount />
+      <PlayerListButton snapshot={snapshot} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[0.7rem] border border-line bg-surface px-3 text-sm font-bold text-muted hover:border-line-strong hover:text-text" />
       <span aria-hidden="true" className="hidden h-6 w-px bg-line sm:block" />
       <button
         type="button"

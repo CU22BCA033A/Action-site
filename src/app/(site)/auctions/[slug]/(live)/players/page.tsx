@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PlayersBrowser } from "@/components/auction/players-browser";
 import { LiveRefresh } from "@/components/live/live-refresh";
-import { getPublicSnapshot, listAuctionPlayers } from "@/lib/data/public";
+import { getPublicSnapshot, listBrowserPlayers } from "@/lib/data/public";
 import { getT } from "@/lib/i18n/server";
 import { pageMeta } from "@/lib/site";
 
@@ -20,7 +20,7 @@ export default async function PlayersPage({ params }: Props) {
   const s = await getPublicSnapshot(slug);
   if (!s) return null; // The layout shows "not found" or "not published yet".
   const { t } = await getT();
-  const players = await listAuctionPlayers(s.auction.id);
+  const players = await listBrowserPlayers(s.auction.id);
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <LiveRefresh />
@@ -29,11 +29,7 @@ export default async function PlayersPage({ params }: Props) {
       <PlayersBrowser
         config={s.auction.sportConfig}
         teams={s.teams.map((x) => ({ id: x.id, name: x.name, shortName: x.shortName, logoPath: x.logoPath, primaryColor: x.primaryColor }))}
-        players={players.map((p) => ({
-          id: p.id, lotNo: p.lotNo, fullName: p.fullName, photoPath: p.photoPath, roleKey: p.roleKey, subRole: p.subRole,
-          category: p.category, nationalityGroup: p.nationalityGroup, status: p.status, basePrice: p.basePrice,
-          soldPrice: p.soldPrice, soldToTeamId: p.soldToTeamId, setName: p.setName,
-        }))}
+        players={players}
       />
     </div>
   );

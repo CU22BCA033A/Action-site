@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Trophy, Users } from "lucide-react";
+import { ArrowLeft, Download, FileText, ImageDown, Trophy, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
@@ -36,14 +36,20 @@ export default async function SquadsPage({ params, searchParams }: Props) {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <LiveRefresh />
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 className="text-3xl">{t("auction.squadsTitle")}</h2>
             <p className="mt-2 max-w-2xl text-muted">{t("auction.squadsIntro")}</p>
           </div>
+          <div className="flex flex-wrap gap-2">
           <a href={`/api/auctions/${slug}/export/squads`} className={buttonClass("secondary", "sm")}>
             <Download className="size-4" aria-hidden="true" />
             {t("auction.exportSquads")}
           </a>
+          <a href={`/api/auctions/${slug}/export/squads-pdf`} className={buttonClass("secondary", "sm")} download>
+            <FileText className="size-4" aria-hidden="true" />
+            {t("auction.downloadPdf")}
+          </a>
+          </div>
         </div>
         {s.teams.length === 0 ? (
           <p className="mt-8 text-muted">{t("live.noTeams")}</p>
@@ -92,6 +98,16 @@ export default async function SquadsPage({ params, searchParams }: Props) {
               {t("auction.teamPlayers", { n: players.length })} / {t("auction.teamRemaining", { left: formatPoints(selected.purseLeft), unit })}
             </p>
           </div>
+        </div>
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          <a href={`/api/auctions/${slug}/squad-image/${selected.id}`} className={buttonClass("primary", "sm")} download>
+            <ImageDown className="size-4" aria-hidden="true" />
+            {t("auction.squadImage")}
+          </a>
+          <a href={`/api/auctions/${slug}/export/squads-pdf?team=${selected.id}`} className={buttonClass("secondary", "sm")} download>
+            <FileText className="size-4" aria-hidden="true" />
+            {t("auction.squadPdf")}
+          </a>
         </div>
       </div>
 

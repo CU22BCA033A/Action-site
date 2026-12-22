@@ -28,9 +28,14 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   reactStrictMode: true,
-  serverExternalPackages: ["@node-rs/argon2", "sharp"],
+  serverExternalPackages: ["@node-rs/argon2", "sharp", "@react-pdf/renderer"],
   // The player card route reads its fonts from disk; ship them with that function.
-  outputFileTracingIncludes: { "/api/auctions/[slug]/card/[auctionPlayerId]": ["./src/assets/card/**", "./src/assets/brand/emblem-256.png"] },
+  outputFileTracingIncludes: {
+    "/api/auctions/[slug]/card/[auctionPlayerId]": ["./src/assets/card/**", "./src/assets/brand/emblem-256.png"],
+    "/api/auctions/[slug]/export/squads-pdf": ["./src/assets/card/**", "./src/assets/brand/emblem-256.png"],
+    "/api/auctions/[slug]/export/results-pdf": ["./src/assets/card/**", "./src/assets/brand/emblem-256.png"],
+    "/api/auctions/[slug]/squad-image/[teamId]": ["./src/assets/card/**", "./src/assets/brand/emblem-256.png"],
+  },
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },
     // Upgrades are done deliberately and tested; do not let `next dev` stop

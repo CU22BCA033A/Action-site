@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlayerAvatar, TeamMark } from "@/components/auction/identity";
@@ -79,10 +79,16 @@ export default async function ResultsPage({ params }: Props) {
           <h2 className="text-2xl">{t("auction.resultsTitle", { name: s.auction.name })}</h2>
           <p className="mt-2 text-sm text-muted">{t("common.lastUpdated", { date: formatDateTime(updated, locale) })}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
         <a href={`/api/auctions/${slug}/export/results`} className={buttonClass("secondary", "md")} download>
           <Download className="size-4" aria-hidden="true" />
           {t("auction.downloadCsv")}
         </a>
+        <a href={`/api/auctions/${slug}/export/results-pdf`} className={buttonClass("secondary", "md")} download>
+          <FileText className="size-4" aria-hidden="true" />
+          {t("auction.downloadPdf")}
+        </a>
+        </div>
       </div>
 
       <section className="mt-8" aria-labelledby="sold-heading">

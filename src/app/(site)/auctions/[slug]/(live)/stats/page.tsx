@@ -1,4 +1,4 @@
-import { Award, BarChart3, Download, Target, TrendingUp, Users } from "lucide-react";
+import { Award, BarChart3, Download, FileText, Target, TrendingUp, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
@@ -49,10 +49,16 @@ export default async function StatsPage({ params }: Props) {
           <BarChart3 className="size-7 text-accent-text" aria-hidden="true" />
           {t("stats.heading")}
         </h2>
+        <div className="flex flex-wrap gap-2">
         <a href={`/api/auctions/${slug}/export/results`} className={buttonClass("secondary", "md")} download>
           <Download className="size-4" aria-hidden="true" />
           {t("stats.export")}
         </a>
+        <a href={`/api/auctions/${slug}/export/results-pdf`} className={buttonClass("secondary", "md")} download>
+          <FileText className="size-4" aria-hidden="true" />
+          {t("auction.downloadPdf")}
+        </a>
+        </div>
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

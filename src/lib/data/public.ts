@@ -162,3 +162,13 @@ export async function getAuctionStats(auctionId: string) {
   const rows = await db()<{ s: import("@/lib/live/types").AuctionStats }[]>`select app.auction_stats(${auctionId}) as s`;
   return rows[0]!.s;
 }
+
+/** The public player list in the shape the players browser uses (page and in-room list). */
+export async function listBrowserPlayers(auctionId: string) {
+  const players = await listAuctionPlayers(auctionId);
+  return players.map((p) => ({
+    id: p.id, lotNo: p.lotNo, fullName: p.fullName, photoPath: p.photoPath, roleKey: p.roleKey, subRole: p.subRole,
+    category: p.category, nationalityGroup: p.nationalityGroup, playerType: p.playerType, capped: p.capped, status: p.status,
+    basePrice: p.basePrice, soldPrice: p.soldPrice, soldToTeamId: p.soldToTeamId, setName: p.setName,
+  }));
+}

@@ -198,6 +198,8 @@ const hi: Dictionary = {
     },
   },
   live: {
+    playerList: "खिलाड़ियों की सूची",
+    playerListError: "खिलाड़ी लोड नहीं हो सके। फिर से कोशिश करें।",
     resizeTeams: "टीम पैनल की चौड़ाई बदलने के लिए खींचें। तीर कुंजियाँ चौड़ाई बदलती हैं, Enter पहले जैसा कर देता है।",
     resizeActivity: "गतिविधि पैनल की चौड़ाई बदलने के लिए खींचें। तीर कुंजियाँ चौड़ाई बदलती हैं, Enter पहले जैसा कर देता है।",
     showTeamsPanel: "टीम पैनल दिखाएँ",
@@ -295,6 +297,9 @@ const hi: Dictionary = {
     overseasCount: "{max} में से {n} विदेशी",
     rtmCards: "बचे {label} कार्ड: {n}",
     viewSquad: "टीम देखें",
+    downloadPdf: "PDF डाउनलोड करें",
+    squadImage: "टीम की इमेज",
+    squadPdf: "टीम PDF",
     playersTitle: "{name} के खिलाड़ी",
     playersIntro: "इस नीलामी के सभी खिलाड़ी, खिलाड़ी संख्या के क्रम में। भूमिका, स्थिति या श्रेणी से छाँटें।",
     searchPlayers: "नाम या खिलाड़ी संख्या से खोजें",
