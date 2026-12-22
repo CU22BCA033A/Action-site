@@ -3,9 +3,10 @@
 import { Download, FileText, Printer, Wrench } from "lucide-react";
 import { PlayerAvatar, TeamMark } from "@/components/auction/identity";
 import { Badge } from "@/components/ui/badges";
-import { ButtonLink, Button } from "@/components/ui/button";
+import { ButtonLink, Button, buttonClass } from "@/components/ui/button";
 import type { AdminPlayer, AdminTeam } from "@/lib/admin/queries";
 import { formatPoints } from "@/lib/format";
+import { DownloadLink } from "@/components/ui/download-link";
 import { useSaleCorrection } from "./sale-correction";
 
 export function ResultsManager({ players, teams, ctx }: { players: AdminPlayer[]; teams: AdminTeam[]; ctx: { auctionId: string; slug: string; unit: string; status: string } }) {
@@ -20,9 +21,9 @@ export function ResultsManager({ players, teams, ctx }: { players: AdminPlayer[]
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">{done.length} sold or retained, {unsold.length} unsold. Corrections recalculate both teams&apos; purses and squads together.</p>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink href={`/api/auctions/${ctx.slug}/export/results`} icon={<Download className="size-4" aria-hidden="true" />}>Results CSV</ButtonLink>
-          <ButtonLink href={`/api/auctions/${ctx.slug}/export/results-pdf`} icon={<FileText className="size-4" aria-hidden="true" />}>Results PDF</ButtonLink>
-          <ButtonLink href={`/api/auctions/${ctx.slug}/export/squads-pdf`} icon={<FileText className="size-4" aria-hidden="true" />}>Squads PDF</ButtonLink>
+          <DownloadLink href={`/api/auctions/${ctx.slug}/export/results`} className={buttonClass("secondary", "md")}><Download className="size-4" aria-hidden="true" />Results CSV</DownloadLink>
+          <DownloadLink href={`/api/auctions/${ctx.slug}/export/results-pdf`} className={buttonClass("secondary", "md")}><FileText className="size-4" aria-hidden="true" />Results PDF</DownloadLink>
+          <DownloadLink href={`/api/auctions/${ctx.slug}/export/squads-pdf`} className={buttonClass("secondary", "md")}><FileText className="size-4" aria-hidden="true" />Squads PDF</DownloadLink>
           <ButtonLink href={`/admin/auctions/${ctx.auctionId}/results/print`} target="_blank" icon={<Printer className="size-4" aria-hidden="true" />}>Print or save as PDF</ButtonLink>
         </div>
       </div>

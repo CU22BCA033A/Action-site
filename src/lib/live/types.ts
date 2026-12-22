@@ -153,6 +153,17 @@ export type Snapshot = {
   queue: QueueEntry[];
   recentSales: SaleEntry[];
   serverTime: string;
+  /** A contract signing on the floor, waiting for every other team to agree. */
+  contract?: LiveContract | null;
+};
+
+export type LiveContract = {
+  id: string;
+  auctionPlayerId: string;
+  teamId: string;
+  amount: number;
+  agreedTeamIds: string[];
+  pending: number;
 };
 
 /** Realtime event payload. Kept tiny to stay inside free-tier limits. */

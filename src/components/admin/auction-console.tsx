@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, FormStatus, Input, Select, SelectWrap } from "@/components/ui/field";
 import { floorAction, type FloorInput } from "@/lib/admin/actions/floor";
+import { ContractsConsole } from "./contracts-console";
 import type { ConsoleSnapshot, PoolEntry } from "@/lib/admin/console-data";
 import { formatClock, formatPoints } from "@/lib/format";
 import type { EngineResult } from "@/lib/live/types";
@@ -137,6 +138,16 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
             <h2 id="floor-title" className="text-xl">Auction floor</h2>
             <ConnectionIndicator state={connection} />
           </div>
+
+          <ContractsConsole
+            snapshot={snapshot}
+            auctionId={auctionId}
+            onResult={(res) => {
+              if (res.floor) applyFloor(res.floor);
+              setFeedback({ ok: res.ok, text: res.message });
+              void refetch();
+            }}
+          />
 
           {/* Player on the floor */}
           <div className={`overflow-hidden ${f.phase === "live" ? "card-gold pulse-gold" : "card"}`}>

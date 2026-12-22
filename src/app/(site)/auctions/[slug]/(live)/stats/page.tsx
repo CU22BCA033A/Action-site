@@ -1,3 +1,4 @@
+import { DownloadLink } from "@/components/ui/download-link";
 import { Award, BarChart3, Download, FileText, Target, TrendingUp, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,14 +51,14 @@ export default async function StatsPage({ params }: Props) {
           {t("stats.heading")}
         </h2>
         <div className="flex flex-wrap gap-2">
-        <a href={`/api/auctions/${slug}/export/results`} className={buttonClass("secondary", "md")} download>
+        <DownloadLink href={`/api/auctions/${slug}/export/results`} className={buttonClass("secondary", "md")}>
           <Download className="size-4" aria-hidden="true" />
           {t("stats.export")}
-        </a>
-        <a href={`/api/auctions/${slug}/export/results-pdf`} className={buttonClass("secondary", "md")} download>
+        </DownloadLink>
+        <DownloadLink href={`/api/auctions/${slug}/export/results-pdf`} className={buttonClass("secondary", "md")}>
           <FileText className="size-4" aria-hidden="true" />
           {t("auction.downloadPdf")}
-        </a>
+        </DownloadLink>
         </div>
       </div>
 

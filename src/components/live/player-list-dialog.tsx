@@ -18,10 +18,12 @@ export function PlayerListButton({
   snapshot,
   className = "",
   compact = false,
+  newTab = false,
 }: {
   snapshot: Snapshot;
   className?: string;
   compact?: boolean;
+  newTab?: boolean;
 }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
@@ -105,6 +107,7 @@ export function PlayerListButton({
             ) : open ? (
               <PlayersBrowser
                 players={players}
+                newTab={newTab}
                 config={snapshot.auction.sportConfig}
                 teams={snapshot.teams.map((x) => ({
                   id: x.id,

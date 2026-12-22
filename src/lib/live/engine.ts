@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { broadcast } from "./broadcast";
-import type { BidEntry, EngineResult, FloorState, Snapshot } from "./types";
+import type { BidEntry, EngineResult, FloorState, LiveContract, Snapshot } from "./types";
 
 /** Allow-list of engine functions callable from server code. */
 type EngineFn =
@@ -24,7 +24,12 @@ type EngineFn =
   | "retain_player"
   | "update_auction_settings"
   | "admin_delete_players"
-  | "admin_delete_team";
+  | "admin_delete_team"
+  | "contract_request"
+  | "contract_open"
+  | "contract_agree"
+  | "contract_complete"
+  | "contract_cancel";
 
 export async function callEngine(fn: EngineFn, args: unknown[]): Promise<EngineResult> {
   const placeholders = args.map((_, i) => `$${i + 1}`).join(", ");
@@ -62,8 +67,9 @@ async function latestBid(auctionId: string): Promise<BidEntry | null> {
 }
 
 export async function getSnapshot(auctionId: string): Promise<Snapshot | null> {
-  const rows = await db()<{ s: Snapshot | null }[]>`select app.public_snapshot(${auctionId}) as s`;
-  return rows[0]?.s ?? null;
+  const rows = await db()<{ s: Snapshot | null; c: LiveContract | null }[]>`select app.public_snapshot(${auctionId}) as s, app.contract_json(${auctionId}) as c`;
+  const s = rows[0]?.s;
+  return s ? { ...s, contract: rows[0]?.c ?? null } : null;
 }
 
 export async function getFloor(auctionId: string): Promise<FloorState | null> {

@@ -50,6 +50,14 @@ export async function createRoom(sql: Sql) {
   return { auctionId, slug, teams, players, code };
 }
 
+/** Gives a team its own access code (createRoom only makes one for the first team). */
+export async function addCode(sql: Sql, teamId: string) {
+  const raw = Array.from({ length: 10 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
+  const code = `${raw.slice(0, 5)}-${raw.slice(5)}`;
+  await sql`insert into app.team_access_codes(team_id, code_hash, code_hint) values (${teamId}, ${codeHash(code)}, ${code.slice(-4)})`;
+  return code;
+}
+
 /** Puts a player on the floor and opens bidding, through the bid engine. */
 export async function openPlayer(sql: Sql, auctionId: string, auctionPlayerId: string) {
   const moved = await call(sql, "move_to_floor", [auctionId, auctionPlayerId, await floorVersion(sql, auctionId), "e2e"]);

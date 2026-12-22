@@ -1,3 +1,4 @@
+import { DownloadLink } from "@/components/ui/download-link";
 import { ArrowLeft, Download, FileText, ImageDown, Trophy, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,14 +42,14 @@ export default async function SquadsPage({ params, searchParams }: Props) {
             <p className="mt-2 max-w-2xl text-muted">{t("auction.squadsIntro")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-          <a href={`/api/auctions/${slug}/export/squads`} className={buttonClass("secondary", "sm")}>
+          <DownloadLink href={`/api/auctions/${slug}/export/squads`} className={buttonClass("secondary", "sm")}>
             <Download className="size-4" aria-hidden="true" />
             {t("auction.exportSquads")}
-          </a>
-          <a href={`/api/auctions/${slug}/export/squads-pdf`} className={buttonClass("secondary", "sm")} download>
+          </DownloadLink>
+          <DownloadLink href={`/api/auctions/${slug}/export/squads-pdf`} className={buttonClass("secondary", "sm")}>
             <FileText className="size-4" aria-hidden="true" />
             {t("auction.downloadPdf")}
-          </a>
+          </DownloadLink>
           </div>
         </div>
         {s.teams.length === 0 ? (
@@ -100,14 +101,14 @@ export default async function SquadsPage({ params, searchParams }: Props) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2 sm:ml-auto">
-          <a href={`/api/auctions/${slug}/squad-image/${selected.id}`} className={buttonClass("primary", "sm")} download>
+          <DownloadLink href={`/api/auctions/${slug}/squad-image/${selected.id}`} className={buttonClass("primary", "sm")}>
             <ImageDown className="size-4" aria-hidden="true" />
             {t("auction.squadImage")}
-          </a>
-          <a href={`/api/auctions/${slug}/export/squads-pdf?team=${selected.id}`} className={buttonClass("secondary", "sm")} download>
+          </DownloadLink>
+          <DownloadLink href={`/api/auctions/${slug}/export/squads-pdf?team=${selected.id}`} className={buttonClass("secondary", "sm")}>
             <FileText className="size-4" aria-hidden="true" />
             {t("auction.squadPdf")}
-          </a>
+          </DownloadLink>
         </div>
       </div>
 

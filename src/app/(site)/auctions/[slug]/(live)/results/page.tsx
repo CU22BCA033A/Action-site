@@ -1,3 +1,4 @@
+import { DownloadLink } from "@/components/ui/download-link";
 import { Download, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -80,14 +81,14 @@ export default async function ResultsPage({ params }: Props) {
           <p className="mt-2 text-sm text-muted">{t("common.lastUpdated", { date: formatDateTime(updated, locale) })}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-        <a href={`/api/auctions/${slug}/export/results`} className={buttonClass("secondary", "md")} download>
+        <DownloadLink href={`/api/auctions/${slug}/export/results`} className={buttonClass("secondary", "md")}>
           <Download className="size-4" aria-hidden="true" />
           {t("auction.downloadCsv")}
-        </a>
-        <a href={`/api/auctions/${slug}/export/results-pdf`} className={buttonClass("secondary", "md")} download>
+        </DownloadLink>
+        <DownloadLink href={`/api/auctions/${slug}/export/results-pdf`} className={buttonClass("secondary", "md")}>
           <FileText className="size-4" aria-hidden="true" />
           {t("auction.downloadPdf")}
-        </a>
+        </DownloadLink>
         </div>
       </div>
 

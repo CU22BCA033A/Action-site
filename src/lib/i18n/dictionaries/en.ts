@@ -5,6 +5,9 @@
  */
 const en = {
   common: {
+    downloading: "Downloading. Please wait.",
+    downloadDone: "Download ready. Check your downloads.",
+    downloadFailed: "The download failed. Try again.",
     loading: "Loading",
     save: "Save",
     saving: "Saving",
@@ -198,6 +201,23 @@ const en = {
       NOT_AUTHORISED: "You cannot do that. Join again with your access code.",
       DUPLICATE: "This bid was already placed.",
     },
+  },
+  contract: {
+    noBidding: "This player is up for a contract signing. There is no bidding.",
+    onFloor: "Contract signing",
+    headline: "{team} wants to sign {player} on contract",
+    thisPlayer: "this player",
+    allAgreed: "Every team has agreed. The admin will complete the signing.",
+    progress: "{agreed} of {total} teams have agreed",
+    agreed: "Agreed",
+    waiting: "Waiting",
+    yours: "This is your request. Waiting for the other teams to agree.",
+    youAgreed: "You have agreed.",
+    agree: "I agree",
+    sending: "Sending",
+    request: "Request contract",
+    requestHint: "Ask the admin to sign this player for {team} on contract. The admin sets the amount and every other team must agree.",
+    requested: "Request sent. The admin will set the amount and put it on the floor.",
   },
   live: {
     playerList: "Player list",

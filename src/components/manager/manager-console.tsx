@@ -1,6 +1,7 @@
 "use client";
 
 import { VisitorCount } from "@/components/layout/visitor-count";
+import { ContractPanel } from "@/components/live/contract-panel";
 import { PlayerListButton } from "@/components/live/player-list-dialog";
 import { ChevronDown, Gavel, LogOut, Radio, Tv } from "lucide-react";
 import Link from "next/link";
@@ -94,6 +95,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
   const reason = (() => {
     if (connection !== "connected") return t("connection.bidsPaused");
     if (lotFinished) return t("live.waitingBody");
+    if (snapshot.contract && p?.auctionPlayerId === snapshot.contract.auctionPlayerId) return t("contract.noBidding");
     switch (block.kind) {
       case "ok":
         return null;
@@ -152,6 +154,25 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
     }
   }
 
+  async function agreeContract() {
+    const k = snapshot.contract;
+    if (!k || pending !== null) return;
+    setPending(k.amount);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/manager/contract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "agree", contractId: k.id }) });
+      const r = (await res.json()) as { ok: boolean; code: string; message: string };
+      if (res.status === 401) router.replace("/join?ended=1");
+      setFeedback({ kind: r.ok ? "ok" : "error", text: r.message || t("errors.generic") });
+      void refetch();
+    } catch {
+      setFeedback({ kind: "error", text: t("errors.network") });
+    } finally {
+      setPending(null);
+    }
+  }
+
+  const contractPanel = <ContractPanel snapshot={snapshot} meTeamId={me.id} busy={pending !== null} onAgree={agreeContract} />;
   const needs = roleNeeds(a.roleMinimums, me.roleCounts);
   const rulesChanged = a.settingsVersion > seenSettings;
 
@@ -204,7 +225,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
             <p className="display truncate text-base font-bold uppercase">{me.name}</p>
             <p className="truncate text-xs text-muted">{a.name}</p>
           </div>
-          <PlayerListButton snapshot={snapshot} compact className="inline-flex size-10 shrink-0 items-center justify-center rounded-[0.7rem] border border-line bg-surface text-muted hover:border-line-strong hover:text-text sm:w-auto sm:gap-2 sm:px-3 sm:[&>span]:not-sr-only sm:[&>span]:text-sm sm:[&>span]:font-bold" />
+          <PlayerListButton snapshot={snapshot} compact newTab className="inline-flex size-10 shrink-0 items-center justify-center rounded-[0.7rem] border border-line bg-surface text-muted hover:border-line-strong hover:text-text sm:w-auto sm:gap-2 sm:px-3 sm:[&>span]:not-sr-only sm:[&>span]:text-sm sm:[&>span]:font-bold" />
           <VisitorCount />
           <ConnectionIndicator state={connection} compact />
           <Button variant="ghost" size="sm" onClick={() => setLeaveOpen(true)} icon={<LogOut className="size-4" aria-hidden="true" />} aria-label={t("common.leaveAuction")}>
@@ -226,6 +247,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
         bid={roomBid}
         below={
           <>
+            {contractPanel}
             <RtmPanel snapshot={snapshot} meId={me.id} busy={pending !== null} onAction={rtm} />
           </>
         }
@@ -276,8 +298,8 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
           </section>
         )}
 
+        {contractPanel}
         <RtmPanel snapshot={snapshot} meId={me.id} busy={pending !== null} onAction={rtm} />
-
 
         <details className="card group">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">

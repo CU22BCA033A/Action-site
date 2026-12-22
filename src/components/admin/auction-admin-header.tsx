@@ -39,8 +39,11 @@ const moves: Record<Status, { to: Status; label: string; icon: typeof Play; prim
 
 export function AuctionAdminHeader({
   auction,
+  contractRequests = 0,
 }: {
   auction: { id: string; name: string; slug: string; status: Status; sportName: string; rehearsal: boolean; isPublic: boolean };
+  /** Contract requests from team owners waiting for the admin (shown on the Console tab). */
+  contractRequests?: number;
 }) {
   const pathname = usePathname();
   const [confirm, setConfirm] = useState<(typeof moves)[Status][number] | null>(null);
@@ -92,6 +95,11 @@ export function AuctionAdminHeader({
                   className="inline-flex h-11 items-center border-b-2 border-transparent px-3 text-sm font-semibold text-muted hover:border-line-strong hover:text-text aria-[current=page]:border-accent aria-[current=page]:text-text"
                 >
                   {t.label}
+                  {t.href === `${base}/console` && contractRequests > 0 ? (
+                    <span className="num ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-live px-1.5 text-xs font-bold text-white" aria-label={`${contractRequests} contract request${contractRequests === 1 ? "" : "s"}`}>
+                      {contractRequests}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             ))}

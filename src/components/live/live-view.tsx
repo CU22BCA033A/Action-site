@@ -1,6 +1,8 @@
 "use client";
 
+import { DownloadLink } from "@/components/ui/download-link";
 import { VisitorCount } from "@/components/layout/visitor-count";
+import { ContractPanel } from "./contract-panel";
 import { PlayerListButton } from "./player-list-dialog";
 import { BarChart3, ChevronDown, Download, Eye, History, Home, ListOrdered, PanelLeft, PanelRight, Projector, Radio, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
@@ -343,6 +345,7 @@ export function FloorPanel() {
       <section aria-label={t("live.tab.live")} className="flex min-h-0 flex-1 flex-col gap-4 p-4 sm:p-6 xl:overflow-y-auto 2xl:px-10 2xl:py-8">
         <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
         <RoomStage snapshot={snapshot} timerLeft={left} lotSeconds={lotSeconds} />
+        <ContractPanel snapshot={snapshot} />
         {f.phase === "rtm_pending" && rtmTeam ? (
           <p className="card border-paused px-4 py-3 text-sm font-semibold">
             {t(`live.rtm.${f.rtmStage ?? "offered"}`, { label: snapshot.auction.rtmLabel, team: rtmTeam.name, leader: leader?.name ?? "" })}
@@ -422,14 +425,12 @@ export function ActivityFeed({ snapshot, onClose }: { snapshot: Snapshot; onClos
                     price={s.price}
                     unit={unit}
                   />
-                  <a
-                    href={`/api/auctions/${snapshot.auction.slug}/card/${s.auctionPlayerId}`}
-                    download
+                  <DownloadLink href={`/api/auctions/${snapshot.auction.slug}/card/${s.auctionPlayerId}`}
                     className="mt-3 flex h-12 items-center justify-center gap-2 rounded-[1rem] border border-line bg-surface text-sm font-semibold text-muted hover:border-line-strong hover:text-text"
                   >
                     <Download className="size-4" aria-hidden="true" />
                     {t("live.saveCard")}
-                  </a>
+                  </DownloadLink>
                 </li>
               );
             })}

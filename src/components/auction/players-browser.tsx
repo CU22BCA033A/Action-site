@@ -33,7 +33,7 @@ type Team = { id: string; name: string; shortName: string; logoPath: string | nu
  * Filterable player list in player-number order. The filters come from
  * the sport configuration, never from code.
  */
-export function PlayersBrowser({ players, config, teams }: { players: BrowserPlayer[]; config: SportConfig; teams: Team[] }) {
+export function PlayersBrowser({ players, config, teams, newTab = false }: { players: BrowserPlayer[]; config: SportConfig; teams: Team[]; newTab?: boolean }) {
   const { t } = useI18n();
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
@@ -158,7 +158,7 @@ export function PlayersBrowser({ players, config, teams }: { players: BrowserPla
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-2">
-                          <Link href={`/players/${p.id}`} className="truncate font-bold hover:underline">
+                          <Link href={`/players/${p.id}`} target={newTab ? "_blank" : undefined} className="truncate font-bold hover:underline">
                             {p.fullName}
                           </Link>
                         </p>

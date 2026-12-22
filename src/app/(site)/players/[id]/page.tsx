@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayerAvatar, RoleChip, TeamMark } from "@/components/auction/identity";
 import { Badge, statusTone } from "@/components/ui/badges";
+import { RequestContract } from "@/components/manager/request-contract";
+import { getTeamSession } from "@/lib/auth/team";
 import { getPublicPlayer } from "@/lib/data/public";
+import { db } from "@/lib/db";
 import { formatPoints, formatStat } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { pageMeta } from "@/lib/site";
@@ -30,6 +33,17 @@ export default async function PlayerPage({ params }: Props) {
   const p = data.player;
   const config = p.sportConfig;
   const ri = Math.max(0, config.roles.findIndex((r) => r.key === p.roleKey));
+  // A signed-in team owner can ask to sign this player on contract, if the
+  // player is still available in that owner's auction.
+  const session = await getTeamSession();
+  const forContract = session
+    ? (
+        await db()<{ id: string; sent: boolean }[]>`
+          select ap.id, exists (select 1 from app.contracts k where k.auction_player_id = ap.id and k.team_id = ${session.teamId} and k.status in ('requested','voting')) as sent
+          from app.auction_players ap join app.auctions a on a.id = ap.auction_id
+          where ap.player_id = ${id} and ap.auction_id = ${session.auctionId} and ap.status in ('pool','unsold') and a.status not in ('completed','archived')`
+      )[0]
+    : undefined;
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="grid gap-6 sm:grid-cols-[auto_1fr]">
@@ -66,6 +80,7 @@ export default async function PlayerPage({ params }: Props) {
               ))}
             </dl>
           ) : null}
+          {session && forContract ? <RequestContract teamName={session.teamName} auctionPlayerId={forContract.id} initialSent={forContract.sent} /> : null}
         </div>
       </div>
 
