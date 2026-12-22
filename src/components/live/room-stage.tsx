@@ -67,7 +67,9 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
   const sold = f.phase === "sold";
   const unsold = f.phase === "unsold";
   const live = f.phase === "live";
-  const shownTeam = sold ? buyer : leader;
+  // A contract signing on the floor: the card shows the team asking, instead of a bid.
+  const contractTeam = !sold && snapshot.contract?.auctionPlayerId === p.auctionPlayerId ? teamById(snapshot, snapshot.contract.teamId) : undefined;
+  const shownTeam = sold ? buyer : (contractTeam ?? leader);
   const stats = a.sportConfig.statFields.filter((s) => s.showOnCard).slice(0, 4);
   const total = a.bidTimerSeconds ?? 0;
   const timerShown = live && timerLeft !== null && total > 0;
@@ -106,7 +108,7 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
           <span className="num font-extrabold">{formatPoints(p.basePrice)}</span>
         </p>
         <p className="ml-auto flex min-w-0 items-center gap-2">
-          <span className={LABEL}>{sold ? t("live.boughtBy") : t("live.bidder")}:</span>
+          <span className={LABEL}>{sold ? t("live.boughtBy") : contractTeam ? t("contract.team") : t("live.bidder")}:</span>
           <span className="truncate font-extrabold uppercase">{shownTeam ? shownTeam.shortName : unsold ? t("phase.unsold") : t("common.none")}</span>
         </p>
       </div>
@@ -192,8 +194,13 @@ export function RoomStage({ snapshot, timerLeft, lotSeconds = null, action }: { 
             style={{ borderColor: `${c1}66`, background: `linear-gradient(135deg, ${c1}33, ${c2}14 55%, rgb(10 10 12 / 0.5))` }}
           >
             <div className="min-w-0">
-              <p className={LABEL}>{sold ? t("live.soldFor") : t("live.currentBid")}</p>
-              {sold || leader ? (
+              <p className={LABEL}>{sold ? t("live.soldFor") : contractTeam ? t("contract.team") : t("live.currentBid")}</p>
+              {contractTeam ? (
+                <p className="mt-1.5 flex min-w-0 items-center gap-3">
+                  <TeamMark team={contractTeam} size={44} className="shrink-0 rounded-[0.75rem] border-2 border-white/40" />
+                  <span className="min-w-0 truncate text-[1.5rem] font-extrabold leading-tight @[52rem]:text-[1.75rem]">{contractTeam.name}</span>
+                </p>
+              ) : sold || leader ? (
                 <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                   <p className={`flex items-baseline gap-2 whitespace-nowrap ${sold ? "text-[#22c55e]" : "text-text"}`}>
                     <Price value={sold ? f.lastResultPrice : f.currentPrice} className="text-[1.625rem] font-extrabold leading-none tracking-[-0.02em] @[52rem]:text-[1.875rem]" />

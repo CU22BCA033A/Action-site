@@ -288,5 +288,6 @@ The intro was rebuilt around it: a blue and a red beam streak in and cross into 
 - There is no "disagree" button, as asked. A team that objects simply does not agree, and the admin cancels.
 - While a contract is on the floor the floor is held for it: `move_to_floor` and `start_bidding` are wrapped (the originals are renamed `_move_to_floor` / `_start_bidding`) and refuse with `CONTRACT_OPEN`. That keeps the rule in the database, not the UI.
 - One open request per player and one contract on the floor per auction, enforced by partial unique indexes.
+- Spectators see only the player and the contracting team (its logo and name replace the current bid, and the card takes its colours); the agreement progress is shown to owners and the admin only.
 - Pending requests are private to the admin (console data and a badge on the Console tab). Only the contract on the floor is public, through `app.contract_json`, which `getSnapshot` adds to every snapshot (spectators, owners, admin), so no change to `public_snapshot` was needed.
 - **Download feedback**: PDFs and images take seconds to build, and people clicked again. `DownloadLink` fetches the file itself, shows a "Downloading" popup, ignores repeat clicks until the file is saved, then says it is ready (or failed). Without JavaScript it is still a plain download link.

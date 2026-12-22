@@ -2,7 +2,6 @@
 
 import { DownloadLink } from "@/components/ui/download-link";
 import { VisitorCount } from "@/components/layout/visitor-count";
-import { ContractPanel } from "./contract-panel";
 import { PlayerListButton } from "./player-list-dialog";
 import { BarChart3, ChevronDown, Download, Eye, History, Home, ListOrdered, PanelLeft, PanelRight, Projector, Radio, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
@@ -289,7 +288,8 @@ export function FloorPanel() {
   // the SOLD moment animation plays first. The admin console still shows the
   // finished player so a sale can be undone.
   const finished = f.phase === "sold" || f.phase === "unsold";
-  const shownTeam = finished ? null : leader;
+  const contractTeam = !finished && p && snapshot.contract?.auctionPlayerId === p.auctionPlayerId ? teamById(snapshot, snapshot.contract.teamId) : undefined;
+  const shownTeam = finished ? null : (contractTeam ?? leader);
 
   const header = (
     <ColumnHeader className="hidden gap-6 lg:flex">
@@ -299,7 +299,7 @@ export function FloorPanel() {
         {p && !finished ? <span className="text-sm font-semibold text-muted">{unit}</span> : null}
       </p>
       <p className="ml-auto flex min-w-0 items-center gap-2 border-l border-line pl-6">
-        <span className={label}>{t("live.bidder")}:</span>
+        <span className={label}>{contractTeam ? t("contract.team") : t("live.bidder")}:</span>
         <span className={`truncate ${shownTeam ? "text-base font-extrabold" : "text-sm font-semibold text-muted"}`}>{shownTeam ? shownTeam.name : t("live.noBidsYet")}</span>
       </p>
     </ColumnHeader>
@@ -345,7 +345,6 @@ export function FloorPanel() {
       <section aria-label={t("live.tab.live")} className="flex min-h-0 flex-1 flex-col gap-4 p-4 sm:p-6 xl:overflow-y-auto 2xl:px-10 2xl:py-8">
         <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
         <RoomStage snapshot={snapshot} timerLeft={left} lotSeconds={lotSeconds} />
-        <ContractPanel snapshot={snapshot} />
         {f.phase === "rtm_pending" && rtmTeam ? (
           <p className="card border-paused px-4 py-3 text-sm font-semibold">
             {t(`live.rtm.${f.rtmStage ?? "offered"}`, { label: snapshot.auction.rtmLabel, team: rtmTeam.name, leader: leader?.name ?? "" })}

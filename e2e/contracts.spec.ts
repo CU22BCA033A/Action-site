@@ -66,8 +66,11 @@ test("an owner requests a contract, the admin opens it, every other team agrees,
 
   // 3. Spectators see the contract on the floor.
   await page.goto(`/auctions/${room.slug}`);
-  await expect(page.getByRole("heading", { name: `${requester!.name} wants to sign ${target.fullName} on contract` })).toBeVisible();
-  await expect(page.getByText(`0 of ${others.length} teams have agreed`)).toBeVisible();
+  // Spectators: just the player and the contracting team, in place of the current bid.
+  await expect(page.getByRole("heading", { name: target.fullName })).toBeVisible();
+  await expect(page.getByText("Contracting team").first()).toBeVisible();
+  await expect(page.getByText(requester!.name).first()).toBeVisible();
+  await expect(page.getByText(/teams have agreed/)).toHaveCount(0);
 
   // 4. The requester waits; every other owner taps "I agree".
   await owner.goto("/manager");
@@ -77,7 +80,7 @@ test("an owner requests a contract, the admin opens it, every other team agrees,
     await o.getByRole("button", { name: "I agree" }).first().click();
     await expect(o.getByText("You have agreed.").first()).toBeVisible();
   }
-  await expect(page.getByText("Every team has agreed.", { exact: false })).toBeVisible();
+  await expect(owner.getByText("Every team has agreed.", { exact: false }).first()).toBeVisible();
 
   // 5. The admin completes the signing: the player is sold at the contract amount.
   if (admin) {

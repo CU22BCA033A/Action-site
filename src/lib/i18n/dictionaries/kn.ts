@@ -201,6 +201,7 @@ const kn: Dictionary = {
     },
   },
   contract: {
+    team: "ಒಪ್ಪಂದದ ತಂಡ",
     noBidding: "ಈ ಆಟಗಾರ ಒಪ್ಪಂದ ಸಹಿಗಾಗಿ ಇದ್ದಾರೆ. ಬಿಡ್ ಇಲ್ಲ.",
     onFloor: "ಒಪ್ಪಂದ ಸಹಿ",
     headline: "{team} ತಂಡವು {player} ಅವರನ್ನು ಒಪ್ಪಂದದ ಮೇಲೆ ಸೇರಿಸಲು ಬಯಸುತ್ತದೆ",

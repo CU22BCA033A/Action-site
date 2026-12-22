@@ -203,6 +203,7 @@ const en = {
     },
   },
   contract: {
+    team: "Contracting team",
     noBidding: "This player is up for a contract signing. There is no bidding.",
     onFloor: "Contract signing",
     headline: "{team} wants to sign {player} on contract",
