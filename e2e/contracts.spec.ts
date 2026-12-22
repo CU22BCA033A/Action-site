@@ -38,7 +38,7 @@ test("an owner requests a contract, the admin opens it, every other team agrees,
   await owner.goto(`/players/${playerId}`);
   await owner.getByRole("button", { name: "Request contract" }).click();
   await expect(owner.getByText(/Request sent/)).toBeVisible();
-  await expect(owner.getByRole("button", { name: "Request contract" })).toBeDisabled();
+  await expect(owner.getByRole("button", { name: "Contract requested" })).toBeDisabled();
 
   // 2. The admin sets the amount and puts the contract on the floor.
   const amount = 55;
@@ -74,11 +74,14 @@ test("an owner requests a contract, the admin opens it, every other team agrees,
 
   // 4. The requester waits; every other owner taps "I agree".
   await owner.goto("/manager");
-  await expect(owner.getByText("This is your request.", { exact: false }).first()).toBeVisible();
+  // No bidding on a contract player: the bid button becomes the contract button.
+  await expect(owner.getByRole("button", { name: /Place bid/ })).toHaveCount(0);
+  await expect(owner.getByRole("button", { name: "Your contract request" }).first()).toBeDisabled();
   for (let i = 0; i < others.length; i++) {
     const o = await join(browser, codes[i + 1]!);
+    await expect(o.getByRole("button", { name: /Place bid/ })).toHaveCount(0);
     await o.getByRole("button", { name: "I agree" }).first().click();
-    await expect(o.getByText("You have agreed.").first()).toBeVisible();
+    await expect(o.getByRole("button", { name: "You have agreed." }).first()).toBeDisabled();
   }
   await expect(owner.getByText("Every team has agreed.", { exact: false }).first()).toBeVisible();
 

@@ -127,7 +127,7 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
               {ordered.map((p) => {
                 const r = roleOf(p.roleKey);
                 return (
-                  <li key={p.auctionPlayerId} className="grid grid-cols-[auto_auto_1fr] items-center gap-3 p-3 md:grid-cols-[auto_auto_minmax(0,1fr)_8rem_7rem_9rem_auto]">
+                  <li key={p.auctionPlayerId} className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 p-3 md:grid-cols-[auto_auto_minmax(0,1fr)_8rem_7rem_9rem] xl:grid-cols-[auto_auto_minmax(12rem,1fr)_7rem_6rem_9rem_minmax(11rem,auto)]">
                     <input
                       type="checkbox"
                       aria-label={`Select ${p.fullName}`}
@@ -155,15 +155,15 @@ export function PlayersManager({ players, ctx }: { players: AdminPlayer[]; ctx: 
                       <span className="text-muted md:sr-only">Set: </span>
                       {p.setName}
                     </p>
-                    <p className="num text-sm">
+                    <p className="num col-span-3 text-sm md:col-span-1">
                       <span className="text-muted">Base </span>
                       {formatPoints(p.basePrice)}
                     </p>
-                    <div className="flex flex-wrap items-center gap-1.5 text-sm">
+                    <div className="col-span-3 flex min-w-0 flex-wrap items-center gap-1.5 text-sm md:col-span-1">
                       <Badge tone={statusTone(p.status)}>{p.status.replace("_", " ")}</Badge>
                       {p.soldPrice !== null ? <span className="num text-xs text-muted">{formatPoints(p.soldPrice)} {teamName(p.soldToTeamId)}</span> : null}
                     </div>
-                    <div className="col-span-3 flex flex-wrap justify-end gap-1 md:col-span-1">
+                    <div className="col-span-3 flex flex-wrap justify-end gap-1 md:col-span-full xl:col-span-1 xl:max-w-[16rem] xl:justify-self-end">
                       {ctx.retentionsEnabled && preLive && p.status === "pool" ? (
                         <Button size="sm" variant="ghost" onClick={() => setRetaining(p)} icon={<Lock className="size-4" aria-hidden="true" />}>
                           Retain

@@ -34,12 +34,12 @@ export function ResultsManager({ players, teams, ctx }: { players: AdminPlayer[]
           return (
             <li key={p.auctionPlayerId} className="flex flex-wrap items-center gap-3 p-3">
               <PlayerAvatar name={p.fullName} photoPath={p.photoPath} size={40} className="rounded-[var(--radius-sm)]" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[min(100%,12rem)] flex-1">
                 <p className="truncate font-semibold"><span className="num mr-2 text-xs text-info">#{p.lotNo}</span>{p.fullName}</p>
                 <p className="text-xs text-muted">{p.status === "retained" ? "Retained" : "Sold"}</p>
               </div>
               {tm ? (
-                <span className="flex items-center gap-2 text-sm font-semibold uppercase">
+                <span className="flex min-w-0 max-w-full items-center gap-2 text-sm font-semibold uppercase">
                   <TeamMark team={tm} size={28} className="rounded-[var(--radius-xs)]" /> {tm.name}
                 </span>
               ) : null}

@@ -227,7 +227,7 @@ export function SportEditor({ sport, presets, usage }: { sport: { id: string; ke
             {presets.length === 0 ? <li className="text-sm text-muted">No presets yet.</li> : null}
             {presets.map((p) => (
               <li key={p.id} className="flex flex-wrap items-start gap-2 rounded-[var(--radius-sm)] border border-line p-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[min(100%,12rem)] flex-1">
                   <p className="font-semibold">{p.name} {p.isExample ? <Badge tone="accent">Example, review every value</Badge> : null}</p>
                   {p.description ? <p className="text-sm text-muted">{p.description}</p> : null}
                 </div>

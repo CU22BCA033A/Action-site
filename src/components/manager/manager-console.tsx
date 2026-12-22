@@ -1,9 +1,8 @@
 "use client";
 
 import { VisitorCount } from "@/components/layout/visitor-count";
-import { ContractPanel } from "@/components/live/contract-panel";
 import { PlayerListButton } from "@/components/live/player-list-dialog";
-import { ChevronDown, Gavel, LogOut, Radio, Tv } from "lucide-react";
+import { ChevronDown, FileSignature, Gavel, LogOut, Radio, Tv } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
@@ -95,7 +94,7 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
   const reason = (() => {
     if (connection !== "connected") return t("connection.bidsPaused");
     if (lotFinished) return t("live.waitingBody");
-    if (snapshot.contract && p?.auctionPlayerId === snapshot.contract.auctionPlayerId) return t("contract.noBidding");
+    if (snapshot.contract && p?.auctionPlayerId === snapshot.contract.auctionPlayerId) return null;
     switch (block.kind) {
       case "ok":
         return null;
@@ -172,7 +171,16 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
     }
   }
 
-  const contractPanel = <ContractPanel snapshot={snapshot} meTeamId={me.id} busy={pending !== null} onAgree={agreeContract} />;
+  // A contract on the floor: the bid button becomes "I agree" (no bidding on a contract player).
+  const k = snapshot.contract;
+  const contractHere = Boolean(k && p && p.auctionPlayerId === k.auctionPlayerId);
+  const contractMine = contractHere && k!.teamId === me.id;
+  const contractAgreed = contractHere && k!.agreedTeamIds.includes(me.id);
+  const contractNote = contractHere
+    ? k!.pending === 0
+      ? t("contract.allAgreed")
+      : t("contract.progress", { agreed: k!.agreedTeamIds.length, total: snapshot.teams.length - 1 })
+    : null;
   const needs = roleNeeds(a.roleMinimums, me.roleCounts);
   const rulesChanged = a.settingsVersion > seenSettings;
 
@@ -183,7 +191,18 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
         ? t("live.waitingTitle")
         : t("manager.bid", { amount: formatPoints(block.kind === "ok" ? block.amount : f.nextBidAmount ?? p?.basePrice ?? 0), unit });
   /** The green PLACE BID button, as in the owner's reference room. */
-  const bidButton = (room: boolean) => (
+  const bidButton = (room: boolean) => contractHere ? (
+    <button
+      type="button"
+      onClick={agreeContract}
+      disabled={contractMine || contractAgreed || pending !== null}
+      aria-describedby={room ? "bid-reason-room" : "bid-reason"}
+      className={`btn-shine flex w-full items-center justify-center gap-3 border border-[#0f7a3e] bg-[linear-gradient(180deg,#2bd06f_0%,#16b85a_50%,#0f9a49_100%)] px-4 font-extrabold uppercase tracking-[0.04em] text-[#04230f] shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_12px_30px_-10px_rgb(22_184_90/0.7)] transition-[transform,filter] hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:bg-none disabled:bg-surface-3 disabled:text-muted disabled:shadow-none ${room ? "min-h-16 rounded-[1.25rem] text-xl @[32rem]:text-2xl [@media(min-height:820px)]:min-h-[5rem]" : "min-h-16 rounded-full text-xl disabled:text-base sm:text-2xl sm:disabled:text-lg"}`}
+    >
+      <FileSignature className="size-7 shrink-0" aria-hidden="true" />
+      <span>{pending !== null ? t("contract.sending") : contractMine ? t("contract.yourRequest") : contractAgreed ? t("contract.youAgreed") : t("contract.agree")}</span>
+    </button>
+  ) : (
     <button
       type="button"
       onClick={placeBid}
@@ -198,9 +217,9 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
   const bidControl = (
     <>
       {bidButton(false)}
-      {reason ? (
+      {reason || contractNote ? (
         <p id="bid-reason" className="mt-2 text-center text-sm font-semibold text-muted">
-          {reason}
+          {contractNote ?? reason}
         </p>
       ) : null}
     </>
@@ -208,9 +227,9 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
   const roomBid = (
     <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
       {bidButton(true)}
-      {reason ? (
+      {reason || contractNote ? (
         <p id="bid-reason-room" className="text-center text-sm font-semibold text-muted">
-          {reason}
+          {contractNote ?? reason}
         </p>
       ) : null}
     </div>
@@ -247,7 +266,6 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
         bid={roomBid}
         below={
           <>
-            {contractPanel}
             <RtmPanel snapshot={snapshot} meId={me.id} busy={pending !== null} onAction={rtm} />
           </>
         }
@@ -298,7 +316,6 @@ export function ManagerConsole({ initial }: { initial: ManagerSnapshot }) {
           </section>
         )}
 
-        {contractPanel}
         <RtmPanel snapshot={snapshot} meId={me.id} busy={pending !== null} onAction={rtm} />
 
         <details className="card group">

@@ -559,6 +559,15 @@ export function TeamsRail({ snapshot, onClose }: { snapshot: Snapshot; onClose?:
  * reference room: team colour glow from below, a dot grid, the team named
  * top right, the player in heavy capitals and the price on a tab.
  */
+/** Shrinks a sold card's name so its longest word fits the card on one line. */
+function nameSize(name: string) {
+  const longest = Math.max(0, ...name.split(/\s+/).map((w) => w.length));
+  if (longest > 15) return "!text-[1.0625rem]";
+  if (longest > 12) return "!text-[1.25rem]";
+  if (longest > 10) return "!text-[1.4375rem]";
+  return "!text-[1.625rem]";
+}
+
 function SoldCard({ auctionName, team, name, photoPath, roleLabel, roleIcon, price, unit }: {
   auctionName: string;
   team: PublicTeam | undefined;
@@ -599,7 +608,7 @@ function SoldCard({ auctionName, team, name, photoPath, roleLabel, roleIcon, pri
       <div className="relative mx-auto w-40">
         <PlayerPhoto name={name} photoPath={photoPath} sizes="160px" className="!aspect-[4/5] !rounded-[1rem] !bg-black/30" />
       </div>
-      <h4 className="relative mt-4 px-5 text-center !text-[1.625rem] uppercase leading-[1.05] !tracking-[-0.01em] text-white">{name}</h4>
+      <h4 className={`relative mt-4 px-5 text-center uppercase leading-[1.05] !tracking-[-0.01em] text-white ${nameSize(name)}`}>{name}</h4>
       <p className="relative mt-2 flex items-center justify-center gap-1.5 px-5 text-center text-[0.6875rem] font-extrabold uppercase tracking-[0.24em] text-white/75">
         {roleIcon ? <RoleIcon icon={roleIcon} className="size-4" /> : null}
         {roleLabel}

@@ -48,7 +48,7 @@ export function ContractPanel({
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[0.8rem] bg-[color-mix(in_srgb,var(--text)_10%,transparent)]">
           <FileSignature className="size-6" aria-hidden="true" />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[min(100%,13rem)] flex-1">
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-muted">{t("contract.onFloor")}</p>
           <h2 id={`contract-${k.id}`} className="text-lg font-extrabold normal-case leading-tight tracking-normal sm:text-xl">
             {t("contract.headline", { player: p?.fullName ?? t("contract.thisPlayer"), team: team?.name ?? "" })}

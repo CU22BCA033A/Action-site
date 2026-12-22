@@ -26,6 +26,7 @@ export function OwnerRoom({ snapshot, timerLeft, lotSeconds = null, bid, below }
   const finished = f.phase === "sold" || f.phase === "unsold";
   const leader = finished ? null : teamById(snapshot, f.leadingTeamId);
   const buyer = teamById(snapshot, f.lastResultTeamId);
+  const contractTeam = !finished && snapshot.contract && p?.auctionPlayerId === snapshot.contract.auctionPlayerId ? teamById(snapshot, snapshot.contract.teamId) : undefined;
   const label = "text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-faint";
 
   return (
@@ -42,8 +43,17 @@ export function OwnerRoom({ snapshot, timerLeft, lotSeconds = null, bid, below }
             {p && !finished ? <span className="text-sm font-semibold text-muted">{unit}</span> : null}
           </p>
           <p className="ml-auto flex min-w-0 items-center gap-2 border-l border-line pl-6">
-            <span className={label}>{t("live.bidder")}:</span>
-            <span className={`truncate ${leader ? "text-base font-extrabold" : "text-sm font-semibold text-muted"}`}>{leader ? leader.name : t("live.noBidsYet")}</span>
+            {contractTeam ? (
+              <>
+                <span className={label}>{t("contract.team")}:</span>
+                <span className="truncate text-base font-extrabold">{contractTeam.name}</span>
+              </>
+            ) : (
+              <>
+                <span className={label}>{t("live.bidder")}:</span>
+                <span className={`truncate ${leader ? "text-base font-extrabold" : "text-sm font-semibold text-muted"}`}>{leader ? leader.name : t("live.noBidsYet")}</span>
+              </>
+            )}
           </p>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4 [@media(min-height:820px)]:py-6 2xl:px-10 2xl:[@media(min-height:820px)]:py-8">

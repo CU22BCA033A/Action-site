@@ -291,3 +291,11 @@ The intro was rebuilt around it: a blue and a red beam streak in and cross into 
 - Spectators see only the player and the contracting team (its logo and name replace the current bid, and the card takes its colours); the agreement progress is shown to owners and the admin only.
 - Pending requests are private to the admin (console data and a badge on the Console tab). Only the contract on the floor is public, through `app.contract_json`, which `getSnapshot` adds to every snapshot (spectators, owners, admin), so no change to `public_snapshot` was needed.
 - **Download feedback**: PDFs and images take seconds to build, and people clicked again. `DownloadLink` fetches the file itself, shows a "Downloading" popup, ignores repeat clicks until the file is saved, then says it is ready (or failed). Without JavaScript it is still a plain download link.
+
+## Contract on the floor: "I agree" replaces "Place bid"
+
+When a contract player is on the floor, the owner's main button is the agreement button (no bidding is possible on a contract player). The requesting team sees it disabled as "Your contract request"; a team that has agreed sees "You have agreed." Normal lots keep "Place bid". The request on a player's profile answers with a short popup message instead of text under the button.
+
+## Text wrapping: overflow-wrap break-word, not anywhere
+
+The body used `overflow-wrap: anywhere`, which lets flex and grid children shrink to one letter wide, so names stacked letter by letter in tight rows. It is now `break-word`; rows that wrap give their text column a minimum width, and long names on sold cards and the admin console step down in size so a word stays on one line.

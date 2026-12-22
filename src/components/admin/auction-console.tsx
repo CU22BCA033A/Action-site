@@ -169,8 +169,8 @@ export function AuctionConsole({ initial, auctionId }: { initial: ConsoleSnapsho
                 </div>
                 <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
                   <PlayerAvatar name={p.fullName} photoPath={p.photoPath} size={104} priority className="rounded-[var(--radius-md)] border border-line" />
-                  <div className="min-w-0 flex-1">
-                    <p className="display text-2xl font-bold">{p.fullName}</p>
+                  <div className="min-w-[min(100%,19rem)] flex-1">
+                    <p className={`display font-bold ${Math.max(...p.fullName.split(/\s+/).map((w) => w.length)) > 10 ? "text-base sm:text-lg" : "text-2xl"}`}>{p.fullName}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <RoleChip label={a.sportConfig.roles.find((r) => r.key === p.roleKey)?.label ?? p.roleKey} index={Math.max(0, a.sportConfig.roles.findIndex((r) => r.key === p.roleKey))} icon={a.sportConfig.roles.find((r) => r.key === p.roleKey)?.icon} subRole={p.subRole} />
                       {p.category ? <Badge>{p.category}</Badge> : null}

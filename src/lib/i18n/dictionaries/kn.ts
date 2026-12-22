@@ -201,6 +201,8 @@ const kn: Dictionary = {
     },
   },
   contract: {
+    yourRequest: "ನಿಮ್ಮ ಒಪ್ಪಂದ ವಿನಂತಿ",
+    requestedShort: "ಒಪ್ಪಂದ ವಿನಂತಿಸಲಾಗಿದೆ",
     team: "ಒಪ್ಪಂದದ ತಂಡ",
     noBidding: "ಈ ಆಟಗಾರ ಒಪ್ಪಂದ ಸಹಿಗಾಗಿ ಇದ್ದಾರೆ. ಬಿಡ್ ಇಲ್ಲ.",
     onFloor: "ಒಪ್ಪಂದ ಸಹಿ",

@@ -203,6 +203,8 @@ const en = {
     },
   },
   contract: {
+    yourRequest: "Your contract request",
+    requestedShort: "Contract requested",
     team: "Contracting team",
     noBidding: "This player is up for a contract signing. There is no bidding.",
     onFloor: "Contract signing",

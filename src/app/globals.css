@@ -263,7 +263,9 @@
     line-height: 1.6;
     text-rendering: optimizeLegibility;
     word-spacing: 0.03em;
-    overflow-wrap: anywhere;
+    /* break-word, not anywhere: "anywhere" lets flex and grid items shrink to one
+       letter wide, which stacked names letter by letter in narrow rows. */
+    overflow-wrap: break-word;
   }
   :lang(kn) body,
   :lang(hi) body {

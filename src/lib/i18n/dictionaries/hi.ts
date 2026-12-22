@@ -201,6 +201,8 @@ const hi: Dictionary = {
     },
   },
   contract: {
+    yourRequest: "आपका अनुबंध अनुरोध",
+    requestedShort: "अनुबंध का अनुरोध भेजा गया",
     team: "अनुबंध वाली टीम",
     noBidding: "यह खिलाड़ी अनुबंध हस्ताक्षर के लिए है। बोली नहीं लगेगी।",
     onFloor: "अनुबंध हस्ताक्षर",

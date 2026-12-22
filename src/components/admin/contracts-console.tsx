@@ -79,7 +79,7 @@ export function ContractsConsole({ snapshot, auctionId, onResult }: { snapshot: 
             return (
               <li key={r.id} className="card flex flex-wrap items-center gap-3 border-[color-mix(in_srgb,var(--live)_45%,transparent)] p-3">
                 <PlayerAvatar name={r.playerName} photoPath={r.photoPath} size={48} className="rounded-[var(--radius-sm)]" />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[min(100%,12rem)] flex-1">
                   <p className="truncate font-bold">{r.playerName}</p>
                   <p className="flex items-center gap-1.5 text-sm text-muted">
                     {team ? <TeamMark team={team} size={18} className="rounded-full" /> : null}
