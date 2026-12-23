@@ -109,7 +109,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
                 <div style={{ fontSize: 150, fontWeight: 800, color: "rgba(255,255,255,0.3)" }}>{initials}</div>
               )}
             </div>
-            <div style={{ position: "absolute", top: 34, right: -46, display: "flex", padding: "10px 28px", borderRadius: 18, border: "4px solid #22c55e", background: "rgba(0,0,0,0.7)", color: "#4ade80", fontSize: 40, fontWeight: 800, letterSpacing: 6, transform: "rotate(12deg)" }}>SOLD</div>
+            <div style={{ position: "absolute", bottom: 34, right: -46, display: "flex", padding: "10px 28px", borderRadius: 18, border: "4px solid #22c55e", background: "rgba(0,0,0,0.7)", color: "#4ade80", fontSize: 40, fontWeight: 800, letterSpacing: 6, transform: "rotate(-12deg)" }}>SOLD</div>
           </div>
 
           <div style={{ marginTop: 34, fontSize: 80, fontWeight: 800, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", lineHeight: 1 }}>{p.fullName}</div>
