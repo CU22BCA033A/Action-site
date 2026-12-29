@@ -305,6 +305,10 @@ const hi: Dictionary = {
     },
   },
   auction: {
+    allPlayers: "सभी खिलाड़ी",
+    soldPlayers: "बिके हुए खिलाड़ी",
+    unsoldPlayers: "न बिके खिलाड़ी",
+    quickFilter: "खिलाड़ी दिखाएँ",
     teamsTitle: "{name} की टीमें",
     teamsIntro: "हर टीम का पर्स, टीम का आकार और भूमिकाओं की ज़रूरत। नीलामी के दौरान यह पेज अपडेट होता है।",
     owner: "मालिक: {name}",
@@ -334,6 +338,7 @@ const hi: Dictionary = {
     filterCategory: "श्रेणी",
     anyCategory: "सभी श्रेणियाँ",
     showing: "{n} खिलाड़ी दिखाए जा रहे हैं",
+    showingOne: "1 खिलाड़ी दिखाया जा रहा है",
     noMatches: "इन विकल्पों से कोई खिलाड़ी नहीं मिला।",
     soldPrice: "बिका",
     base: "बेस",

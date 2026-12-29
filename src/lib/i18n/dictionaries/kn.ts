@@ -305,6 +305,10 @@ const kn: Dictionary = {
     },
   },
   auction: {
+    allPlayers: "ಎಲ್ಲಾ ಆಟಗಾರರು",
+    soldPlayers: "ಮಾರಾಟವಾದ ಆಟಗಾರರು",
+    unsoldPlayers: "ಮಾರಾಟವಾಗದ ಆಟಗಾರರು",
+    quickFilter: "ಆಟಗಾರರನ್ನು ತೋರಿಸಿ",
     teamsTitle: "{name} ನ ತಂಡಗಳು",
     teamsIntro: "ಪ್ರತಿ ತಂಡದ ಪರ್ಸ್, ತಂಡದ ಗಾತ್ರ ಮತ್ತು ಪಾತ್ರಗಳ ಅಗತ್ಯ. ಹರಾಜಿನ ಸಮಯದಲ್ಲಿ ಈ ಪುಟ ನವೀಕರಿಸುತ್ತದೆ.",
     owner: "ಮಾಲೀಕ: {name}",
@@ -334,6 +338,7 @@ const kn: Dictionary = {
     filterCategory: "ವರ್ಗ",
     anyCategory: "ಎಲ್ಲ ವರ್ಗಗಳು",
     showing: "{n} ಆಟಗಾರರನ್ನು ತೋರಿಸಲಾಗಿದೆ",
+    showingOne: "1 ಆಟಗಾರನನ್ನು ತೋರಿಸಲಾಗಿದೆ",
     noMatches: "ಈ ಆಯ್ಕೆಗಳಿಗೆ ಹೊಂದುವ ಆಟಗಾರರಿಲ್ಲ.",
     soldPrice: "ಮಾರಾಟ",
     base: "ಮೂಲ",

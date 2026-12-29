@@ -307,6 +307,10 @@ const en = {
     },
   },
   auction: {
+    allPlayers: "All players",
+    soldPlayers: "Sold players",
+    unsoldPlayers: "Unsold players",
+    quickFilter: "Show players",
     teamsTitle: "Teams in {name}",
     teamsIntro: "Purse, squad size and role needs for every team. This page updates during the auction.",
     owner: "Owner: {name}",
@@ -336,6 +340,7 @@ const en = {
     filterCategory: "Category",
     anyCategory: "All categories",
     showing: "Showing {n} players",
+    showingOne: "Showing 1 player",
     noMatches: "No players match these filters.",
     soldPrice: "Sold",
     base: "Base",
