@@ -20,6 +20,7 @@ import { RoomStage } from "./room-stage";
 import { playSold, readSound, useSaleSound } from "./sale-sound";
 import { SoldMoment, useSoldMoment } from "./sold-moment";
 import { useCountdown, useLotClock } from "./use-live-auction";
+import { siteConfig } from "@config";
 
 /**
  * The live auction room, laid out like the owner's reference: a slim top
@@ -349,6 +350,9 @@ export function FloorPanel() {
           <p className="card border-paused px-4 py-3 text-sm font-semibold">
             {t(`live.rtm.${f.rtmStage ?? "offered"}`, { label: snapshot.auction.rtmLabel, team: rtmTeam.name, leader: leader?.name ?? "" })}
           </p>
+        ) : null}
+        {siteConfig.builtByName ? (
+          <p className="mt-auto pt-2 text-center text-[0.6875rem] font-semibold tracking-[0.04em] text-faint">{t("footer.builtBy", { name: siteConfig.builtByName })}</p>
         ) : null}
       </section>
     </>
